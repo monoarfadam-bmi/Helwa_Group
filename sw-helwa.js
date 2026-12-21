@@ -1,11 +1,12 @@
-const CACHE_NAME = "pos-helwa-v14";
+const CACHE_NAME = "pos-helwa-v15";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest"
 ];
 const OPTIONAL_ASSETS = [
-  "./BrandLogo.html"
+  "./BrandLogo.html",
+  "./login.html"
 ];
 
 self.addEventListener("install", (event) => {

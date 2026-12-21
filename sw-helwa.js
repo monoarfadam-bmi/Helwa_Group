@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v4";
+const CACHE_NAME = "pos-helwa-v5";
 const ASSETS = [
   "./",
   "./index.html",
@@ -46,15 +46,17 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match("./index.html"))
+        .catch(async () => {
+          const cachedReq = await caches.match(request);
+          return cachedReq || caches.match("./index.html");
+        })
     );
     return;
   }
 
   event.respondWith(
     caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request)
+      const networkFetch = fetch(request)
         .then((res) => {
           if (res.ok) {
             const copy = res.clone();
@@ -62,7 +64,9 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => Response.error());
+        .catch(() => cached || Response.error());
+
+      return cached || networkFetch;
     })
   );
 });

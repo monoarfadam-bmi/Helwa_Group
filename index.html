@@ -1,241 +1,244 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Helwa Group — Laporan Arus Kas</title>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selamat Datang — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <?!= include('Styles'); ?>
   <style>
     :root {
-      --bg: #eef3f8;
-      --card-blue-1: #0b3c8c;
-      --card-blue-2: #07275e;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --muted: #475569;
-      --accent: #facc15;
-      --btn: #09357a;
-      --btn-hover: #062557;
-      --border: #e2e8f0;
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #1c2430;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0;
       min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
+        radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
+        #f7faff;
+      color: var(--helwa-text);
+      padding: 28px 20px;
       display: flex;
-      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
     }
 
-    main {
-      flex: 1;
-      max-width: 1040px;
+    .page-wrap {
       width: 100%;
+      max-width: 1020px;
       margin: 0 auto;
-      padding: 40px 24px 32px;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      gap: 28px;
-      align-items: stretch;
     }
 
-    .hero-card {
-      background: linear-gradient(160deg, var(--card-blue-1), var(--card-blue-2));
-      color: #fff;
+    /* Hero Banner Portal Internal */
+    .portal-hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
       border-radius: 24px;
-      padding: 40px 36px;
+      padding: 30px 34px;
+      box-shadow: 0 20px 44px rgba(6, 47, 99, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .portal-hero::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -70px;
+      width: 280px;
+      height: 280px;
+      border-radius: 999px;
+      background: radial-gradient(circle, rgba(242, 196, 0, 0.22) 0%, rgba(242, 196, 0, 0) 70%);
+      pointer-events: none;
+    }
+
+    .portal-hero-copy {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      box-shadow: 0 18px 40px rgba(7, 39, 94, 0.16);
+      align-items: flex-start;
     }
 
-    .brand {
-      display: flex;
+    /* BrandLogo tepat di atas tulisan PORTAL INTERNAL */
+    .portal-logo-wrap {
+      display: inline-flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
+      justify-content: center;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     }
 
-    .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--accent);
-      color: var(--card-blue-2);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 22px;
-      letter-spacing: -0.02em;
+    .portal-logo-wrap .oi-logo-lockup,
+    .portal-logo-wrap .oi-logo-lockup * {
+      border: none !important;
+      box-shadow: none !important;
+      outline: none !important;
+      background: transparent !important;
     }
 
-    .brand-name {
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-    }
-
-    .brand-sub {
+    .portal-logo-wrap .oi-logo-img-full,
+    .portal-logo-wrap img,
+    .portal-logo-wrap svg {
+      max-width: 148px;
+      width: 100%;
+      height: auto;
       display: block;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.78);
-      font-weight: 500;
+      opacity: 1 !important;
+      mix-blend-mode: normal !important;
     }
 
-    .badge {
-      display: inline-block;
-      width: fit-content;
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 6px 12px;
+    .portal-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.14);
-      margin-bottom: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 12px;
     }
 
-    .hero-card h1 {
-      font-size: 36px;
-      line-height: 1.15;
-      margin-bottom: 14px;
+    .portal-title {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 3.6vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+      color: #ffffff;
     }
 
-    .hero-card p {
-      color: rgba(255, 255, 255, 0.88);
+    .portal-desc {
+      margin: 0;
+      font-size: 15px;
       line-height: 1.6;
-      font-size: 15px;
+      color: rgba(255, 255, 255, 0.9);
     }
 
-    .features {
-      list-style: none;
-      margin-top: 26px;
-      display: grid;
-      gap: 12px;
-      font-size: 14px;
-    }
-
-    .features li {
+    .portal-nav {
+      position: relative;
+      z-index: 1;
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      flex-shrink: 0;
-    }
-
-    .home-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 40px 32px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      text-align: center;
-      gap: 18px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
-    }
-
-    .home-card h2 { font-size: 24px; }
-    .home-card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
-
-    .cta-primary {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      width: 100%;
-      padding: 14px 20px;
-      border-radius: 14px;
-      background: var(--btn);
-      color: #fff;
+    .portal-nav a {
       text-decoration: none;
-      font-weight: 600;
-      font-size: 15px;
-      transition: background 0.2s ease;
-    }
-
-    .cta-primary:hover { background: var(--btn-hover); }
-
-    .employee-note {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--card-blue-1);
-      background: #e0ecff;
-      padding: 8px 14px;
-      border-radius: 999px;
-    }
-
-    footer {
-      text-align: center;
-      padding: 18px;
       font-size: 13px;
-      color: var(--muted);
+      font-weight: 700;
+      padding: 9px 15px;
+      border-radius: 11px;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    @media (max-width: 820px) {
-      main { grid-template-columns: 1fr; padding-top: 24px; }
-      .hero-card, .home-card { padding: 28px 24px; }
+    .portal-nav a:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .portal-nav a.primary {
+      background: var(--helwa-gold);
+      color: var(--helwa-blue-dark);
+      border-color: var(--helwa-gold);
+    }
+
+    @media (max-width: 900px) {
+      .portal-hero {
+        padding: 24px 22px;
+        align-items: flex-start;
+      }
     }
   </style>
 </head>
 <body>
-  <main>
-    <section class="hero-card">
-      <div>
-        <div class="brand">
-          <!-- Ganti div ini dengan <img src="logo-helwa.png" alt="Logo Helwa Group" class="brand-logo" /> jika sudah punya file logo -->
-          <div class="brand-logo">H</div>
-          <div>
-            <span class="brand-name">Helwa Group</span>
-            <span class="brand-sub">Finance &amp; Cash Flow</span>
-          </div>
+  <?
+    var defaultExecUrl = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
+    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
+    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultExecUrl;
+    var sep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
+    var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl)
+      ? String(loginUrl).trim()
+      : (safeBaseUrl + sep + "page=login");
+  ?>
+
+  <div class="page-wrap">
+    <header class="portal-hero">
+      <div class="portal-hero-copy">
+        <div class="portal-logo-wrap" aria-label="Brand Logo <?= safeStoreName ?>">
+          <?!= include('BrandLogo'); ?>
         </div>
-
-        <span class="badge">Portal Internal</span>
-        <h1>Laporan Arus Kas</h1>
-        <p>
-          Web internal Helwa Group untuk mencatat serta memantau mutasi rekening,
-          kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas
-          secara terpusat.
+        <div class="portal-badge">PORTAL INTERNAL</div>
+        <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
+        <p class="portal-desc">
+          Web internal <?= safeStoreName ?> untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
         </p>
-        <ul class="features">
-          <li><span class="dot"></span>Terintegrasi langsung dengan Google Spreadsheet keuangan</li>
-          <li><span class="dot"></span>Filter laporan berdasarkan periode tanggal, kategori, dan PIC</li>
-          <li><span class="dot"></span>Data tersimpan rapi dan siap untuk kebutuhan evaluasi</li>
-        </ul>
       </div>
-    </section>
 
-    <section class="home-card">
-      <h2>Akses Aplikasi</h2>
-      <p>
-        Silakan masuk melalui halaman login Google Apps Script untuk membuka
-        dashboard dan input laporan arus kas.
-      </p>
-      <span class="employee-note">Login khusus karyawan Helwa Group</span>
-      <a
-        href="https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
-        target="_top"
-        rel="noopener noreferrer"
-        class="cta-primary"
-      >
-        Halaman Login
-      </a>
-    </section>
-  </main>
+      <nav class="portal-nav" aria-label="Navigasi Portal">
+        <a id="portalLoginBtn" class="primary" href="<?= safeLoginUrl ?>" target="_top">Login</a>
+      </nav>
+    </header>
+  </div>
 
-  <footer>
-    &copy; Helwa Group &mdash; Sistem Laporan Arus Kas
-  </footer>
+  <script>
+    (function () {
+      const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
+      const SERVER_LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
+      const btn = document.getElementById("portalLoginBtn");
+      if (!btn) return;
+
+      function extractBase_(s) {
+        const m = String(s || "").match(
+          /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
+        );
+        return m && m[1] ? m[1] : "";
+      }
+
+      const envBase = extractBase_(window.location.href + " " + document.referrer);
+      const targetUrl = envBase
+        ? envBase + "?page=login"
+        : (extractBase_(SERVER_LOGIN_URL) ? SERVER_LOGIN_URL : (DEFAULT_EXEC_URL + "?page=login"));
+
+      btn.setAttribute("href", targetUrl);
+      btn.addEventListener("click", function (e) {
+        try {
+          if (window.top && window.top !== window.self) {
+            e.preventDefault();
+            window.top.location.href = targetUrl;
+          }
+        } catch (_) {}
+      });
+    })();
+  </script>
 </body>
 </html>

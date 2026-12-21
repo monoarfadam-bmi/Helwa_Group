@@ -1,0 +1,14 @@
+{
+  "id": "./?outlet_id=helwa",
+  "name": "POS Helwa",
+  "short_name": "Helwa POS",
+  "description": "Aplikasi kasir PWA POS Helwa dengan isolasi data outlet_id helwa.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f3ef",
+  "theme_color": "#3b2f2f",
+  "lang": "id",
+  "icons": []
+}

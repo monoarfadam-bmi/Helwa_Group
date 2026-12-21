@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Helwa</title>
+  <meta name="theme-color" content="#3b2f2f" />
+  <style>
+    :root {
+      --bg: #f6f3ef;
+      --card: #ffffff;
+      --ink: #241d1a;
+      --muted: #6c605a;
+      --accent: #3b2f2f;
+      --border: #e2d9d0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 16px;
+    }
+    .app { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    button {
+      border: 0;
+      border-radius: 8px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: #e8e0d8; color: var(--ink); }
+    input {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      flex: 1 1 160px;
+    }
+    .meta { color: var(--muted); font-size: 0.875rem; }
+    ul { margin: 8px 0 0; padding-left: 18px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <strong id="brandTitle">POS Helwa</strong>
+          <div class="meta" id="outletMeta">Outlet: helwa · DB: pos_db_helwa</div>
+        </div>
+        <span class="meta" id="netStatus">Mengecek koneksi...</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <form id="txForm" class="row">
+        <input id="itemName" placeholder="Nama item (mis. Paket Helwa)" required />
+        <input id="itemQty" type="number" min="1" value="1" style="max-width: 90px;" required />
+        <input id="itemPrice" type="number" min="0" placeholder="Harga" required />
+        <button type="submit">Simpan Transaksi</button>
+      </form>
+      <div class="row" style="margin-top: 10px;">
+        <button id="syncBtn" type="button" class="secondary">Sync ke Apps Script</button>
+        <span class="meta" id="queueInfo">Antrean sync: 0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong>Riwayat Lokal (Helwa)</strong>
+      <ul id="txList"></ul>
+    </div>
+  </div>
+
+  <script>
+    const POS_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      brandName: "POS Helwa",
+      dbName: "pos_db_helwa",
+      dbVersion: 1,
+      cachePrefix: "pos-helwa-v1",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      endpoint: "YOUR_APPS_SCRIPT_WEB_APP_URL"
+    });
+
+    document.title = POS_CONFIG.brandName;
+    document.getElementById("brandTitle").textContent = POS_CONFIG.brandName;
+    document.getElementById("outletMeta").textContent =
+      `Outlet: ${POS_CONFIG.outlet_id} · DB: ${POS_CONFIG.dbName}`;
+
+    function openHelwaDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(POS_CONFIG.dbName, POS_CONFIG.dbVersion);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains("transactions")) {
+            const store = db.createObjectStore("transactions", { keyPath: "id" });
+            store.createIndex("by_outlet", "outlet_id", { unique: false });
+            store.createIndex("by_sync", "synced", { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveTransaction(tx) {
+      const db = await openHelwaDB();
+      return new Promise((resolve, reject) => {
+        const trx = db.transaction("transactions", "readwrite");
+        trx.objectStore("transactions").put({
+          ...tx,
+          outlet_id: POS_CONFIG.outlet_id,
+          synced: 0
+        });
+        trx.oncomplete = () => resolve();
+        trx.onerror = () => reject(trx.error);
+      });
+    }
+
+    async function getTransactions() {
+      const db = await openHelwaDB();
+      return new Promise((resolve, reject) => {
+        const trx = db.transaction("transactions", "readonly");
+        const idx = trx.objectStore("transactions").index("by_outlet");
+        const req = idx.getAll(POS_CONFIG.outlet_id);
+        req.onsuccess = () => resolve(req.result.sort((a, b) => b.created_at - a.created_at));
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function markSynced(ids) {
+      const db = await openHelwaDB();
+      return new Promise((resolve, reject) => {
+        const trx = db.transaction("transactions", "readwrite");
+        const store = trx.objectStore("transactions");
+        ids.forEach((id) => {
+          const getReq = store.get(id);
+          getReq.onsuccess = () => {
+            if (getReq.result) {
+              store.put({ ...getReq.result, synced: 1 });
+            }
+          };
+        });
+        trx.oncomplete = () => resolve();
+        trx.onerror = () => reject(trx.error);
+      });
+    }
+
+    async function render() {
+      const rows = await getTransactions();
+      const pending = rows.filter((r) => r.synced === 0);
+      document.getElementById("queueInfo").textContent = `Antrean sync: ${pending.length}`;
+      const ul = document.getElementById("txList");
+      ul.innerHTML = rows.map((r) =>
+        `<li>${r.item} × ${r.qty} — Rp${Number(r.total).toLocaleString("id-ID")} ` +
+        `<span class="meta">(${r.synced ? "synced" : "pending"})</span></li>`
+      ).join("");
+    }
+
+    function updateNetStatus() {
+      document.getElementById("netStatus").textContent =
+        navigator.onLine ? "Online" : "Offline (tersimpan lokal)";
+    }
+
+    document.getElementById("txForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const item = document.getElementById("itemName").value.trim();
+      const qty = Number(document.getElementById("itemQty").value || 1);
+      const price = Number(document.getElementById("itemPrice").value || 0);
+      await saveTransaction({
+        id: `HLW-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        outlet_id: POS_CONFIG.outlet_id,
+        item,
+        qty,
+        price,
+        total: qty * price,
+        created_at: Date.now()
+      });
+      e.target.reset();
+      document.getElementById("itemQty").value = 1;
+      await render();
+    });
+
+    document.getElementById("syncBtn").addEventListener("click", async () => {
+      if (!navigator.onLine || POS_CONFIG.endpoint.startsWith("YOUR_")) {
+        alert("Set endpoint Apps Script dulu atau pastikan koneksi online.");
+        return;
+      }
+      const rows = await getTransactions();
+      const pending = rows.filter((r) => r.synced === 0);
+      if (!pending.length) return;
+
+      const res = await fetch(POS_CONFIG.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "sync_transactions",
+          outlet_id: POS_CONFIG.outlet_id,
+          transactions: pending
+        })
+      });
+      if (res.ok) {
+        await markSynced(pending.map((p) => p.id));
+        await render();
+      }
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(POS_CONFIG.swPath, { scope: POS_CONFIG.swScope }).catch(() => {});
+      });
+    }
+
+    window.addEventListener("online", updateNetStatus);
+    window.addEventListener("offline", updateNetStatus);
+    updateNetStatus();
+    render();
+  </script>
+</body>
+</html>

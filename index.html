@@ -357,8 +357,8 @@
 </head>
 <body>
   <?
-    var defaultLoginUrl = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login";
-    var defaultBaseUrl = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev";
+    var defaultLoginUrl = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
+    var defaultBaseUrl = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
     var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultBaseUrl;
     var sep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
     var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl)
@@ -448,8 +448,8 @@
   </footer>
 
   <script>
-    const APPS_SCRIPT_LOGIN_URL = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login";
-    const APPS_SCRIPT_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev";
+    const APPS_SCRIPT_LOGIN_URL = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
+    const APPS_SCRIPT_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
     const STORAGE_KEY = "helwa_kas_username";
     const POS_SESSION_KEY = "helwa_pos_session_v1";
     const FALLBACK_DASHBOARD_URL = <?= JSON.stringify(safeDashboardUrl) ?>;

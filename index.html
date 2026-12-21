@@ -3,666 +3,226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Masuk — <?!= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <title>Helwa Group — Laporan Arus Kas</title>
   <style>
     :root {
-      --helwa-blue: #0b4fa2;
-      --helwa-blue-dark: #062f63;
-      --helwa-blue-mid: #1463bd;
-      --helwa-gold: #f2c400;
-      --helwa-gold-soft: #fff6cc;
-      --bg: #eef4fb;
-      --card: #ffffff;
-      --text: #0f2238;
-      --muted: #526882;
-      --border: #d3e1f1;
-      --danger: #b91c1c;
-      --shadow: 0 18px 44px rgba(6, 47, 99, 0.12);
+      --bg: #eef3f8;
+      --card-blue-1: #0b3c8c;
+      --card-blue-2: #07275e;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #facc15;
+      --btn: #09357a;
+      --btn-hover: #062557;
+      --border: #e2e8f0;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 12% 10%, rgba(11, 79, 162, 0.12), transparent 42%),
-        radial-gradient(circle at 90% 85%, rgba(242, 196, 0, 0.16), transparent 40%),
-        var(--bg);
-      color: var(--text);
       display: flex;
       flex-direction: column;
     }
 
-    /* TOPBAR */
     header {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
-      position: sticky;
-      top: 0;
-      z-index: 20;
-    }
-    .nav {
-      max-width: 1120px;
-      margin: 0 auto;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .brand-link {
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-    }
-    .brand-link .oi-logo-lockup {
-      padding: 6px 12px;
-      border-radius: 12px;
-      gap: 10px;
-    }
-    .brand-link .oi-logo-emblem {
-      width: 36px;
-      height: 36px;
-    }
-    .brand-link .oi-logo-title {
-      font-size: 1.02rem;
-    }
-    .brand-link .oi-logo-tagline {
-      font-size: 0.62rem;
-    }
-
-    .nav-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .nav-link-btn {
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #ffffff;
-      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
-      border: 1px solid var(--helwa-blue-dark);
-      padding: 7px 14px;
-      border-radius: 999px;
-      transition: filter 0.15s ease, transform 0.12s ease;
-    }
-    .nav-link-btn:hover {
-      filter: brightness(1.07);
-    }
-
-    /* MAIN LAYOUT */
-    main {
-      flex: 1;
-      max-width: 1060px;
       width: 100%;
-      margin: 0 auto;
-      padding: 32px 16px 48px;
-      display: grid;
-      grid-template-columns: 1.08fr 0.92fr;
-      gap: 24px;
-      align-items: stretch;
-    }
-
-    /* LEFT BRAND PANEL */
-    .brand-panel {
-      background: linear-gradient(150deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 58%, var(--helwa-blue-mid) 100%);
-      color: #ffffff;
-      border-radius: 24px;
-      padding: 36px 32px;
+      padding: 18px 28px;
       display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 24px;
-      position: relative;
-      overflow: hidden;
-      box-shadow: var(--shadow);
-    }
-    .brand-panel::after {
-      content: "";
-      position: absolute;
-      width: 280px;
-      height: 280px;
-      border-radius: 50%;
-      right: -85px;
-      bottom: -85px;
-      background: radial-gradient(circle, rgba(242, 196, 0, 0.26) 0%, rgba(242, 196, 0, 0) 70%);
-      pointer-events: none;
-    }
-    .panel-logo-box {
-      position: relative;
-      z-index: 1;
-      display: inline-flex;
-      align-self: flex-start;
-      border-radius: 18px;
-      border: 1px solid rgba(242, 196, 0, 0.55);
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
-    }
-    .panel-logo-box .oi-logo-lockup {
-      padding: 12px 16px;
-      border-radius: 18px;
-    }
-    .panel-logo-box .oi-logo-emblem {
-      width: 54px;
-      height: 54px;
-    }
-    .panel-copy {
-      position: relative;
-      z-index: 1;
-    }
-    .badge {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--helwa-gold);
-      background: rgba(242, 196, 0, 0.16);
-      border: 1px solid rgba(242, 196, 0, 0.42);
-      padding: 5px 12px;
-      border-radius: 999px;
-      margin-bottom: 12px;
-    }
-    .panel-copy h1 {
-      margin: 0 0 10px;
-      font-size: clamp(1.6rem, 3vw, 2.2rem);
-      line-height: 1.15;
-      font-weight: 800;
-    }
-    .panel-copy p {
-      margin: 0;
-      color: rgba(235, 244, 255, 0.9);
-      font-size: 0.96rem;
-    }
-    .highlights {
-      position: relative;
-      z-index: 1;
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-      gap: 10px;
-      font-size: 0.9rem;
-      color: #f4f8ff;
-    }
-    .highlights li {
-      display: flex;
+      justify-content: flex-end;
       align-items: center;
-      gap: 10px;
-    }
-    .dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: var(--helwa-gold);
-      flex-shrink: 0;
-    }
-
-    /* RIGHT LOGIN CARD */
-    .login-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 36px 32px;
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .login-header h2 {
-      margin: 0 0 6px;
-      font-size: 1.45rem;
-      color: var(--helwa-blue-dark);
-      font-weight: 800;
-    }
-    .login-header p {
-      margin: 0 0 22px;
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
-    }
-    .password-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-    input[type="text"],
-    input[type="password"] {
-      width: 100%;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #f8fbff;
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .password-wrap input {
-      padding-right: 68px;
-    }
-    input:focus {
-      border-color: var(--helwa-blue);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(11, 79, 162, 0.14);
-    }
-    .toggle-pass-btn {
-      position: absolute;
-      right: 10px;
-      background: transparent;
-      border: none;
-      color: var(--helwa-blue);
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .form-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 20px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .remember {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      cursor: pointer;
-      margin: 0;
-      font-weight: 500;
     }
 
     .btn-login {
-      width: 100%;
-      padding: 13px 18px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
-      color: #ffffff;
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 10px 20px rgba(11, 79, 162, 0.25);
-      transition: transform 0.12s ease, filter 0.15s ease;
-    }
-    .btn-login:hover { filter: brightness(1.06); }
-    .btn-login:active { transform: scale(0.99); }
-    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
-
-    .alert {
-      display: none;
-      margin-top: 14px;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 0.86rem;
+      background: var(--btn);
+      color: #fff;
+      text-decoration: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
       font-weight: 600;
-      background: #fef2f2;
-      color: var(--danger);
-      border: 1px solid #fecaca;
-    }
-    .alert.show { display: block; }
-    .alert.is-success {
-      background: #f0fdf4;
-      color: #15803d;
-      border-color: #bbf7d0;
+      transition: background 0.2s ease;
     }
 
-    .card-footer-note {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+    .btn-login:hover { background: var(--btn-hover); }
+
+    main {
+      flex: 1;
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 24px 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .hero-card {
+      background: linear-gradient(160deg, var(--card-blue-1), var(--card-blue-2));
+      color: #fff;
+      border-radius: 24px;
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 40px rgba(7, 39, 94, 0.16);
+    }
+
+    .badge {
+      display: inline-block;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      margin-bottom: 18px;
+    }
+
+    .hero-card h1 {
+      font-size: 36px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .hero-card p {
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.6;
+      font-size: 15px;
+    }
+
+    .features {
+      list-style: none;
+      margin-top: 28px;
+      display: grid;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .home-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 18px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.06);
+    }
+
+    .home-card h2 { font-size: 24px; }
+    .home-card p { color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+    .cta-primary {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: var(--btn);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      transition: background 0.2s ease;
+    }
+
+    .cta-primary:hover { background: var(--btn-hover); }
+
+    .note {
+      font-size: 12px;
       color: var(--muted);
       text-align: center;
+      line-height: 1.5;
     }
 
     footer {
       text-align: center;
-      padding: 14px 16px 24px;
-      font-size: 0.82rem;
+      padding: 18px;
+      font-size: 13px;
       color: var(--muted);
     }
 
-    @media (max-width: 860px) {
-      main {
-        grid-template-columns: 1fr;
-        padding-top: 20px;
-      }
-      .brand-panel,
-      .login-card {
-        padding: 26px 22px;
-        border-radius: 20px;
-      }
+    @media (max-width: 820px) {
+      main { grid-template-columns: 1fr; }
+      .hero-card, .home-card { padding: 28px 24px; }
     }
   </style>
 </head>
 <body>
-  <?
-    var defaultExecUrl = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
-    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultExecUrl;
-    var sep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
-    var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl)
-      ? String(homeUrl).trim()
-      : (safeBaseUrl + sep + "page=home");
-    var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl)
-      ? String(loginUrl).trim()
-      : (safeBaseUrl + sep + "page=login");
-    var safeDashboardUrl = (typeof dashboardUrl !== "undefined" && dashboardUrl)
-      ? String(dashboardUrl).trim()
-      : (safeBaseUrl + sep + "page=dashboard");
-    var storeTitle = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
-  ?>
-
   <header>
-    <div class="nav">
-      <a class="brand-link" href="<?= safeHomeUrl ?>" target="_top">
-        <?!= include('BrandLogo'); ?>
-      </a>
-      <div class="nav-actions">
-        <a id="navLoginBtn" class="nav-link-btn" href="<?= safeLoginUrl ?>" target="_top">Halaman Login</a>
-      </div>
-    </div>
+    <a
+      href="https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
+      target="_top"
+      rel="noopener noreferrer"
+      class="btn-login"
+    >
+      Halaman Login
+    </a>
   </header>
 
   <main>
-    <section class="brand-panel">
-      <div class="panel-logo-box">
-        <?!= include('BrandLogo'); ?>
-      </div>
-
-      <div class="panel-copy">
+    <section class="hero-card">
+      <div>
         <span class="badge">Finance &amp; Cash Flow</span>
-        <h1>Laporan Arus Kas <?= storeTitle ?></h1>
+        <h1>Laporan Arus Kas</h1>
         <p>
-          Masuk untuk memantau mutasi rekening, kas masuk &amp; keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+          Portal beranda untuk memantau mutasi rekening, kas masuk &amp; keluar,
+          rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
         </p>
+        <ul class="features">
+          <li><span class="dot"></span>Sinkronisasi otomatis dengan Spreadsheet keuangan</li>
+          <li><span class="dot"></span>Filter periode tanggal, kategori, &amp; PIC Finance</li>
+          <li><span class="dot"></span>Akses khusus tim Finance &amp; manajemen</li>
+        </ul>
       </div>
-
-      <ul class="highlights">
-        <li><span class="dot"></span> Sinkronisasi otomatis dengan Spreadsheet keuangan</li>
-        <li><span class="dot"></span> Filter periode tanggal, kategori, &amp; PIC Finance</li>
-        <li><span class="dot"></span> Akses khusus tim Finance &amp; manajemen</li>
-      </ul>
     </section>
 
-    <section class="login-card">
-      <div class="login-header">
-        <h2>Masuk ke Sistem</h2>
-        <p>Gunakan akun PIC Finance atau admin yang terdaftar.</p>
-      </div>
-
-      <form id="loginForm" novalidate>
-        <div class="form-group">
-          <label for="username">Username / Email</label>
-          <input id="username" name="username" type="text" autocomplete="username" placeholder="contoh: admin@helwa" required />
-        </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <div class="password-wrap">
-            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
-            <button type="button" class="toggle-pass-btn" id="togglePassBtn" onclick="togglePass()">Lihat</button>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <label class="remember">
-            <input id="rememberMe" type="checkbox" />
-            Ingat username ini
-          </label>
-          <span style="color: var(--helwa-blue); font-weight: 600;">Akses Terbatas</span>
-        </div>
-
-        <button id="btnLogin" class="btn-login" type="submit">Masuk ke Laporan Arus Kas</button>
-        <div id="alertBox" class="alert" role="alert"></div>
-      </form>
-
-      <div class="card-footer-note">
-        Butuh reset akses? Hubungi administrator keuangan <?= storeTitle ?>.
-      </div>
+    <section class="home-card">
+      <h2>Beranda Helwa Group</h2>
+      <p>
+        Input username dan password tidak ditampilkan di halaman ini. Klik tombol
+        di bawah untuk membuka halaman login dan aplikasi di Google Apps Script.
+      </p>
+      <a
+        href="https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
+        target="_top"
+        rel="noopener noreferrer"
+        class="cta-primary"
+      >
+        Buka Halaman Login
+      </a>
+      <p class="note">
+        Butuh reset akses? Hubungi administrator keuangan.
+      </p>
     </section>
   </main>
 
   <footer>
-    &copy; <?= new Date().getFullYear() ?> <strong><?= storeTitle ?></strong> — Sistem Laporan Arus Kas
+    &copy; Helwa Group &mdash; Sistem Laporan Arus Kas
   </footer>
-
-  <script>
-    const APPS_SCRIPT_EXEC_URL = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
-    const STORAGE_KEY = "helwa_kas_username";
-    const POS_SESSION_KEY = "helwa_pos_session_v1";
-    const FALLBACK_DASHBOARD_URL = <?= JSON.stringify(safeDashboardUrl) ?>;
-    const SERVER_LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
-
-    function togglePass() {
-      const input = document.getElementById("password");
-      const btn = document.getElementById("togglePassBtn");
-      if (!input || !btn) return;
-      const hidden = input.type === "password";
-      input.type = hidden ? "text" : "password";
-      btn.textContent = hidden ? "Sembunyi" : "Lihat";
-    }
-
-    function extractDeploymentBase_(candidate) {
-      const s = String(candidate || "").trim();
-      const m = s.match(
-        /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
-      );
-      return m && m[1] ? m[1] : "";
-    }
-
-    function resolvePageUrl_(pageName, fallbackUrl) {
-      const safePage = String(pageName || "login").trim().toLowerCase() || "login";
-      const envBase = extractDeploymentBase_(window.location.href + " " + document.referrer);
-      if (envBase) {
-        return envBase + "?page=" + encodeURIComponent(safePage);
-      }
-
-      const fbBase = extractDeploymentBase_(fallbackUrl);
-      if (fbBase) {
-        return fbBase + "?page=" + encodeURIComponent(safePage);
-      }
-
-      return APPS_SCRIPT_EXEC_URL + "?page=" + encodeURIComponent(safePage);
-    }
-
-    function goTop(url) {
-      if (!url) return;
-      try { window.top.location.href = url; }
-      catch (_) { window.location.href = url; }
-    }
-
-    function resolveRedirectUrl_(res) {
-      const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
-      const rawPage = res && res.redirect ? String(res.redirect).trim().toLowerCase() : "dashboard";
-      const page = rawPage === "mutasi" ? "mutasihelwamart" : (rawPage || "dashboard");
-
-      const envBase = extractDeploymentBase_(window.location.href + " " + document.referrer);
-      if (envBase) {
-        return envBase + "?page=" + encodeURIComponent(page);
-      }
-
-      const rawBase = extractDeploymentBase_(rawUrl);
-      if (rawBase && /[?&]page=/i.test(rawUrl)) {
-        return rawUrl;
-      }
-
-      if (FALLBACK_DASHBOARD_URL && /^https?:\/\//i.test(FALLBACK_DASHBOARD_URL)) {
-        return FALLBACK_DASHBOARD_URL;
-      }
-
-      return APPS_SCRIPT_EXEC_URL + "?page=" + encodeURIComponent(page);
-    }
-
-    async function loginViaExecPost_(username, password) {
-      const res = await fetch(APPS_SCRIPT_EXEC_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "login",
-          outlet_id: "helwa",
-          cashier: username,
-          username: username,
-          password: password,
-          pin: password
-        })
-      });
-      const text = await res.text();
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (_) {
-        throw new Error("Respons Apps Script bukan JSON. Pastikan akses Web App 'Anyone'.");
-      }
-      if (!res.ok) {
-        throw new Error((data && data.error) || ("HTTP " + res.status));
-      }
-      return data;
-    }
-
-    (function () {
-      const navLoginBtn = document.getElementById("navLoginBtn");
-      const resolvedLoginUrl = resolvePageUrl_("login", SERVER_LOGIN_URL);
-      if (navLoginBtn && resolvedLoginUrl) {
-        navLoginBtn.setAttribute("href", resolvedLoginUrl);
-        navLoginBtn.addEventListener("click", function (e) {
-          if (window.top && window.top !== window.self) {
-            e.preventDefault();
-            goTop(resolvedLoginUrl);
-          }
-        });
-      }
-
-      const form = document.getElementById("loginForm");
-      const btn = document.getElementById("btnLogin");
-      const alertBox = document.getElementById("alertBox");
-      const usernameInput = document.getElementById("username");
-      const passwordInput = document.getElementById("password");
-      const rememberCheck = document.getElementById("rememberMe");
-
-      try {
-        const savedUser = localStorage.getItem(STORAGE_KEY);
-        if (savedUser && usernameInput) {
-          usernameInput.value = savedUser;
-          if (rememberCheck) rememberCheck.checked = true;
-        }
-      } catch (_) {}
-
-      function showMessage(msg, isSuccess) {
-        alertBox.textContent = msg;
-        alertBox.classList.toggle("is-success", Boolean(isSuccess));
-        alertBox.classList.add("show");
-      }
-
-      function clearMessage() {
-        alertBox.textContent = "";
-        alertBox.classList.remove("show", "is-success");
-      }
-
-      function onAuthSuccess(res, fallbackUsername) {
-        const ok = Boolean(res && (res.ok === true || res.success === true));
-        if (!ok) {
-          btn.disabled = false;
-          btn.textContent = "Masuk ke Laporan Arus Kas";
-          showMessage((res && (res.message || res.error)) || "Login gagal. Periksa kembali kredensial Anda.", false);
-          return;
-        }
-
-        try {
-          if (res.user) sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
-          if (res.token) sessionStorage.setItem("helwa_token", String(res.token));
-          if (res.outlet_id === "helwa" && res.token) {
-            sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
-              outlet_id: "helwa",
-              cashier: res.cashier || fallbackUsername || "",
-              token: String(res.token),
-              login_at: Date.now(),
-              expires_at: Date.now() + 12 * 60 * 60 * 1000
-            }));
-          }
-        } catch (_) {}
-
-        const target = resolveRedirectUrl_(res);
-        showMessage("Login berhasil, mengalihkan ke dashboard...", true);
-        goTop(target);
-      }
-
-      function onAuthFailure(err) {
-        btn.disabled = false;
-        btn.textContent = "Masuk ke Laporan Arus Kas";
-        showMessage((err && err.message) || "Terjadi kesalahan koneksi ke server.", false);
-      }
-
-      form.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        clearMessage();
-
-        const username = usernameInput.value.trim();
-        const password = passwordInput.value;
-
-        if (!username || !password) {
-          showMessage("Username dan password wajib diisi.", false);
-          return;
-        }
-
-        try {
-          if (rememberCheck && rememberCheck.checked) {
-            localStorage.setItem(STORAGE_KEY, username);
-          } else {
-            localStorage.removeItem(STORAGE_KEY);
-          }
-        } catch (_) {}
-
-        btn.disabled = true;
-        btn.textContent = "Memverifikasi...";
-
-        const runner = (typeof google !== "undefined" && google.script && google.script.run)
-          ? google.script.run
-          : null;
-
-        if (runner && typeof runner.verifyLogin === "function") {
-          runner
-            .withSuccessHandler(function (r) { onAuthSuccess(r, username); })
-            .withFailureHandler(onAuthFailure)
-            .verifyLogin({ username: username, password: password });
-          return;
-        }
-
-        if (runner && typeof runner.login === "function") {
-          runner
-            .withSuccessHandler(function (r) { onAuthSuccess(r, username); })
-            .withFailureHandler(onAuthFailure)
-            .login(username, password);
-          return;
-        }
-
-        try {
-          const data = await loginViaExecPost_(username, password);
-          onAuthSuccess(data, username);
-        } catch (err) {
-          onAuthFailure(err);
-        }
-      });
-    })();
-  </script>
 </body>
 </html>

@@ -4,280 +4,134 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Selamat Datang — Helwa Group</title>
-  <meta name="theme-color" content="#0b4fa2" />
-  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
-      --helwa-blue: #0b4fa2;
-      --helwa-blue-dark: #062f63;
-      --helwa-blue-mid: #1463bd;
-      --helwa-gold: #f2c400;
-      --helwa-border: #d3e1f1;
-      --helwa-text: #1c2430;
-      --helwa-muted: #526882;
+      --bg: #eef3f8;
+      --blue-1: #0b4da2;
+      --blue-2: #072c63;
+      --accent: #facc15;
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.88);
+      --bar-bg: #ffffff;
+      --bar-text: #334155;
+      --border: #e2e8f0;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
-        radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
-        #f7faff;
-      color: var(--helwa-text);
-      padding: 28px 20px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
+      padding: 32px 24px;
     }
 
-    .page-wrap {
-      width: 100%;
-      max-width: 1020px;
+    .wrap {
+      max-width: 1080px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
     }
 
-    /* Hero Banner Portal Internal */
-    .portal-hero {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
-      color: #ffffff;
+    .hero-card {
+      background: linear-gradient(135deg, var(--blue-1), var(--blue-2));
+      color: var(--text);
       border-radius: 24px;
-      padding: 30px 34px;
-      box-shadow: 0 20px 44px rgba(6, 47, 99, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
+      padding: 36px 40px;
+      box-shadow: 0 18px 40px rgba(7, 44, 99, 0.18);
     }
 
-    .portal-hero::before {
-      content: "";
-      position: absolute;
-      top: -90px;
-      right: -70px;
-      width: 280px;
-      height: 280px;
+    /* Logo diperbesar 30% (44px -> 57px) */
+    .brand-logo {
+      width: 57px;
+      height: 57px;
+      border-radius: 16px;
+      object-fit: contain;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px;
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 12px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(242, 196, 0, 0.22) 0%, rgba(242, 196, 0, 0) 70%);
-      pointer-events: none;
+      background: rgba(255, 255, 255, 0.14);
+      margin-bottom: 14px;
     }
 
-    .portal-hero-copy {
-      position: relative;
-      z-index: 1;
+    h1 {
+      font-size: 32px;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .desc {
       max-width: 680px;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 24px;
     }
 
-    .portal-logo-wrap {
+    .btn-login {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      min-height: 44px;
-    }
-
-    .portal-logo-wrap img,
-    .portal-logo-wrap svg {
-      max-width: 148px;
-      width: auto;
-      height: auto;
-      max-height: 44px;
-      display: block;
-    }
-
-    .logo-fallback {
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.06em;
-      color: var(--helwa-gold);
-    }
-
-    .portal-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #ffffff;
-      margin-bottom: 12px;
-    }
-
-    .portal-title {
-      margin: 0 0 8px;
-      font-size: clamp(28px, 3.6vw, 42px);
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .portal-desc {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .portal-nav {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .portal-nav a {
-      text-decoration: none;
-      font-size: 13px;
+      background: var(--accent);
+      color: #0f172a;
       font-weight: 700;
-      padding: 10px 18px;
-      border-radius: 11px;
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      font-size: 14px;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 12px;
     }
 
-    .portal-nav a:hover {
-      background: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
-    }
-
-    .portal-nav a:focus-visible {
-      outline: 3px solid rgba(242, 196, 0, 0.75);
-      outline-offset: 2px;
-    }
-
-    .portal-nav a.primary {
-      background: var(--helwa-gold);
-      color: var(--helwa-blue-dark);
-      border-color: var(--helwa-gold);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
-    }
-
-    .portal-nav a.primary:hover {
-      background: #ffd21a;
-      border-color: #ffd21a;
-    }
-
-    .status-strip {
-      background: #ffffff;
-      border: 1px solid var(--helwa-border);
-      border-radius: 16px;
-      padding: 12px 18px;
+    .status-bar {
+      background: var(--bar-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 20px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      align-items: center;
       font-size: 13px;
-      color: var(--helwa-muted);
-    }
-
-    .status-strip strong {
-      color: var(--helwa-blue-dark);
-    }
-
-    @media (max-width: 900px) {
-      .portal-hero {
-        padding: 24px 22px;
-        align-items: flex-start;
-      }
+      color: var(--bar-text);
     }
   </style>
 </head>
 <body>
-  <div class="page-wrap">
-    <header class="portal-hero">
-      <div class="portal-hero-copy">
-        <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
-          <span class="logo-fallback">HELWA GROUP</span>
-        </div>
-        <div class="portal-badge">PORTAL INTERNAL</div>
-        <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
-        <p class="portal-desc">
-          Web internal Helwa Group untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
-        </p>
-      </div>
+  <div class="wrap">
+    <section class="hero-card">
+      <img
+        src="./assets/logo-helwa.png"
+        alt="Helwa Group — Umroh & Halal Trip"
+        class="brand-logo"
+      />
+      <span class="badge">Portal Internal</span>
+      <h1>Finance &amp; Cash Flow Portal</h1>
+      <p class="desc">
+        Web internal Helwa Group untuk mencatat serta memantau mutasi rekening,
+        kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas
+        secara terpusat. Login khusus karyawan.
+      </p>
+      <a
+        href="https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
+        class="btn-login"
+      >
+        Login
+      </a>
+    </section>
 
-      <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a id="loginLink" class="primary" href="https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec">Login</a>
-      </nav>
-    </header>
-
-    <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v7</span></div>
-      <div id="netLabel">Mengecek koneksi...</div>
+    <div class="status-bar">
+      <span><strong>PWA POS Helwa</strong> · Cache: pos-helwa-v7</span>
+      <span>Status: Online</span>
     </div>
   </div>
-
-  <script>
-    const PWA_CONFIG = Object.freeze({
-      outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v7",
-      swPath: "./sw-helwa.js",
-      swScope: "./",
-      brandLogoPath: "./BrandLogo.html",
-      loginUrl: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
-    });
-
-    async function mountBrandLogo() {
-      const slot = document.getElementById("portalBrandLogo");
-      if (!slot) return;
-      try {
-        const res = await fetch(PWA_CONFIG.brandLogoPath, { cache: "default" });
-        if (!res.ok) return;
-        const html = (await res.text()).trim();
-        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
-        slot.innerHTML = html;
-      } catch (_) {}
-    }
-
-    function updateNetLabel() {
-      const el = document.getElementById("netLabel");
-      if (!el) return;
-      el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
-    }
-
-    document.getElementById("cacheLabel").textContent = PWA_CONFIG.cachePrefix;
-    document.getElementById("loginLink").href = PWA_CONFIG.loginUrl;
-
-    window.addEventListener("DOMContentLoaded", () => {
-      mountBrandLogo();
-      updateNetLabel();
-    });
-    window.addEventListener("online", updateNetLabel);
-    window.addEventListener("offline", updateNetLabel);
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register(PWA_CONFIG.swPath, { scope: PWA_CONFIG.swScope }).catch(() => {});
-      });
-    }
-  </script>
 </body>
 </html>

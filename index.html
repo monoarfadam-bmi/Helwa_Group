@@ -1,10 +1,11 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Selamat Datang — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
-  <?!= include('Styles'); ?>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Selamat Datang — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -13,6 +14,7 @@
       --helwa-gold: #f2c400;
       --helwa-border: #d3e1f1;
       --helwa-text: #1c2430;
+      --helwa-muted: #526882;
     }
 
     * { box-sizing: border-box; }
@@ -34,8 +36,10 @@
 
     .page-wrap {
       width: 100%;
-      max-width: 2020px;
+      max-width: 1020px;
       margin: 0 auto;
+      display: grid;
+      gap: 16px;
     }
 
     /* Hero Banner Portal Internal */
@@ -70,13 +74,12 @@
     .portal-hero-copy {
       position: relative;
       z-index: 1;
-      max-width: 980px;
+      max-width: 680px;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
     }
 
-    /* BrandLogo tepat di atas tulisan PORTAL INTERNAL */
     .portal-logo-wrap {
       display: inline-flex;
       align-items: center;
@@ -88,25 +91,23 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      min-height: 44px;
     }
 
-    .portal-logo-wrap .oi-logo-lockup,
-    .portal-logo-wrap .oi-logo-lockup * {
-      border: none !important;
-      box-shadow: none !important;
-      outline: none !important;
-      background: transparent !important;
-    }
-
-    .portal-logo-wrap .oi-logo-img-full,
     .portal-logo-wrap img,
     .portal-logo-wrap svg {
-      max-width: 248px;
-      width: 100%;
+      max-width: 148px;
+      width: auto;
       height: auto;
+      max-height: 44px;
       display: block;
-      opacity: 1 !important;
-      mix-blend-mode: normal !important;
+    }
+
+    .logo-fallback {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: var(--helwa-gold);
     }
 
     .portal-badge {
@@ -183,6 +184,24 @@
       border-color: #ffd21a;
     }
 
+    .status-strip {
+      background: #ffffff;
+      border: 1px solid var(--helwa-border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--helwa-muted);
+    }
+
+    .status-strip strong {
+      color: var(--helwa-blue-dark);
+    }
+
     @media (max-width: 900px) {
       .portal-hero {
         padding: 24px 22px;
@@ -192,35 +211,73 @@
   </style>
 </head>
 <body>
-  <?
-    function sanitizeLoginHref_(raw) {
-      var s = String(raw || "").trim();
-      if (!s) return "?page=login";
-      if (/^(https?:\/\/|\?page=)/i.test(s)) return s;
-      return "?page=login";
-    }
-
-    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
-    var safeLoginUrl = sanitizeLoginHref_((typeof loginUrl !== "undefined" && loginUrl) ? loginUrl : "?page=login");
-  ?>
-
   <div class="page-wrap">
     <header class="portal-hero">
       <div class="portal-hero-copy">
-        <div class="portal-logo-wrap" aria-label="Brand Logo <?= safeStoreName ?>">
-          <?!= include('BrandLogo.html'); ?>
+        <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
+          <span class="logo-fallback">HELWA GROUP</span>
         </div>
         <div class="portal-badge">PORTAL INTERNAL</div>
         <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
         <p class="portal-desc">
-          Web internal <?= safeStoreName ?> untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+          Web internal Helwa Group untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
         </p>
       </div>
 
       <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a class="primary" href="<?= safeLoginUrl ?>" target="_top">Login</a>
+        <a id="loginLink" class="primary" href="https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login" target="_top">Login</a>
       </nav>
     </header>
+
+    <div class="status-strip">
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v7</span></div>
+      <div id="netLabel">Mengecek koneksi...</div>
+    </div>
   </div>
+
+  <script>
+    const PWA_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      cachePrefix: "pos-helwa-v7",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      brandLogoPath: "./BrandLogo.html",
+      loginUrl: "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login"
+    });
+
+    async function mountBrandLogo() {
+      const slot = document.getElementById("portalBrandLogo");
+      if (!slot) return;
+      try {
+        const res = await fetch(PWA_CONFIG.brandLogoPath, { cache: "default" });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+        slot.innerHTML = html;
+      } catch (_) {}
+    }
+
+    function updateNetLabel() {
+      const el = document.getElementById("netLabel");
+      if (!el) return;
+      el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
+    }
+
+    document.getElementById("cacheLabel").textContent = PWA_CONFIG.cachePrefix;
+    document.getElementById("loginLink").href = PWA_CONFIG.loginUrl;
+
+    window.addEventListener("DOMContentLoaded", () => {
+      mountBrandLogo();
+      updateNetLabel();
+    });
+    window.addEventListener("online", updateNetLabel);
+    window.addEventListener("offline", updateNetLabel);
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(PWA_CONFIG.swPath, { scope: PWA_CONFIG.swScope }).catch(() => {});
+      });
+    }
+  </script>
 </body>
 </html>

@@ -81,29 +81,19 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .nav-tag {
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--helwa-blue);
-      background: #e6effa;
-      border: 1px solid #c5daf4;
-      padding: 6px 12px;
-      border-radius: 999px;
-    }
     .nav-link-btn {
       text-decoration: none;
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
-      color: var(--helwa-blue-dark);
-      background: #ffffff;
-      border: 1px solid var(--border);
-      padding: 6px 12px;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      border: 1px solid var(--helwa-blue-dark);
+      padding: 7px 14px;
       border-radius: 999px;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: filter 0.15s ease, transform 0.12s ease;
     }
     .nav-link-btn:hover {
-      background: #f2f7fd;
-      border-color: #b4cde9;
+      filter: brightness(1.07);
     }
 
     /* MAIN LAYOUT */
@@ -387,8 +377,7 @@
         <?!= include('BrandLogo'); ?>
       </a>
       <div class="nav-actions">
-        <span class="nav-tag">Portal Laporan Arus Kas</span>
-        <a class="nav-link-btn" href="<?= safeLoginUrl ?>" target="_top">Halaman Login</a>
+        <a id="navLoginBtn" class="nav-link-btn" href="<?= safeLoginUrl ?>" target="_top">Halaman Login</a>
       </div>
     </div>
   </header>
@@ -459,6 +448,7 @@
   <script>
     const STORAGE_KEY = "helwa_kas_username";
     const FALLBACK_DASHBOARD_URL = <?= JSON.stringify(safeDashboardUrl) ?>;
+    const SERVER_LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
 
     function togglePass() {
       const input = document.getElementById("password");
@@ -475,6 +465,31 @@
         /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
       );
       return m && m[1] ? m[1] : "";
+    }
+
+    function resolvePageUrl_(pageName, fallbackUrl) {
+      const safePage = String(pageName || "login").trim().toLowerCase() || "login";
+      const envBase = extractDeploymentBase_(window.location.href + " " + document.referrer);
+      if (envBase) {
+        return envBase + "?page=" + encodeURIComponent(safePage);
+      }
+
+      const fbBase = extractDeploymentBase_(fallbackUrl);
+      if (fbBase) {
+        return fbBase + "?page=" + encodeURIComponent(safePage);
+      }
+
+      if (fallbackUrl && /^https?:\/\//i.test(fallbackUrl)) {
+        return fallbackUrl;
+      }
+
+      return "?page=" + encodeURIComponent(safePage);
+    }
+
+    function goTop(url) {
+      if (!url) return;
+      try { window.top.location.href = url; }
+      catch (_) { window.location.href = url; }
     }
 
     function resolveRedirectUrl_(res) {
@@ -500,6 +515,18 @@
     }
 
     (function () {
+      const navLoginBtn = document.getElementById("navLoginBtn");
+      const resolvedLoginUrl = resolvePageUrl_("login", SERVER_LOGIN_URL);
+      if (navLoginBtn && resolvedLoginUrl) {
+        navLoginBtn.setAttribute("href", resolvedLoginUrl);
+        navLoginBtn.addEventListener("click", function (e) {
+          if (window.top && window.top !== window.self) {
+            e.preventDefault();
+            goTop(resolvedLoginUrl);
+          }
+        });
+      }
+
       const form = document.getElementById("loginForm");
       const btn = document.getElementById("btnLogin");
       const alertBox = document.getElementById("alertBox");
@@ -524,12 +551,6 @@
       function clearMessage() {
         alertBox.textContent = "";
         alertBox.classList.remove("show", "is-success");
-      }
-
-      function goTop(url) {
-        if (!url) return;
-        try { window.top.location.href = url; }
-        catch (_) { window.location.href = url; }
       }
 
       function onAuthSuccess(res) {

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v15";
+const CACHE_NAME = "pos-helwa-v16";
 const ASSETS = [
   "./",
   "./index.html",
@@ -69,6 +69,14 @@ async function putCacheSafe_(request, cacheKey = request) {
   }
 }
 
+function resolveNavCacheKey_(url) {
+  const pathname = url.pathname || "/";
+  if (pathname.endsWith("/")) return "./index.html";
+  if (pathname.toLowerCase().endsWith("/login.html")) return "./Login.html";
+  if (pathname.toLowerCase().endsWith("/index.html")) return "./index.html";
+  return url.href;
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -79,11 +87,15 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
-        const networkRes = await putCacheSafe_(request, "./index.html");
+        const navKey = resolveNavCacheKey_(url);
+        const networkRes = await putCacheSafe_(request, navKey);
         if (networkRes) return networkRes;
 
         const cachedReq = await caches.match(request);
         if (cachedReq) return cachedReq;
+
+        const cachedKey = await caches.match(navKey);
+        if (cachedKey) return cachedKey;
 
         const fallbackIndex = await caches.match("./index.html");
         return fallbackIndex || offlineResponse_();

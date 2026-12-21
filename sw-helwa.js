@@ -1,11 +1,11 @@
-const CACHE_NAME = "pos-helwa-v12";
+const CACHE_NAME = "pos-helwa-v13";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest"
 ];
 const OPTIONAL_ASSETS = [
-  "./brandlogo.html"
+  "./BrandLogo.html"
 ];
 
 self.addEventListener("install", (event) => {
@@ -18,7 +18,7 @@ self.addEventListener("install", (event) => {
           try {
             const res = await fetch(asset, { cache: "no-cache" });
             if (res && res.ok && res.type !== "opaque") {
-              await cache.put(asset, res);
+              await cache.put(asset, res.clone());
             }
           } catch (_) {}
         })
@@ -43,6 +43,17 @@ self.addEventListener("activate", (event) => {
       .then(() => self.clients.claim())
   );
 });
+
+function offlineResponse_() {
+  return new Response("Offline", {
+    status: 503,
+    statusText: "Offline",
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
 
 async function putCacheSafe_(request, cacheKey = request) {
   try {
@@ -74,7 +85,7 @@ self.addEventListener("fetch", (event) => {
         if (cachedReq) return cachedReq;
 
         const fallbackIndex = await caches.match("./index.html");
-        return fallbackIndex || new Response("Offline", { status: 503, statusText: "Offline" });
+        return fallbackIndex || offlineResponse_();
       })()
     );
     return;
@@ -91,7 +102,7 @@ self.addEventListener("fetch", (event) => {
       }
 
       const networkRes = await revalidate;
-      return networkRes || new Response("Offline", { status: 503, statusText: "Offline" });
+      return networkRes || offlineResponse_();
     })()
   );
 });

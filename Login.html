@@ -406,6 +406,7 @@
       brandLogoPath: "./BrandLogo.html",
       homePath: "./index.html",
       apiEndpoint: "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev",
+      dashboardUrl: "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=dashboard",
       swPath: "./sw-helwa.js",
       swScope: "./"
     });
@@ -476,10 +477,13 @@
       const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
       if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
 
-      const rawPage = res && res.redirect ? res.redirect : "dashboard";
-      const page = sanitizePageName(rawPage);
+      const rawPage = res && res.redirect ? sanitizePageName(res.redirect) : "dashboard";
+      if (rawPage === "dashboard" && /^https?:\/\//i.test(PWA_AUTH_CONFIG.dashboardUrl)) {
+        return PWA_AUTH_CONFIG.dashboardUrl;
+      }
+
       const sep = PWA_AUTH_CONFIG.apiEndpoint.includes("?") ? "&" : "?";
-      return `${PWA_AUTH_CONFIG.apiEndpoint}${sep}page=${encodeURIComponent(page)}`;
+      return `${PWA_AUTH_CONFIG.apiEndpoint}${sep}page=${encodeURIComponent(rawPage)}`;
     }
 
     async function loginViaFetch(username, password) {
@@ -532,7 +536,7 @@
         }
       } catch (_) {}
 
-      setLoginMessage("Login berhasil, mengalihkan...", "success");
+      setLoginMessage("Login berhasil, mengalihkan ke dashboard...", "success");
       navigateTop(resolveRedirectUrl(res));
     }
 

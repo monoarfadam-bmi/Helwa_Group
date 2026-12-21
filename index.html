@@ -1,522 +1,636 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>POS Helwa</title>
-  <meta name="theme-color" content="#3b2f2f" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Login — <?!= typeof storeName !== "undefined" && storeName ? storeName : "Helwa Group" ?></title>
+
+  <?!= include('Styles'); ?>
+
   <style>
     :root {
-      --bg: #f6f3ef;
-      --card: #ffffff;
-      --ink: #241d1a;
-      --muted: #6c605a;
-      --accent: #3b2f2f;
-      --border: #e2d9d0;
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --helwa-bg: #eef4fb;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #0f2238;
+      --helwa-muted: #526882;
+      --primary: var(--helwa-blue);
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      padding: 16px;
-    }
-    .app { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
-    .app.locked { display: none; }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
-    }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button {
-      border: 0;
-      border-radius: 8px;
-      padding: 10px 14px;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary { background: #e8e0d8; color: var(--ink); }
-    input {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 12px;
-      flex: 1 1 160px;
-    }
-    .meta { color: var(--muted); font-size: 0.875rem; }
-    ul { margin: 8px 0 0; padding-left: 18px; }
 
-    .login-gate {
-      max-width: 380px;
-      margin: 48px auto;
-      padding: 20px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+    body {
+      background:
+        radial-gradient(circle at 12% 10%, rgba(11, 79, 162, 0.12), transparent 42%),
+        radial-gradient(circle at 90% 85%, rgba(242, 196, 0, 0.16), transparent 40%),
+        var(--helwa-bg);
+      color: var(--helwa-text);
     }
-    .login-gate h2 { margin: 0 0 6px; font-size: 18px; }
-    .login-gate .meta { font-size: 12px; margin-bottom: 14px; }
-    .login-gate label { display: block; font-size: 12px; margin-bottom: 4px; }
-    .login-gate input {
+
+    .auth-art {
+      position: relative;
+      background: linear-gradient(150deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 58%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
+    }
+
+    .auth-art-logo {
+      position: absolute;
+      top: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .auth-art .oi-logo-lockup {
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      border: 2px solid rgba(242, 196, 0, 0.65);
+    }
+
+    .auth-art .oi-logo-mark {
+      width: 180px;
+      height: 180px;
+      opacity: 0.92;
+      border: 3px solid rgba(242, 196, 0, 0.85);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .auth-art .eyebrow {
+      color: var(--helwa-gold) !important;
+    }
+
+    .back-home-wrap {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--helwa-border);
+      background: #f5f9fe;
+      color: var(--helwa-blue-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-back-home:hover {
+      background: #e4eefb;
+      border-color: #b4cde9;
+    }
+
+    .brand {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      color: var(--helwa-blue-dark);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand .oi-logo-lockup {
+      padding: 6px 10px;
+      border-radius: 10px;
+      gap: 8px;
+    }
+
+    .brand .oi-logo-emblem {
+      width: 30px;
+      height: 30px;
+    }
+
+    .brand .oi-logo-title {
+      font-size: 0.95rem;
+    }
+
+    .brand .oi-logo-tagline {
+      font-size: 0.58rem;
+    }
+
+    .brand .oi-logo-mark,
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--helwa-blue-dark);
+      border: 1px solid var(--helwa-border);
+    }
+
+    .brand-logo-img {
       width: 100%;
-      padding: 10px;
-      margin-bottom: 12px;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
-    .login-gate button { width: 100%; }
-    .login-gate button.secondary { margin-top: 8px; }
-    .login-error { color: #b42318; font-size: 12px; min-height: 16px; margin-top: 8px; }
-    .login-ok { color: #166534; }
+
+    .auth-card .eyebrow {
+      color: var(--helwa-blue);
+    }
+
+    .auth-card .btn {
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 10px 20px rgba(11, 79, 162, 0.22);
+    }
+
+    .auth-card .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .auth-card .btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      width: 100%;
+      padding-right: 68px;
+      border-color: var(--helwa-border);
+    }
+
+    .password-wrap input:focus {
+      border-color: var(--helwa-blue);
+      box-shadow: 0 0 0 3px rgba(11, 79, 162, 0.14);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--helwa-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .message.is-error {
+      color: #b42318;
+    }
+
+    .message.is-success {
+      color: #15803d;
+    }
   </style>
 </head>
+
 <body>
-  <section id="loginGate" class="login-gate">
-    <h2>Login Kasir Helwa</h2>
-    <div class="meta">Outlet: <code>helwa</code> · Sesi tersimpan di <code>sessionStorage</code></div>
-    <form id="loginForm">
-      <label for="kasirName">Nama / ID Kasir</label>
-      <input id="kasirName" type="text" required placeholder="Contoh: kasir_helwa_01" />
+<?
+  function cleanServerStr_(val) {
+    return String(val || "").trim().replace(/^["']+|["']+$/g, "");
+  }
 
-      <label for="kasirPin">PIN Kasir</label>
-      <input id="kasirPin" type="password" inputmode="numeric" required placeholder="Masukkan PIN" />
+  function toDirectLogoUrl_(rawUrl) {
+    var clean = cleanServerStr_(rawUrl);
+    if (!clean) return "";
 
-      <button type="submit">Masuk ke POS Helwa</button>
-      <button id="testConnBtn" type="button" class="secondary">Tes Koneksi Apps Script</button>
-      <div id="loginError" class="login-error"></div>
-    </form>
-  </section>
-
-  <div class="app locked">
-    <div class="card">
-      <div class="row" style="justify-content: space-between;">
-        <div>
-          <strong id="brandTitle">POS Helwa</strong>
-          <div class="meta" id="outletMeta">Outlet: helwa · DB: pos_db_helwa</div>
-        </div>
-        <div class="row">
-          <span class="meta" id="netStatus">Mengecek koneksi...</span>
-          <button id="logoutBtn" type="button" class="secondary">Logout</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <form id="txForm" class="row">
-        <input id="itemName" placeholder="Nama item (mis. Paket Helwa)" required />
-        <input id="itemQty" type="number" min="1" value="1" style="max-width: 90px;" required />
-        <input id="itemPrice" type="number" min="0" placeholder="Harga" required />
-        <button type="submit">Simpan Transaksi</button>
-      </form>
-      <div class="row" style="margin-top: 10px;">
-        <button id="syncBtn" type="button" class="secondary">Sync ke Apps Script</button>
-        <span class="meta" id="queueInfo">Antrean sync: 0</span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="row" style="justify-content: space-between;">
-        <div>
-          <strong>Omzet Harian (Helwa)</strong>
-          <div class="meta" id="summaryDateMeta">Tanggal: -</div>
-        </div>
-        <button id="refreshSummaryBtn" type="button" class="secondary">Refresh Rekap</button>
-      </div>
-      <div class="row" style="margin-top: 10px; gap: 16px;">
-        <div><div class="meta">Total Omzet</div><strong id="dailyRevenue">Rp0</strong></div>
-        <div><div class="meta">Transaksi</div><strong id="dailyCount">0</strong></div>
-        <div><div class="meta">Item Terjual</div><strong id="dailyQty">0</strong></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <strong>Riwayat Lokal (Helwa)</strong>
-      <ul id="txList"></ul>
-    </div>
-  </div>
-
-  <script>
-    const RAW_ENDPOINT = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
-
-    function normalizeEndpoint(url) {
-      const clean = String(url || "").trim();
-      if (!clean) return "";
-      if (clean.startsWith("ttps://")) return "h" + clean;
-      if (clean.startsWith("http://")) return clean.replace(/^http:\/\//i, "https://");
+    if (/^data:image\/(png|jpe?g|webp|svg\+xml|gif);base64,/i.test(clean)) {
       return clean;
     }
 
-    const POS_CONFIG = Object.freeze({
-      outlet_id: "helwa",
-      brandName: "POS Helwa",
-      dbName: "pos_db_helwa",
-      dbVersion: 1,
-      cachePrefix: "pos-helwa-v2",
-      swPath: "./sw-helwa.js",
-      swScope: "./",
-      endpoint: normalizeEndpoint(RAW_ENDPOINT)
-    });
-
-    const SESSION_KEY = "helwa_pos_session_v1";
-    const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 jam
-
-    function hasValidEndpoint() {
-      return Boolean(POS_CONFIG.endpoint) &&
-        !POS_CONFIG.endpoint.startsWith("YOUR_") &&
-        /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/i.test(POS_CONFIG.endpoint);
+    var driveMatch = clean.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+    if (driveMatch && driveMatch[1]) {
+      return "https://lh3.googleusercontent.com/d/" + driveMatch[1];
     }
 
-    async function parseJsonResponse(res) {
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch {
-        if (/accounts\.google\.com|ServiceLogin|Sign in/i.test(text)) {
-          throw new Error("Akses Web App butuh login Google. Set 'Who has access: Anyone' lalu deploy ulang.");
-        }
-        throw new Error(`Respons Apps Script bukan JSON (HTTP ${res.status}).`);
-      }
+    var idParamMatch = clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+    if (idParamMatch && idParamMatch[1] && clean.indexOf("drive.google.com") !== -1) {
+      return "https://lh3.googleusercontent.com/d/" + idParamMatch[1];
     }
 
-    async function postAppsScript(payload) {
-      if (!navigator.onLine) {
-        throw new Error("Perangkat sedang offline.");
-      }
-      if (!hasValidEndpoint()) {
-        throw new Error("URL Web App Apps Script belum valid.");
-      }
-      const res = await fetch(POS_CONFIG.endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      const data = await parseJsonResponse(res);
-      if (!res.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
-      }
-      return data;
+    return clean;
+  }
+
+  var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? cleanServerStr_(appUrl) : "";
+  var baseSep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
+  var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl)
+    ? cleanServerStr_(homeUrl)
+    : (safeBaseUrl ? safeBaseUrl + baseSep + "page=home" : "Home.html");
+  var rawLogo = (typeof logoUrl !== "undefined" && logoUrl) ? cleanServerStr_(logoUrl) : "";
+  var customLogoUrl = toDirectLogoUrl_(rawLogo);
+  var storeTitle = (typeof storeName !== "undefined" && storeName) ? cleanServerStr_(storeName) : "Helwa Group";
+?>
+
+<div class="auth-wrap">
+  <section class="auth-art">
+    <div class="auth-art-logo">
+      <?!= include('BrandLogo'); ?>
+    </div>
+
+    <div>
+      <div class="eyebrow">
+        Finance &amp; Cash Flow System
+      </div>
+
+      <h1>
+        Arus Kas Rapi.<br>
+        Keputusan Tepat.
+      </h1>
+
+      <p>
+        Pantau mutasi rekening, kas masuk &amp; keluar, serta ringkasan
+        laporan keuangan <?= storeTitle ?> secara terpusat.
+      </p>
+    </div>
+  </section>
+
+  <section class="auth-panel">
+    <div class="auth-card">
+      <div class="back-home-wrap">
+        <a
+          id="backToHomeBtn"
+          class="btn-back-home"
+          href="<?= safeHomeUrl ?>"
+          target="_top">
+          ← Kembali ke Home
+        </a>
+      </div>
+
+      <div class="brand">
+        <? if (customLogoUrl) { ?>
+          <div class="brand-mark" id="loginBrandMark">
+            <img
+              src="<?= customLogoUrl ?>"
+              alt="<?= storeTitle ?>"
+              class="brand-logo-img"
+              loading="eager"
+              decoding="sync"
+              referrerpolicy="no-referrer"
+              onerror="this.parentElement.outerHTML = document.getElementById('fallbackInlineLogo').innerHTML;">
+          </div>
+          <template id="fallbackInlineLogo"><?!= include('BrandLogo'); ?></template>
+        <? } else { ?>
+          <?!= include('BrandLogo'); ?>
+        <? } ?>
+
+        <div class="brand-name"><?= storeTitle ?></div>
+      </div>
+
+      <div class="eyebrow">
+        Laporan Arus Kas
+      </div>
+
+      <h2>Selamat Datang</h2>
+
+      <p class="sub">
+        Silakan masuk untuk melanjutkan ke laporan arus kas &amp; mutasi.
+      </p>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="field">
+          <label for="username">Username</label>
+          <input
+            id="username"
+            name="username"
+            autocomplete="username"
+            placeholder="Masukkan username"
+            required>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+
+          <div class="password-wrap">
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              placeholder="Masukkan password"
+              required>
+
+            <button
+              type="button"
+              class="toggle-pass-btn"
+              id="togglePassBtn"
+              aria-label="Tampilkan atau sembunyikan password"
+              onclick="togglePasswordVisibility()">
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <button
+          class="btn btn-block"
+          id="loginBtn"
+          type="submit">
+          Masuk ke laporan →
+        </button>
+
+        <div
+          class="message"
+          id="loginMessage"
+          role="status"
+          aria-live="polite">
+        </div>
+      </form>
+
+      <p class="muted" style="font-size:11px;margin-top:36px">
+        © 2026 <?= storeTitle ?> · Internal Finance Access
+      </p>
+    </div>
+  </section>
+</div>
+
+<script>
+const SERVER_APP_URL = <?= JSON.stringify(safeBaseUrl) ?>;
+const SERVER_HOME_URL = <?= JSON.stringify(safeHomeUrl) ?>;
+let isSubmittingLogin = false;
+
+function getScriptRunner_() {
+  return (typeof google !== "undefined" && google && google.script && google.script.run)
+    ? google.script.run
+    : null;
+}
+
+function setLoginMessage(text, type) {
+  const msg = document.getElementById("loginMessage");
+  if (!msg) return;
+
+  msg.textContent = text || "";
+  msg.classList.remove("is-error", "is-success");
+
+  if (type === "error") {
+    msg.classList.add("is-error");
+  } else if (type === "success") {
+    msg.classList.add("is-success");
+  }
+}
+
+function resetLoginButton() {
+  const btn = document.getElementById("loginBtn");
+  isSubmittingLogin = false;
+  if (!btn) return;
+
+  btn.disabled = false;
+  btn.textContent = "Masuk ke laporan →";
+}
+
+function togglePasswordVisibility() {
+  const input = document.getElementById("password");
+  const toggleBtn = document.getElementById("togglePassBtn");
+  if (!input || !toggleBtn) return;
+
+  const isHidden = input.type === "password";
+  input.type = isHidden ? "text" : "password";
+  toggleBtn.textContent = isHidden ? "Sembunyi" : "Lihat";
+}
+
+function sanitizePageName(pageName) {
+  const cleaned = String(pageName || "")
+    .trim()
+    .replace(/[^a-zA-Z0-9_-]/g, "")
+    .toLowerCase();
+
+  const aliases = {
+    mutasi: "mutasihelwamart",
+    "laba-rugi": "labarugi",
+    "arus-kas": "aruskas"
+  };
+
+  const resolved = aliases[cleaned] || cleaned;
+  const allowed = [
+    "login",
+    "home",
+    "dashboard",
+    "aruskas",
+    "labarugi",
+    "neraca",
+    "mutasihelwamart"
+  ];
+  return allowed.indexOf(resolved) !== -1 ? resolved : "dashboard";
+}
+
+function extractDeploymentBaseUrl(candidate) {
+  const s = String(candidate || "")
+    .trim()
+    .replace(/^["']+|["']+$/g, "")
+    .replace(/%22/gi, "");
+
+  const m = s.match(
+    /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
+  );
+
+  return m && m[1] ? m[1] : "";
+}
+
+function sanitizePageUrl(raw, pageName) {
+  const safePage = sanitizePageName(pageName);
+
+  // Utamakan mode aktif di URL browser saat ini (dev vs exec) agar tidak keluar konteks
+  const currentBase = extractDeploymentBaseUrl(window.location.href || "");
+  if (currentBase) {
+    return currentBase + "?page=" + encodeURIComponent(safePage);
+  }
+
+  const directBase = extractDeploymentBaseUrl(raw);
+  if (directBase) {
+    return directBase + "?page=" + encodeURIComponent(safePage);
+  }
+
+  const refBase = extractDeploymentBaseUrl(document.referrer || "");
+  if (refBase) {
+    return refBase + "?page=" + encodeURIComponent(safePage);
+  }
+
+  const serverBase = extractDeploymentBaseUrl(SERVER_APP_URL);
+  if (serverBase) {
+    return serverBase + "?page=" + encodeURIComponent(safePage);
+  }
+
+  return "?page=" + encodeURIComponent(safePage);
+}
+
+function navigateTop(url) {
+  if (!url) return;
+
+  try {
+    if (window.top && window.top !== window.self) {
+      window.top.location.href = url;
+      return;
     }
+  } catch (err) {}
 
-    function getHelwaSession() {
-      try {
-        const raw = sessionStorage.getItem(SESSION_KEY);
-        if (!raw) return null;
-        const session = JSON.parse(raw);
-        if (!session || session.outlet_id !== POS_CONFIG.outlet_id) return null;
-        if (Date.now() > Number(session.expires_at || 0)) {
-          sessionStorage.removeItem(SESSION_KEY);
-          return null;
-        }
-        return session;
-      } catch {
-        return null;
+  try {
+    window.location.replace(url);
+  } catch (err) {
+    window.location.href = url;
+  }
+}
+
+function initBackToHome() {
+  const btn = document.getElementById("backToHomeBtn");
+  if (!btn) return;
+
+  function resolveHome() {
+    if (window.location.protocol === "file:") {
+      return "Home.html";
+    }
+    const candidate = SERVER_HOME_URL || btn.getAttribute("href");
+    return sanitizePageUrl(candidate, "home");
+  }
+
+  const target = resolveHome();
+  if (target) {
+    btn.setAttribute("href", target);
+  }
+
+  btn.addEventListener("click", function(ev) {
+    const dest = resolveHome();
+    if (!dest) return;
+    ev.preventDefault();
+    navigateTop(dest);
+  });
+}
+
+function redirectAfterLogin(nextPageOrUrl) {
+  const raw = String(nextPageOrUrl || "").trim();
+  const pageMatch = raw.match(/[?&]page=([a-zA-Z0-9_-]+)/i);
+  const cleanPage = sanitizePageName(pageMatch ? pageMatch[1] : raw || "dashboard");
+  const target = sanitizePageUrl(raw || SERVER_APP_URL, cleanPage);
+  navigateTop(target);
+}
+
+function handleLoginResponse_(res) {
+  const ok = Boolean(res && (res.success === true || res.ok === true));
+  if (!ok) {
+    setLoginMessage(
+      (res && res.message) ? res.message : "Login gagal. Periksa username atau password.",
+      "error"
+    );
+    resetLoginButton();
+    return;
+  }
+
+  try {
+    if (res.user) {
+      sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
+    }
+    if (res.token) {
+      sessionStorage.setItem("helwa_token", String(res.token));
+    }
+  } catch (e) {}
+
+  const nextTarget =
+    (res.redirect && String(res.redirect).trim()) ||
+    (res.redirectUrl && String(res.redirectUrl).trim()) ||
+    "dashboard";
+
+  setLoginMessage("Login berhasil, mengalihkan ke dashboard...", "success");
+  redirectAfterLogin(nextTarget);
+}
+
+function handleLoginError_(err) {
+  setLoginMessage(
+    (err && err.message) ? err.message : "Terjadi kesalahan saat login.",
+    "error"
+  );
+  resetLoginButton();
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  if (isSubmittingLogin) return;
+
+  const btn = document.getElementById("loginBtn");
+  const usernameEl = document.getElementById("username");
+  const passwordEl = document.getElementById("password");
+
+  const username = usernameEl ? usernameEl.value.trim() : "";
+  const password = passwordEl ? passwordEl.value.trim() : "";
+
+  if (!username || !password) {
+    setLoginMessage("Username dan password wajib diisi.", "error");
+    if (!username && usernameEl) usernameEl.focus();
+    else if (!password && passwordEl) passwordEl.focus();
+    return;
+  }
+
+  isSubmittingLogin = true;
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Memeriksa...";
+  }
+  setLoginMessage("", "");
+
+  const runner = getScriptRunner_();
+  if (!runner) {
+    setLoginMessage("Koneksi Apps Script tidak tersedia. Buka aplikasi melalui URL Web App.", "error");
+    resetLoginButton();
+    return;
+  }
+
+  if (typeof runner.login === "function") {
+    runner
+      .withSuccessHandler(handleLoginResponse_)
+      .withFailureHandler(handleLoginError_)
+      .login(username, password);
+    return;
+  }
+
+  if (typeof runner.verifyLogin === "function") {
+    runner
+      .withSuccessHandler(handleLoginResponse_)
+      .withFailureHandler(handleLoginError_)
+      .verifyLogin({ username: username, password: password });
+    return;
+  }
+
+  setLoginMessage(
+    "Fungsi login di server belum tersedia. Pastikan Code.gs sudah tersimpan tanpa error lalu refresh /dev atau buat deployment baru.",
+    "error"
+  );
+  resetLoginButton();
+}
+
+function checkExistingSessionRedirect_() {
+  try {
+    const params = new URLSearchParams(window.location.search || "");
+    if (params.get("relogin") === "1") return;
+    const rawUser = sessionStorage.getItem("helwa_user");
+    const rawToken = sessionStorage.getItem("helwa_token");
+    if (rawUser && rawToken) {
+      const u = JSON.parse(rawUser);
+      if (u && u.username) {
+        redirectAfterLogin("dashboard");
       }
     }
+  } catch (e) {}
+}
 
-    function applyAuthGate() {
-      const session = getHelwaSession();
-      const gateEl = document.getElementById("loginGate");
-      const appEl = document.querySelector(".app");
-      const metaEl = document.getElementById("outletMeta");
+window.addEventListener("DOMContentLoaded", function() {
+  initBackToHome();
+  checkExistingSessionRedirect_();
+});
+</script>
 
-      if (!session) {
-        gateEl.style.display = "block";
-        appEl.classList.add("locked");
-        return false;
-      }
-
-      gateEl.style.display = "none";
-      appEl.classList.remove("locked");
-      if (metaEl) {
-        metaEl.textContent = `Outlet: ${session.outlet_id} · Kasir: ${session.cashier} · DB: ${POS_CONFIG.dbName}`;
-      }
-      return true;
-    }
-
-    async function verifyHelwaLogin(cashier, pin) {
-      const data = await postAppsScript({
-        action: "login",
-        outlet_id: POS_CONFIG.outlet_id,
-        cashier,
-        pin
-      });
-      if (!data.ok) {
-        throw new Error(data.error || "PIN atau ID kasir tidak valid.");
-      }
-      return data;
-    }
-
-    document.getElementById("testConnBtn").addEventListener("click", async () => {
-      const errorEl = document.getElementById("loginError");
-      errorEl.classList.remove("login-ok");
-      errorEl.textContent = "Menguji koneksi ke Apps Script...";
-      try {
-        const dateKey = getLocalDateKey();
-        const url = new URL(POS_CONFIG.endpoint);
-        url.searchParams.set("action", "summary");
-        url.searchParams.set("outlet_id", POS_CONFIG.outlet_id);
-        url.searchParams.set("date", dateKey);
-        const res = await fetch(url.toString(), { method: "GET" });
-        const data = await parseJsonResponse(res);
-        if (!data.ok) throw new Error(data.error || "Respons ok: false");
-        errorEl.classList.add("login-ok");
-        errorEl.textContent = `Terhubung ke ${data.sheet || "Transaksi_Helwa"} (Omzet hari ini: Rp${Number(data.total_revenue || 0).toLocaleString("id-ID")}).`;
-      } catch (err) {
-        errorEl.textContent = err.message || "Gagal terhubung ke Apps Script.";
-      }
-    });
-
-    document.getElementById("loginForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const errorEl = document.getElementById("loginError");
-      errorEl.classList.remove("login-ok");
-      const cashier = document.getElementById("kasirName").value.trim();
-      const pin = document.getElementById("kasirPin").value.trim();
-      errorEl.textContent = "Memverifikasi...";
-
-      try {
-        const auth = await verifyHelwaLogin(cashier, pin);
-        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-          outlet_id: POS_CONFIG.outlet_id,
-          cashier: auth.cashier || cashier,
-          token: auth.token || "",
-          login_at: Date.now(),
-          expires_at: Date.now() + SESSION_TTL_MS
-        }));
-        errorEl.textContent = "";
-        document.getElementById("kasirPin").value = "";
-        if (applyAuthGate()) {
-          await render();
-          await fetchHelwaSummary();
-        }
-      } catch (err) {
-        errorEl.textContent = err.message || "Gagal login.";
-      }
-    });
-
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      const session = getHelwaSession();
-      sessionStorage.removeItem(SESSION_KEY);
-      applyAuthGate();
-      if (session && session.token && navigator.onLine && hasValidEndpoint()) {
-        try {
-          await postAppsScript({
-            action: "logout",
-            outlet_id: POS_CONFIG.outlet_id,
-            token: session.token
-          });
-        } catch {}
-      }
-    });
-
-    document.title = POS_CONFIG.brandName;
-    document.getElementById("brandTitle").textContent = POS_CONFIG.brandName;
-    document.getElementById("outletMeta").textContent =
-      `Outlet: ${POS_CONFIG.outlet_id} · DB: ${POS_CONFIG.dbName}`;
-
-    function openHelwaDB() {
-      return new Promise((resolve, reject) => {
-        const req = indexedDB.open(POS_CONFIG.dbName, POS_CONFIG.dbVersion);
-        req.onupgradeneeded = (e) => {
-          const db = e.target.result;
-          if (!db.objectStoreNames.contains("transactions")) {
-            const store = db.createObjectStore("transactions", { keyPath: "id" });
-            store.createIndex("by_outlet", "outlet_id", { unique: false });
-            store.createIndex("by_sync", "synced", { unique: false });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function saveTransaction(tx) {
-      const db = await openHelwaDB();
-      return new Promise((resolve, reject) => {
-        const trx = db.transaction("transactions", "readwrite");
-        trx.objectStore("transactions").put({
-          ...tx,
-          outlet_id: POS_CONFIG.outlet_id,
-          synced: 0
-        });
-        trx.oncomplete = () => resolve();
-        trx.onerror = () => reject(trx.error);
-      });
-    }
-
-    async function getTransactions() {
-      const db = await openHelwaDB();
-      return new Promise((resolve, reject) => {
-        const trx = db.transaction("transactions", "readonly");
-        const idx = trx.objectStore("transactions").index("by_outlet");
-        const req = idx.getAll(POS_CONFIG.outlet_id);
-        req.onsuccess = () => resolve(req.result.sort((a, b) => b.created_at - a.created_at));
-        req.onerror = () => reject(req.error);
-      });
-    }
-
-    async function markSynced(ids) {
-      const db = await openHelwaDB();
-      return new Promise((resolve, reject) => {
-        const trx = db.transaction("transactions", "readwrite");
-        const store = trx.objectStore("transactions");
-        ids.forEach((id) => {
-          const getReq = store.get(id);
-          getReq.onsuccess = () => {
-            if (getReq.result) {
-              store.put({ ...getReq.result, synced: 1 });
-            }
-          };
-        });
-        trx.oncomplete = () => resolve();
-        trx.onerror = () => reject(trx.error);
-      });
-    }
-
-    async function render() {
-      const rows = await getTransactions();
-      const pending = rows.filter((r) => r.synced === 0);
-      document.getElementById("queueInfo").textContent = `Antrean sync: ${pending.length}`;
-      const ul = document.getElementById("txList");
-      ul.innerHTML = rows.map((r) =>
-        `<li>${r.item} × ${r.qty} — Rp${Number(r.total).toLocaleString("id-ID")} ` +
-        `<span class="meta">(${r.synced ? "synced" : "pending"})</span></li>`
-      ).join("");
-    }
-
-    function updateNetStatus() {
-      document.getElementById("netStatus").textContent =
-        navigator.onLine ? "Online" : "Offline (tersimpan lokal)";
-    }
-
-    function getLocalDateKey(date = new Date()) {
-      const parts = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Jakarta",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).formatToParts(date);
-      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
-      return `${map.year}-${map.month}-${map.day}`;
-    }
-
-    async function fetchHelwaSummary(dateKey = getLocalDateKey()) {
-      const metaEl = document.getElementById("summaryDateMeta");
-      metaEl.textContent = `Tanggal: ${dateKey} · Memuat...`;
-      if (!navigator.onLine || !hasValidEndpoint()) {
-        metaEl.textContent = `Tanggal: ${dateKey} · Offline / endpoint belum valid`;
-        return;
-      }
-      const url = new URL(POS_CONFIG.endpoint);
-      url.searchParams.set("action", "summary");
-      url.searchParams.set("outlet_id", POS_CONFIG.outlet_id);
-      url.searchParams.set("date", dateKey);
-      try {
-        const res = await fetch(url.toString(), { method: "GET" });
-        const data = await parseJsonResponse(res);
-        if (!data.ok) throw new Error(data.error || "Gagal rekap");
-        document.getElementById("dailyRevenue").textContent =
-          "Rp" + Number(data.total_revenue || 0).toLocaleString("id-ID");
-        document.getElementById("dailyCount").textContent = String(data.total_transactions ?? 0);
-        document.getElementById("dailyQty").textContent = String(data.total_qty ?? 0);
-        metaEl.textContent = `Tanggal: ${data.date || dateKey} · Sheet: ${data.sheet}`;
-      } catch (err) {
-        metaEl.textContent = `Tanggal: ${dateKey} · ${err.message || "Gagal sync rekap"}`;
-      }
-    }
-
-    async function syncPendingTransactions(silent = false) {
-      const session = getHelwaSession();
-      if (!session) {
-        applyAuthGate();
-        return;
-      }
-      if (!navigator.onLine || !hasValidEndpoint()) {
-        if (!silent) alert("Endpoint Apps Script belum valid atau koneksi offline.");
-        return;
-      }
-      const rows = await getTransactions();
-      const pending = rows.filter((r) => r.synced === 0);
-      if (!pending.length) return;
-
-      try {
-        const data = await postAppsScript({
-          action: "sync_transactions",
-          outlet_id: POS_CONFIG.outlet_id,
-          token: session.token || "",
-          transactions: pending
-        });
-        if (!data.ok) {
-          if (data.code === "UNAUTHORIZED") {
-            sessionStorage.removeItem(SESSION_KEY);
-            applyAuthGate();
-          }
-          if (!silent) alert(data.error || "Sync ditolak Apps Script");
-          return;
-        }
-        const ids = Array.isArray(data.synced_ids) && data.synced_ids.length
-          ? data.synced_ids
-          : pending.map((p) => p.id);
-        await markSynced(ids);
-        await render();
-        await fetchHelwaSummary();
-      } catch (err) {
-        if (!silent) alert(err.message || "Gagal sync ke Apps Script");
-      }
-    }
-
-    document.getElementById("refreshSummaryBtn").addEventListener("click", () => fetchHelwaSummary());
-
-    document.getElementById("txForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const session = getHelwaSession();
-      if (!session) {
-        applyAuthGate();
-        return;
-      }
-      const item = document.getElementById("itemName").value.trim();
-      const qty = Number(document.getElementById("itemQty").value || 1);
-      const price = Number(document.getElementById("itemPrice").value || 0);
-      await saveTransaction({
-        id: `HLW-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        outlet_id: POS_CONFIG.outlet_id,
-        cashier: session.cashier,
-        item,
-        qty,
-        price,
-        total: qty * price,
-        created_at: Date.now()
-      });
-      e.target.reset();
-      document.getElementById("itemQty").value = 1;
-      await render();
-    });
-
-    document.getElementById("syncBtn").addEventListener("click", () => syncPendingTransactions(false));
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register(POS_CONFIG.swPath, { scope: POS_CONFIG.swScope }).catch(() => {});
-        if (getHelwaSession()) fetchHelwaSummary();
-      });
-    }
-
-    window.addEventListener("online", () => {
-      updateNetStatus();
-      if (getHelwaSession()) {
-        fetchHelwaSummary();
-        syncPendingTransactions(true);
-      }
-    });
-    window.addEventListener("offline", updateNetStatus);
-    updateNetStatus();
-    if (applyAuthGate()) {
-      render();
-      fetchHelwaSummary();
-    }
-  </script>
 </body>
 </html>

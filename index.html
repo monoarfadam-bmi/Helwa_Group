@@ -186,7 +186,7 @@
     var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
     var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultExecUrl;
     var sep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
-    var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl)
+    var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl && String(loginUrl).trim())
       ? String(loginUrl).trim()
       : (safeBaseUrl + sep + "page=login");
   ?>
@@ -225,16 +225,17 @@
       }
 
       const envBase = extractBase_(window.location.href + " " + document.referrer);
+      const serverBase = extractBase_(SERVER_LOGIN_URL);
       const targetUrl = envBase
         ? envBase + "?page=login"
-        : (extractBase_(SERVER_LOGIN_URL) ? SERVER_LOGIN_URL : (DEFAULT_EXEC_URL + "?page=login"));
+        : (serverBase ? (/[?&]page=/i.test(SERVER_LOGIN_URL) ? SERVER_LOGIN_URL : serverBase + "?page=login") : (DEFAULT_EXEC_URL + "?page=login"));
 
       btn.setAttribute("href", targetUrl);
       btn.addEventListener("click", function (e) {
         try {
           if (window.top && window.top !== window.self) {
             e.preventDefault();
-            window.top.location.href = targetUrl;
+            window.top.location.assign(targetUrl);
           }
         } catch (_) {}
       });

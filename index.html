@@ -1,18 +1,23 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Selamat Datang — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
-  <?!= include('Styles'); ?>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — <?!= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
   <style>
     :root {
       --helwa-blue: #0b4fa2;
       --helwa-blue-dark: #062f63;
       --helwa-blue-mid: #1463bd;
       --helwa-gold: #f2c400;
-      --helwa-border: #d3e1f1;
-      --helwa-text: #1c2430;
+      --helwa-gold-soft: #fff6cc;
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --text: #0f2238;
+      --muted: #526882;
+      --border: #d3e1f1;
+      --danger: #b91c1c;
+      --shadow: 0 18px 44px rgba(6, 47, 99, 0.12);
     }
 
     * { box-sizing: border-box; }
@@ -20,224 +25,635 @@
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
-        radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
-        radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
-        #f7faff;
-      color: var(--helwa-text);
-      padding: 28px 20px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-    }
-
-    .page-wrap {
-      width: 100%;
-      max-width: 1020px;
-      margin: 0 auto;
-    }
-
-    /* Hero Banner Portal Internal */
-    .portal-hero {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(135deg, #062b63 0%, var(--helwa-blue) 62%, var(--helwa-blue-mid) 100%);
-      color: #ffffff;
-      border-radius: 24px;
-      padding: 30px 34px;
-      box-shadow: 0 20px 44px rgba(6, 47, 99, 0.2);
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 24px;
-      flex-wrap: wrap;
-    }
-
-    .portal-hero::before {
-      content: "";
-      position: absolute;
-      top: -90px;
-      right: -70px;
-      width: 280px;
-      height: 280px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(242, 196, 0, 0.22) 0%, rgba(242, 196, 0, 0) 70%);
-      pointer-events: none;
-    }
-
-    .portal-hero-copy {
-      position: relative;
-      z-index: 1;
-      max-width: 680px;
+        radial-gradient(circle at 12% 10%, rgba(11, 79, 162, 0.12), transparent 42%),
+        radial-gradient(circle at 90% 85%, rgba(242, 196, 0, 0.16), transparent 40%),
+        var(--bg);
+      color: var(--text);
       display: flex;
       flex-direction: column;
-      align-items: flex-start;
     }
 
-    /* BrandLogo tepat di atas tulisan PORTAL INTERNAL */
-    .portal-logo-wrap {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 12px;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    /* TOPBAR */
+    header {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-
-    .portal-logo-wrap .oi-logo-lockup,
-    .portal-logo-wrap .oi-logo-lockup * {
-      border: none !important;
-      box-shadow: none !important;
-      outline: none !important;
-      background: transparent !important;
-    }
-
-    .portal-logo-wrap .oi-logo-img-full,
-    .portal-logo-wrap img,
-    .portal-logo-wrap svg {
-      max-width: 148px;
-      width: 100%;
-      height: auto;
-      display: block;
-      opacity: 1 !important;
-      mix-blend-mode: normal !important;
-    }
-
-    .portal-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 6px 14px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: #ffffff;
-      margin-bottom: 12px;
-    }
-
-    .portal-title {
-      margin: 0 0 8px;
-      font-size: clamp(28px, 3.6vw, 42px);
-      line-height: 1.08;
-      letter-spacing: -0.025em;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .portal-desc {
-      margin: 0;
-      font-size: 15px;
-      line-height: 1.6;
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .portal-nav {
-      position: relative;
-      z-index: 1;
+    .nav {
+      max-width: 1120px;
+      margin: 0 auto;
       display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand-link {
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .brand-link .oi-logo-lockup {
+      padding: 6px 12px;
+      border-radius: 12px;
+      gap: 10px;
+    }
+    .brand-link .oi-logo-emblem {
+      width: 36px;
+      height: 36px;
+    }
+    .brand-link .oi-logo-title {
+      font-size: 1.02rem;
+    }
+    .brand-link .oi-logo-tagline {
+      font-size: 0.62rem;
+    }
+
+    .nav-actions {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-
-    .portal-nav a {
+    .nav-link-btn {
       text-decoration: none;
-      font-size: 13px;
+      font-size: 0.82rem;
       font-weight: 700;
-      padding: 9px 15px;
-      border-radius: 11px;
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      transition: transform 0.15s ease, background 0.15s ease;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      border: 1px solid var(--helwa-blue-dark);
+      padding: 7px 14px;
+      border-radius: 999px;
+      transition: filter 0.15s ease, transform 0.12s ease;
+    }
+    .nav-link-btn:hover {
+      filter: brightness(1.07);
     }
 
-    .portal-nav a:hover {
-      background: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
+    /* MAIN LAYOUT */
+    main {
+      flex: 1;
+      max-width: 1060px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 32px 16px 48px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 24px;
+      align-items: stretch;
     }
 
-    .portal-nav a.primary {
+    /* LEFT BRAND PANEL */
+    .brand-panel {
+      background: linear-gradient(150deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 58%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
+      border-radius: 24px;
+      padding: 36px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .brand-panel::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      right: -85px;
+      bottom: -85px;
+      background: radial-gradient(circle, rgba(242, 196, 0, 0.26) 0%, rgba(242, 196, 0, 0) 70%);
+      pointer-events: none;
+    }
+    .panel-logo-box {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-self: flex-start;
+      border-radius: 18px;
+      border: 1px solid rgba(242, 196, 0, 0.55);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+    }
+    .panel-logo-box .oi-logo-lockup {
+      padding: 12px 16px;
+      border-radius: 18px;
+    }
+    .panel-logo-box .oi-logo-emblem {
+      width: 54px;
+      height: 54px;
+    }
+    .panel-copy {
+      position: relative;
+      z-index: 1;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--helwa-gold);
+      background: rgba(242, 196, 0, 0.16);
+      border: 1px solid rgba(242, 196, 0, 0.42);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .panel-copy h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      line-height: 1.15;
+      font-weight: 800;
+    }
+    .panel-copy p {
+      margin: 0;
+      color: rgba(235, 244, 255, 0.9);
+      font-size: 0.96rem;
+    }
+    .highlights {
+      position: relative;
+      z-index: 1;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 10px;
+      font-size: 0.9rem;
+      color: #f4f8ff;
+    }
+    .highlights li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
       background: var(--helwa-gold);
-      color: var(--helwa-blue-dark);
-      border-color: var(--helwa-gold);
+      flex-shrink: 0;
     }
 
-    @media (max-width: 900px) {
-      .portal-hero {
-        padding: 24px 22px;
-        align-items: flex-start;
+    /* RIGHT LOGIN CARD */
+    .login-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px 32px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .login-header h2 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      color: var(--helwa-blue-dark);
+      font-weight: 800;
+    }
+    .login-header p {
+      margin: 0 0 22px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f8fbff;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .password-wrap input {
+      padding-right: 68px;
+    }
+    input:focus {
+      border-color: var(--helwa-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(11, 79, 162, 0.14);
+    }
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--helwa-blue);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .form-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .remember {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .btn-login {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      color: #ffffff;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(11, 79, 162, 0.25);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+    .btn-login:hover { filter: brightness(1.06); }
+    .btn-login:active { transform: scale(0.99); }
+    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      background: #fef2f2;
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+    .alert.show { display: block; }
+    .alert.is-success {
+      background: #f0fdf4;
+      color: #15803d;
+      border-color: #bbf7d0;
+    }
+
+    .card-footer-note {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer {
+      text-align: center;
+      padding: 14px 16px 24px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    @media (max-width: 860px) {
+      main {
+        grid-template-columns: 1fr;
+        padding-top: 20px;
+      }
+      .brand-panel,
+      .login-card {
+        padding: 26px 22px;
+        border-radius: 20px;
       }
     }
   </style>
 </head>
 <body>
   <?
-    var defaultExecUrl = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
-    var safeStoreName = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
-    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultExecUrl;
+    var defaultLoginUrl = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login";
+    var defaultBaseUrl = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev";
+    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultBaseUrl;
     var sep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
+    var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl)
+      ? String(homeUrl).trim()
+      : (safeBaseUrl + sep + "page=home");
     var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl && String(loginUrl).trim())
       ? String(loginUrl).trim()
-      : (safeBaseUrl + sep + "page=login");
+      : defaultLoginUrl;
+    var safeDashboardUrl = (typeof dashboardUrl !== "undefined" && dashboardUrl)
+      ? String(dashboardUrl).trim()
+      : (safeBaseUrl + sep + "page=dashboard");
+    var storeTitle = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
   ?>
 
-  <div class="page-wrap">
-    <header class="portal-hero">
-      <div class="portal-hero-copy">
-        <div class="portal-logo-wrap" aria-label="Brand Logo <?= safeStoreName ?>">
-          <?!= include('BrandLogo'); ?>
-        </div>
-        <div class="portal-badge">PORTAL INTERNAL</div>
-        <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
-        <p class="portal-desc">
-          Web internal <?= safeStoreName ?> untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
+  <header>
+    <div class="nav">
+      <a class="brand-link" href="<?= safeHomeUrl ?>" target="_top">
+        <?!= include('BrandLogo'); ?>
+      </a>
+      <div class="nav-actions">
+        <a id="navLoginBtn" class="nav-link-btn" href="<?= safeLoginUrl ?>" target="_top">Halaman Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="brand-panel">
+      <div class="panel-logo-box">
+        <?!= include('BrandLogo'); ?>
+      </div>
+
+      <div class="panel-copy">
+        <span class="badge">Finance &amp; Cash Flow</span>
+        <h1>Laporan Arus Kas <?= storeTitle ?></h1>
+        <p>
+          Masuk untuk memantau mutasi rekening, kas masuk &amp; keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
         </p>
       </div>
 
-      <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a id="portalLoginBtn" class="primary" href="<?= safeLoginUrl ?>" target="_top">Login</a>
-      </nav>
-    </header>
-  </div>
+      <ul class="highlights">
+        <li><span class="dot"></span> Sinkronisasi otomatis dengan Spreadsheet keuangan</li>
+        <li><span class="dot"></span> Filter periode tanggal, kategori, &amp; PIC Finance</li>
+        <li><span class="dot"></span> Akses khusus tim Finance &amp; manajemen</li>
+      </ul>
+    </section>
+
+    <section class="login-card">
+      <div class="login-header">
+        <h2>Masuk ke Sistem</h2>
+        <p>Gunakan akun PIC Finance atau admin yang terdaftar.</p>
+      </div>
+
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label for="username">Username / Email</label>
+          <input id="username" name="username" type="text" autocomplete="username" placeholder="contoh: admin@helwa" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required />
+            <button type="button" class="toggle-pass-btn" id="togglePassBtn" onclick="togglePass()">Lihat</button>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="remember">
+            <input id="rememberMe" type="checkbox" />
+            Ingat username ini
+          </label>
+          <span style="color: var(--helwa-blue); font-weight: 600;">Akses Terbatas</span>
+        </div>
+
+        <button id="btnLogin" class="btn-login" type="submit">Masuk ke Laporan Arus Kas</button>
+        <div id="alertBox" class="alert" role="alert"></div>
+      </form>
+
+      <div class="card-footer-note">
+        Butuh reset akses? Hubungi administrator keuangan <?= storeTitle ?>.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    &copy; <?= new Date().getFullYear() ?> <strong><?= storeTitle ?></strong> — Sistem Laporan Arus Kas
+  </footer>
 
   <script>
-    (function () {
-      const DEFAULT_EXEC_URL = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
-      const SERVER_LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
-      const btn = document.getElementById("portalLoginBtn");
-      if (!btn) return;
+    const APPS_SCRIPT_LOGIN_URL = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login";
+    const APPS_SCRIPT_ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev";
+    const STORAGE_KEY = "helwa_kas_username";
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
+    const FALLBACK_DASHBOARD_URL = <?= JSON.stringify(safeDashboardUrl) ?>;
+    const SERVER_LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
 
-      function extractBase_(s) {
-        const m = String(s || "").match(
-          /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
-        );
-        return m && m[1] ? m[1] : "";
+    function togglePass() {
+      const input = document.getElementById("password");
+      const btn = document.getElementById("togglePassBtn");
+      if (!input || !btn) return;
+      const hidden = input.type === "password";
+      input.type = hidden ? "text" : "password";
+      btn.textContent = hidden ? "Sembunyi" : "Lihat";
+    }
+
+    function extractDeploymentBase_(candidate) {
+      const s = String(candidate || "").trim();
+      const m = s.match(
+        /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
+      );
+      return m && m[1] ? m[1] : "";
+    }
+
+    function resolvePageUrl_(pageName, fallbackUrl) {
+      const safePage = String(pageName || "login").trim().toLowerCase() || "login";
+      const fbBase = extractDeploymentBase_(fallbackUrl);
+      if (fbBase) {
+        return fbBase + "?page=" + encodeURIComponent(safePage);
+      }
+      return APPS_SCRIPT_LOGIN_URL.includes("?page=")
+        ? APPS_SCRIPT_LOGIN_URL.replace(/([?&]page=)[^&]+/i, "$1" + encodeURIComponent(safePage))
+        : APPS_SCRIPT_ENDPOINT_URL + "?page=" + encodeURIComponent(safePage);
+    }
+
+    function goTop(url) {
+      if (!url) return;
+      try { window.top.location.href = url; }
+      catch (_) { window.location.href = url; }
+    }
+
+    function resolveRedirectUrl_(res) {
+      const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
+      const rawPage = res && res.redirect ? String(res.redirect).trim().toLowerCase() : "dashboard";
+      const page = rawPage === "mutasi" ? "mutasihelwamart" : (rawPage || "dashboard");
+
+      const rawBase = extractDeploymentBase_(rawUrl);
+      if (rawBase && /[?&]page=/i.test(rawUrl)) {
+        return rawUrl;
       }
 
-      const envBase = extractBase_(window.location.href + " " + document.referrer);
-      const serverBase = extractBase_(SERVER_LOGIN_URL);
-      const targetUrl = envBase
-        ? envBase + "?page=login"
-        : (serverBase ? (/[?&]page=/i.test(SERVER_LOGIN_URL) ? SERVER_LOGIN_URL : serverBase + "?page=login") : (DEFAULT_EXEC_URL + "?page=login"));
+      if (FALLBACK_DASHBOARD_URL && /^https?:\/\//i.test(FALLBACK_DASHBOARD_URL)) {
+        return FALLBACK_DASHBOARD_URL;
+      }
 
-      btn.setAttribute("href", targetUrl);
-      btn.addEventListener("click", function (e) {
-        try {
+      return APPS_SCRIPT_ENDPOINT_URL + "?page=" + encodeURIComponent(page);
+    }
+
+    async function loginViaEndpointPost_(username, password) {
+      const res = await fetch(APPS_SCRIPT_ENDPOINT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "login",
+          outlet_id: "helwa",
+          cashier: username,
+          username: username,
+          password: password,
+          pin: password
+        })
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error("Respons Apps Script bukan JSON. Pastikan akses Web App 'Anyone' dan deployment aktif.");
+      }
+      if (!res.ok) {
+        throw new Error((data && data.error) || ("HTTP " + res.status));
+      }
+      return data;
+    }
+
+    (function () {
+      const navLoginBtn = document.getElementById("navLoginBtn");
+      const resolvedLoginUrl = resolvePageUrl_("login", SERVER_LOGIN_URL || APPS_SCRIPT_LOGIN_URL);
+      if (navLoginBtn && resolvedLoginUrl) {
+        navLoginBtn.setAttribute("href", resolvedLoginUrl);
+        navLoginBtn.addEventListener("click", function (e) {
           if (window.top && window.top !== window.self) {
             e.preventDefault();
-            window.top.location.assign(targetUrl);
+            goTop(resolvedLoginUrl);
+          }
+        });
+      }
+
+      const form = document.getElementById("loginForm");
+      const btn = document.getElementById("btnLogin");
+      const alertBox = document.getElementById("alertBox");
+      const usernameInput = document.getElementById("username");
+      const passwordInput = document.getElementById("password");
+      const rememberCheck = document.getElementById("rememberMe");
+
+      try {
+        const savedUser = localStorage.getItem(STORAGE_KEY);
+        if (savedUser && usernameInput) {
+          usernameInput.value = savedUser;
+          if (rememberCheck) rememberCheck.checked = true;
+        }
+      } catch (_) {}
+
+      function showMessage(msg, isSuccess) {
+        alertBox.textContent = msg;
+        alertBox.classList.toggle("is-success", Boolean(isSuccess));
+        alertBox.classList.add("show");
+      }
+
+      function clearMessage() {
+        alertBox.textContent = "";
+        alertBox.classList.remove("show", "is-success");
+      }
+
+      function onAuthSuccess(res, fallbackUsername) {
+        const ok = Boolean(res && (res.ok === true || res.success === true));
+        if (!ok) {
+          btn.disabled = false;
+          btn.textContent = "Masuk ke Laporan Arus Kas";
+          showMessage((res && (res.message || res.error)) || "Login gagal. Periksa kembali kredensial Anda.", false);
+          return;
+        }
+
+        try {
+          if (res.user) sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
+          if (res.token) sessionStorage.setItem("helwa_token", String(res.token));
+          if (res.outlet_id === "helwa" && res.token) {
+            sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
+              outlet_id: "helwa",
+              cashier: res.cashier || fallbackUsername || "",
+              token: String(res.token),
+              login_at: Date.now(),
+              expires_at: Date.now() + 12 * 60 * 60 * 1000
+            }));
           }
         } catch (_) {}
+
+        const target = resolveRedirectUrl_(res);
+        showMessage("Login berhasil, mengalihkan ke dashboard...", true);
+        goTop(target);
+      }
+
+      function onAuthFailure(err) {
+        btn.disabled = false;
+        btn.textContent = "Masuk ke Laporan Arus Kas";
+        showMessage((err && err.message) || "Terjadi kesalahan koneksi ke server.", false);
+      }
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        clearMessage();
+
+        const username = usernameInput.value.trim();
+        const password = passwordInput.value;
+
+        if (!username || !password) {
+          showMessage("Username dan password wajib diisi.", false);
+          return;
+        }
+
+        try {
+          if (rememberCheck && rememberCheck.checked) {
+            localStorage.setItem(STORAGE_KEY, username);
+          } else {
+            localStorage.removeItem(STORAGE_KEY);
+          }
+        } catch (_) {}
+
+        btn.disabled = true;
+        btn.textContent = "Memverifikasi...";
+
+        const runner = (typeof google !== "undefined" && google.script && google.script.run)
+          ? google.script.run
+          : null;
+
+        if (runner && typeof runner.verifyLogin === "function") {
+          runner
+            .withSuccessHandler(function (r) { onAuthSuccess(r, username); })
+            .withFailureHandler(onAuthFailure)
+            .verifyLogin({ username: username, password: password });
+          return;
+        }
+
+        if (runner && typeof runner.login === "function") {
+          runner
+            .withSuccessHandler(function (r) { onAuthSuccess(r, username); })
+            .withFailureHandler(onAuthFailure)
+            .login(username, password);
+          return;
+        }
+
+        try {
+          const data = await loginViaEndpointPost_(username, password);
+          onAuthSuccess(data, username);
+        } catch (err) {
+          onAuthFailure(err);
+        }
       });
     })();
   </script>

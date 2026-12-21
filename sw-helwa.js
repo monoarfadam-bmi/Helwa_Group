@@ -6,7 +6,7 @@ const ASSETS = [
 ];
 const OPTIONAL_ASSETS = [
   "./BrandLogo.html",
-  "./login.html"
+  "./Login.html"
 ];
 
 self.addEventListener("install", (event) => {

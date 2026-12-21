@@ -405,7 +405,7 @@
       outlet_id: "helwa",
       brandLogoPath: "./BrandLogo.html",
       homePath: "./index.html",
-      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec?page=dashboard",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
       dashboardUrl: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec?page=dashboard",
       swPath: "./sw-helwa.js",
       swScope: "./"
@@ -482,8 +482,9 @@
         return PWA_AUTH_CONFIG.dashboardUrl;
       }
 
-      const sep = PWA_AUTH_CONFIG.apiEndpoint.includes("?") ? "&" : "?";
-      return `${PWA_AUTH_CONFIG.apiEndpoint}${sep}page=${encodeURIComponent(rawPage)}`;
+      const baseUrl = new URL(PWA_AUTH_CONFIG.apiEndpoint);
+      baseUrl.searchParams.set("page", rawPage);
+      return baseUrl.toString();
     }
 
     async function loginViaFetch(username, password) {

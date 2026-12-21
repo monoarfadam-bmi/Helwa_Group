@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>POS Helwa</title>
   <meta name="theme-color" content="#3b2f2f" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
       --bg: #f6f3ef;
@@ -23,6 +24,7 @@
       padding: 16px;
     }
     .app { max-width: 720px; margin: 0 auto; display: grid; gap: 12px; }
+    .app.locked { display: none; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -48,17 +50,54 @@
     }
     .meta { color: var(--muted); font-size: 0.875rem; }
     ul { margin: 8px 0 0; padding-left: 18px; }
+
+    .login-gate {
+      max-width: 380px;
+      margin: 48px auto;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .login-gate h2 { margin: 0 0 6px; font-size: 18px; }
+    .login-gate .meta { font-size: 12px; margin-bottom: 14px; }
+    .login-gate label { display: block; font-size: 12px; margin-bottom: 4px; }
+    .login-gate input {
+      width: 100%;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .login-gate button { width: 100%; }
+    .login-error { color: #b42318; font-size: 12px; min-height: 16px; margin-top: 8px; }
   </style>
 </head>
 <body>
-  <div class="app">
+  <section id="loginGate" class="login-gate">
+    <h2>Login Kasir Helwa</h2>
+    <div class="meta">Outlet: <code>helwa</code> · Sesi tersimpan di <code>sessionStorage</code></div>
+    <form id="loginForm">
+      <label for="kasirName">Nama / ID Kasir</label>
+      <input id="kasirName" type="text" required placeholder="Contoh: kasir_helwa_01" />
+
+      <label for="kasirPin">PIN Kasir</label>
+      <input id="kasirPin" type="password" inputmode="numeric" required placeholder="Masukkan PIN" />
+
+      <button type="submit">Masuk ke POS Helwa</button>
+      <div id="loginError" class="login-error"></div>
+    </form>
+  </section>
+
+  <div class="app locked">
     <div class="card">
       <div class="row" style="justify-content: space-between;">
         <div>
           <strong id="brandTitle">POS Helwa</strong>
           <div class="meta" id="outletMeta">Outlet: helwa · DB: pos_db_helwa</div>
         </div>
-        <span class="meta" id="netStatus">Mengecek koneksi...</span>
+        <div class="row">
+          <span class="meta" id="netStatus">Mengecek koneksi...</span>
+          <button id="logoutBtn" type="button" class="secondary">Logout</button>
+        </div>
       </div>
     </div>
 
@@ -72,6 +111,21 @@
       <div class="row" style="margin-top: 10px;">
         <button id="syncBtn" type="button" class="secondary">Sync ke Apps Script</button>
         <span class="meta" id="queueInfo">Antrean sync: 0</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <div>
+          <strong>Omzet Harian (Helwa)</strong>
+          <div class="meta" id="summaryDateMeta">Tanggal: -</div>
+        </div>
+        <button id="refreshSummaryBtn" type="button" class="secondary">Refresh Rekap</button>
+      </div>
+      <div class="row" style="margin-top: 10px; gap: 16px;">
+        <div><div class="meta">Total Omzet</div><strong id="dailyRevenue">Rp0</strong></div>
+        <div><div class="meta">Transaksi</div><strong id="dailyCount">0</strong></div>
+        <div><div class="meta">Item Terjual</div><strong id="dailyQty">0</strong></div>
       </div>
     </div>
 
@@ -91,6 +145,100 @@
       swPath: "./sw-helwa.js",
       swScope: "./",
       endpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
+    });
+
+    const SESSION_KEY = "helwa_pos_session_v1";
+    const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 jam
+
+    function getHelwaSession() {
+      try {
+        const raw = sessionStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const session = JSON.parse(raw);
+        if (!session || session.outlet_id !== POS_CONFIG.outlet_id) return null;
+        if (Date.now() > Number(session.expires_at || 0)) {
+          sessionStorage.removeItem(SESSION_KEY);
+          return null;
+        }
+        return session;
+      } catch {
+        return null;
+      }
+    }
+
+    function applyAuthGate() {
+      const session = getHelwaSession();
+      const gateEl = document.getElementById("loginGate");
+      const appEl = document.querySelector(".app");
+      const metaEl = document.getElementById("outletMeta");
+
+      if (!session) {
+        gateEl.style.display = "block";
+        appEl.classList.add("locked");
+        return false;
+      }
+
+      gateEl.style.display = "none";
+      appEl.classList.remove("locked");
+      if (metaEl) {
+        metaEl.textContent = `Outlet: ${session.outlet_id} · Kasir: ${session.cashier} · DB: ${POS_CONFIG.dbName}`;
+      }
+      return true;
+    }
+
+    async function verifyHelwaLogin(cashier, pin) {
+      if (!navigator.onLine || POS_CONFIG.endpoint.startsWith("YOUR_")) {
+        throw new Error("Endpoint Apps Script belum aktif / perangkat offline untuk login pertama.");
+      }
+
+      const res = await fetch(POS_CONFIG.endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "login",
+          outlet_id: POS_CONFIG.outlet_id,
+          cashier,
+          pin
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "PIN atau ID kasir tidak valid.");
+      }
+      return data;
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById("loginError");
+      const cashier = document.getElementById("kasirName").value.trim();
+      const pin = document.getElementById("kasirPin").value.trim();
+      errorEl.textContent = "Memverifikasi...";
+
+      try {
+        const auth = await verifyHelwaLogin(cashier, pin);
+        sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+          outlet_id: POS_CONFIG.outlet_id,
+          cashier: auth.cashier || cashier,
+          token: auth.token || "",
+          login_at: Date.now(),
+          expires_at: Date.now() + SESSION_TTL_MS
+        }));
+        errorEl.textContent = "";
+        document.getElementById("kasirPin").value = "";
+        if (applyAuthGate()) {
+          await render();
+          await fetchHelwaSummary();
+        }
+      } catch (err) {
+        errorEl.textContent = err.message || "Gagal login.";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION_KEY);
+      applyAuthGate();
     });
 
     document.title = POS_CONFIG.brandName;
@@ -173,14 +321,58 @@
         navigator.onLine ? "Online" : "Offline (tersimpan lokal)";
     }
 
+    function getLocalDateKey(date = new Date()) {
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Jakarta",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(date);
+      const map = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+      return `${map.year}-${map.month}-${map.day}`;
+    }
+
+    async function fetchHelwaSummary(dateKey = getLocalDateKey()) {
+      const metaEl = document.getElementById("summaryDateMeta");
+      metaEl.textContent = `Tanggal: ${dateKey} · Memuat...`;
+      if (!navigator.onLine || POS_CONFIG.endpoint.startsWith("YOUR_")) {
+        metaEl.textContent = `Tanggal: ${dateKey} · Offline / endpoint belum diset`;
+        return;
+      }
+      const url = new URL(POS_CONFIG.endpoint);
+      url.searchParams.set("action", "summary");
+      url.searchParams.set("outlet_id", POS_CONFIG.outlet_id);
+      url.searchParams.set("date", dateKey);
+      try {
+        const res = await fetch(url.toString(), { method: "GET" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "Gagal rekap");
+        document.getElementById("dailyRevenue").textContent =
+          "Rp" + Number(data.total_revenue || 0).toLocaleString("id-ID");
+        document.getElementById("dailyCount").textContent = String(data.total_transactions ?? 0);
+        document.getElementById("dailyQty").textContent = String(data.total_qty ?? 0);
+        metaEl.textContent = `Tanggal: ${data.date || dateKey} · Sheet: ${data.sheet}`;
+      } catch {
+        metaEl.textContent = `Tanggal: ${dateKey} · Gagal sync rekap`;
+      }
+    }
+
+    document.getElementById("refreshSummaryBtn").addEventListener("click", () => fetchHelwaSummary());
+
     document.getElementById("txForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const session = getHelwaSession();
+      if (!session) {
+        applyAuthGate();
+        return;
+      }
       const item = document.getElementById("itemName").value.trim();
       const qty = Number(document.getElementById("itemQty").value || 1);
       const price = Number(document.getElementById("itemPrice").value || 0);
       await saveTransaction({
         id: `HLW-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         outlet_id: POS_CONFIG.outlet_id,
+        cashier: session.cashier,
         item,
         qty,
         price,
@@ -193,6 +385,11 @@
     });
 
     document.getElementById("syncBtn").addEventListener("click", async () => {
+      const session = getHelwaSession();
+      if (!session) {
+        applyAuthGate();
+        return;
+      }
       if (!navigator.onLine || POS_CONFIG.endpoint.startsWith("YOUR_")) {
         alert("Set endpoint Apps Script dulu atau pastikan koneksi online.");
         return;
@@ -207,25 +404,39 @@
         body: JSON.stringify({
           action: "sync_transactions",
           outlet_id: POS_CONFIG.outlet_id,
+          token: session.token || "",
           transactions: pending
         })
       });
       if (res.ok) {
-        await markSynced(pending.map((p) => p.id));
+        const data = await res.json();
+        if (!data.ok) {
+          alert(data.error || "Sync ditolak Apps Script");
+          return;
+        }
+        const ids = Array.isArray(data.synced_ids) && data.synced_ids.length
+          ? data.synced_ids
+          : pending.map((p) => p.id);
+        await markSynced(ids);
         await render();
+        await fetchHelwaSummary();
       }
     });
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register(POS_CONFIG.swPath, { scope: POS_CONFIG.swScope }).catch(() => {});
+        if (getHelwaSession()) fetchHelwaSummary();
       });
     }
 
     window.addEventListener("online", updateNetStatus);
     window.addEventListener("offline", updateNetStatus);
     updateNetStatus();
-    render();
+    if (applyAuthGate()) {
+      render();
+      fetchHelwaSummary();
+    }
   </script>
 </body>
 </html>

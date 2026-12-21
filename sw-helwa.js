@@ -1,16 +1,31 @@
-const CACHE_NAME = "pos-helwa-v9";
+const CACHE_NAME = "pos-helwa-v10";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest"
 ];
+const OPTIONAL_ASSETS = [
+  "./brandlogo.html"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches
-      .open(CACHE_NAME)
-      .then((cache) => cache.addAll(ASSETS))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS);
+
+      await Promise.all(
+        OPTIONAL_ASSETS.map(async (asset) => {
+          try {
+            const res = await fetch(asset, { cache: "no-cache" });
+            if (res && res.ok && res.type !== "opaque") {
+              await cache.put(asset, res);
+            }
+          } catch (_) {}
+        })
+      );
+
+      await self.skipWaiting();
+    })
   );
 });
 
@@ -29,6 +44,19 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function putCacheSafe_(request, cacheKey = request) {
+  try {
+    const res = await fetch(request);
+    if (!res || !res.ok || res.type === "opaque") return res;
+    const copy = res.clone();
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(cacheKey, copy);
+    return res;
+  } catch (_) {
+    return null;
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
@@ -38,35 +66,32 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return res;
-        })
-        .catch(async () => {
-          const cachedReq = await caches.match(request);
-          return cachedReq || caches.match("./index.html");
-        })
+      (async () => {
+        const networkRes = await putCacheSafe_(request, "./index.html");
+        if (networkRes) return networkRes;
+
+        const cachedReq = await caches.match(request);
+        if (cachedReq) return cachedReq;
+
+        const fallbackIndex = await caches.match("./index.html");
+        return fallbackIndex || new Response("Offline", { status: 503, statusText: "Offline" });
+      })()
     );
     return;
   }
 
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const networkFetch = fetch(request)
-        .then((res) => {
-          if (res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached || Response.error());
+    (async () => {
+      const cached = await caches.match(request);
+      const revalidate = putCacheSafe_(request, request);
 
-      return cached || networkFetch;
-    })
+      if (cached) {
+        event.waitUntil(revalidate);
+        return cached;
+      }
+
+      const networkRes = await revalidate;
+      return networkRes || new Response("Offline", { status: 503, statusText: "Offline" });
+    })()
   );
 });

@@ -237,7 +237,7 @@
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v16</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v17</span></div>
       <div id="netLabel">Mengecek koneksi...</div>
     </div>
   </div>
@@ -245,7 +245,7 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v16",
+      cachePrefix: "pos-helwa-v17",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogo.html",
@@ -270,10 +270,11 @@
       el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
     }
 
-    document.getElementById("cacheLabel").textContent = PWA_CONFIG.cachePrefix;
-    document.getElementById("loginLink").href = PWA_CONFIG.loginUrl;
-
     window.addEventListener("DOMContentLoaded", () => {
+      const cacheLabel = document.getElementById("cacheLabel");
+      const loginLink = document.getElementById("loginLink");
+      if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
+      if (loginLink) loginLink.href = PWA_CONFIG.loginUrl;
       mountBrandLogo();
       updateNetLabel();
     });

@@ -84,27 +84,27 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 11px 17px;
-      margin-bottom: 14px;
-      border-radius: 16px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      border-radius: 14px;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      min-height: 62px;
+      min-height: 44px;
     }
 
     .portal-logo-wrap img,
     .portal-logo-wrap svg {
-      max-width: 207px;
+      max-width: 148px;
       width: auto;
       height: auto;
-      max-height: 62px;
+      max-height: 44px;
       display: block;
     }
 
     .logo-fallback {
-      font-size: 18px;
+      font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.06em;
       color: var(--helwa-gold);
@@ -207,14 +207,6 @@
         padding: 24px 22px;
         align-items: flex-start;
       }
-      .portal-logo-wrap {
-        min-height: 54px;
-      }
-      .portal-logo-wrap img,
-      .portal-logo-wrap svg {
-        max-width: 182px;
-        max-height: 54px;
-      }
     }
   </style>
 </head>
@@ -238,7 +230,7 @@
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v8</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v7</span></div>
       <div id="netLabel">Mengecek koneksi...</div>
     </div>
   </div>
@@ -246,10 +238,10 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v8",
+      cachePrefix: "pos-helwa-v7",
       swPath: "./sw-helwa.js",
       swScope: "./",
-      brandLogoPath: "./brandlogo.html",
+      brandLogoPath: "./BrandLogo.html",
       loginUrl: "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=login"
     });
 

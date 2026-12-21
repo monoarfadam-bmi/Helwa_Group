@@ -53,11 +53,11 @@
       position: relative;
       background: linear-gradient(150deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 58%, var(--helwa-blue-mid) 100%);
       color: #ffffff;
-      padding: 44px 36px;
+      padding: 236px 36px 44px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
-      min-height: 460px;
+      min-height: 520px;
       overflow: hidden;
     }
 
@@ -75,7 +75,7 @@
 
     .auth-art-logo {
       position: absolute;
-      top: 36px;
+      top: 68px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 2;
@@ -89,7 +89,7 @@
     .auth-art-logo img,
     .auth-art-logo svg {
       max-width: 180px;
-      max-height: 180px;
+      max-height: 150px;
       width: auto;
       height: auto;
       display: block;
@@ -99,6 +99,7 @@
     .auth-art-copy {
       position: relative;
       z-index: 2;
+      margin-top: 28px;
     }
 
     .auth-art .eyebrow {
@@ -314,10 +315,13 @@
 
     @media (max-width: 860px) {
       .auth-wrap { grid-template-columns: 1fr; }
-      .auth-art { min-height: 280px; padding: 28px 24px; }
-      .auth-art-logo { top: 22px; }
+      .auth-art {
+        min-height: 310px;
+        padding: 178px 24px 28px;
+      }
+      .auth-art-logo { top: 48px; }
       .auth-art-logo img,
-      .auth-art-logo svg { max-width: 120px; max-height: 120px; }
+      .auth-art-logo svg { max-width: 120px; max-height: 108px; }
       .auth-panel { padding: 26px 20px; }
     }
   </style>
@@ -327,10 +331,10 @@
   <div class="auth-wrap">
     <section class="auth-art">
       <div id="artBrandLogo" class="auth-art-logo" aria-hidden="true">
-        
       </div>
 
       <div class="auth-art-copy">
+        <br>
         <div class="eyebrow">Finance &amp; Cash Flow System</div>
         <h1>Arus Kas Akurat.<br>Keputusan Tepat.</h1>
         <p>

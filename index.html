@@ -357,17 +357,18 @@
 </head>
 <body>
   <?
-    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : "";
+    var defaultExecUrl = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
+    var safeBaseUrl = (typeof appUrl !== "undefined" && appUrl) ? String(appUrl).trim() : defaultExecUrl;
     var sep = safeBaseUrl.indexOf("?") === -1 ? "?" : "&";
     var safeHomeUrl = (typeof homeUrl !== "undefined" && homeUrl)
       ? String(homeUrl).trim()
-      : (safeBaseUrl ? safeBaseUrl + sep + "page=home" : "Home.html");
+      : (safeBaseUrl + sep + "page=home");
     var safeLoginUrl = (typeof loginUrl !== "undefined" && loginUrl)
       ? String(loginUrl).trim()
-      : (safeBaseUrl ? safeBaseUrl + sep + "page=login" : "Login.html");
+      : (safeBaseUrl + sep + "page=login");
     var safeDashboardUrl = (typeof dashboardUrl !== "undefined" && dashboardUrl)
       ? String(dashboardUrl).trim()
-      : (safeBaseUrl ? safeBaseUrl + sep + "page=dashboard" : "Dashboard.html");
+      : (safeBaseUrl + sep + "page=dashboard");
     var storeTitle = (typeof storeName !== "undefined" && storeName) ? String(storeName).trim() : "Helwa Group";
   ?>
 
@@ -446,7 +447,9 @@
   </footer>
 
   <script>
+    const APPS_SCRIPT_EXEC_URL = "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec";
     const STORAGE_KEY = "helwa_kas_username";
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
     const FALLBACK_DASHBOARD_URL = <?= JSON.stringify(safeDashboardUrl) ?>;
     const SERVER_LOGIN_URL = <?= JSON.stringify(safeLoginUrl) ?>;
 
@@ -479,11 +482,7 @@
         return fbBase + "?page=" + encodeURIComponent(safePage);
       }
 
-      if (fallbackUrl && /^https?:\/\//i.test(fallbackUrl)) {
-        return fallbackUrl;
-      }
-
-      return "?page=" + encodeURIComponent(safePage);
+      return APPS_SCRIPT_EXEC_URL + "?page=" + encodeURIComponent(safePage);
     }
 
     function goTop(url) {
@@ -511,7 +510,33 @@
         return FALLBACK_DASHBOARD_URL;
       }
 
-      return "?page=" + encodeURIComponent(page);
+      return APPS_SCRIPT_EXEC_URL + "?page=" + encodeURIComponent(page);
+    }
+
+    async function loginViaExecPost_(username, password) {
+      const res = await fetch(APPS_SCRIPT_EXEC_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "login",
+          outlet_id: "helwa",
+          cashier: username,
+          username: username,
+          password: password,
+          pin: password
+        })
+      });
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error("Respons Apps Script bukan JSON. Pastikan akses Web App 'Anyone'.");
+      }
+      if (!res.ok) {
+        throw new Error((data && data.error) || ("HTTP " + res.status));
+      }
+      return data;
     }
 
     (function () {
@@ -553,18 +578,27 @@
         alertBox.classList.remove("show", "is-success");
       }
 
-      function onAuthSuccess(res) {
+      function onAuthSuccess(res, fallbackUsername) {
         const ok = Boolean(res && (res.ok === true || res.success === true));
         if (!ok) {
           btn.disabled = false;
           btn.textContent = "Masuk ke Laporan Arus Kas";
-          showMessage((res && res.message) || "Login gagal. Periksa kembali kredensial Anda.", false);
+          showMessage((res && (res.message || res.error)) || "Login gagal. Periksa kembali kredensial Anda.", false);
           return;
         }
 
         try {
           if (res.user) sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
           if (res.token) sessionStorage.setItem("helwa_token", String(res.token));
+          if (res.outlet_id === "helwa" && res.token) {
+            sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
+              outlet_id: "helwa",
+              cashier: res.cashier || fallbackUsername || "",
+              token: String(res.token),
+              login_at: Date.now(),
+              expires_at: Date.now() + 12 * 60 * 60 * 1000
+            }));
+          }
         } catch (_) {}
 
         const target = resolveRedirectUrl_(res);
@@ -578,7 +612,7 @@
         showMessage((err && err.message) || "Terjadi kesalahan koneksi ke server.", false);
       }
 
-      form.addEventListener("submit", function (e) {
+      form.addEventListener("submit", async function (e) {
         e.preventDefault();
         clearMessage();
 
@@ -606,15 +640,26 @@
           : null;
 
         if (runner && typeof runner.verifyLogin === "function") {
-          runner.withSuccessHandler(onAuthSuccess).withFailureHandler(onAuthFailure)
+          runner
+            .withSuccessHandler(function (r) { onAuthSuccess(r, username); })
+            .withFailureHandler(onAuthFailure)
             .verifyLogin({ username: username, password: password });
-        } else if (runner && typeof runner.login === "function") {
-          runner.withSuccessHandler(onAuthSuccess).withFailureHandler(onAuthFailure)
+          return;
+        }
+
+        if (runner && typeof runner.login === "function") {
+          runner
+            .withSuccessHandler(function (r) { onAuthSuccess(r, username); })
+            .withFailureHandler(onAuthFailure)
             .login(username, password);
-        } else {
-          btn.disabled = false;
-          btn.textContent = "Masuk ke Laporan Arus Kas";
-          showMessage("Fungsi login di server belum tersedia. Pastikan Code.gs tersimpan tanpa error.", false);
+          return;
+        }
+
+        try {
+          const data = await loginViaExecPost_(username, password);
+          onAuthSuccess(data, username);
+        } catch (err) {
+          onAuthFailure(err);
         }
       });
     })();

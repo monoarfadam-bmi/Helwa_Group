@@ -345,7 +345,7 @@
     <section class="auth-panel">
       <div class="auth-card">
         <div class="back-home-wrap">
-          <a id="backToHomeBtn" class="btn-back-home" href="./index.html">
+          <a id="backToHomeBtn" class="btn-back-home" href="https://monoarfadam-bmi.github.io/Helwa_Group/">
             ← Kembali ke Home
           </a>
         </div>
@@ -406,15 +406,30 @@
     const PWA_AUTH_CONFIG = Object.freeze({
       outlet_id: "helwa",
       brandLogoPath: "./BrandLogo.html",
-      homePath: "./index.html",
+      homeUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/",
       apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
-      dashboardUrl: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec?page=dashboard",
       swPath: "./sw-helwa.js",
       swScope: "./",
+      requestTimeoutMs: 20000,
       allowAutoRedirectFromSession: false
     });
 
     const POS_SESSION_KEY = "helwa_pos_session_v1";
+
+    const ROLE_ALLOWED_PAGES = {
+      admin: ["home", "dashboard", "mutasihelwamart", "aruskas", "labarugi", "neraca"],
+      spv: ["mutasihelwamart", "dashboard"],
+      staff: ["mutasihelwamart"],
+      cashier: ["mutasihelwamart"]
+    };
+
+    const ROLE_DEFAULT_PAGE = {
+      admin: "dashboard",
+      spv: "dashboard",
+      staff: "mutasihelwamart",
+      cashier: "mutasihelwamart"
+    };
+
     let isSubmittingLogin = false;
 
     function setLoginMessage(text, type) {
@@ -457,12 +472,43 @@
       } catch (_) {}
     }
 
+    function normalizeRoleKey(role) {
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
+    }
+
     function sanitizePageName(pageName) {
       const cleaned = String(pageName || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
-      const aliases = { mutasi: "mutasihelwamart", "laba-rugi": "labarugi", "arus-kas": "aruskas" };
+      const aliases = {
+        mutasi: "mutasihelwamart",
+        mutasihelawamart: "mutasihelwamart",
+        "laba-rugi": "labarugi",
+        "arus-kas": "aruskas"
+      };
       const resolved = aliases[cleaned] || cleaned;
       const allowed = ["login", "home", "dashboard", "aruskas", "labarugi", "neraca", "mutasihelwamart"];
       return allowed.includes(resolved) ? resolved : "dashboard";
+    }
+
+    function resolveDefaultPageForUser(userObj, requestedPage) {
+      const roleKey = normalizeRoleKey(userObj && (userObj.roleKey || userObj.role));
+      let allowed = ROLE_ALLOWED_PAGES[roleKey] || ROLE_ALLOWED_PAGES.staff;
+      try {
+        const rawAllowed = sessionStorage.getItem("helwa_allowed_pages");
+        if (rawAllowed) {
+          const parsed = JSON.parse(rawAllowed);
+          if (Array.isArray(parsed) && parsed.length) {
+            allowed = parsed.map(sanitizePageName);
+          }
+        }
+      } catch (_) {}
+
+      const req = sanitizePageName(requestedPage || "");
+      if (req && allowed.includes(req)) return req;
+      return ROLE_DEFAULT_PAGE[roleKey] || "mutasihelwamart";
     }
 
     function navigateTop(url) {
@@ -476,65 +522,106 @@
       window.location.assign(url);
     }
 
-    function resolveRedirectUrl(res) {
-      const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
-      if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
-
-      const rawPage = res && res.redirect ? sanitizePageName(res.redirect) : "dashboard";
-      if (rawPage === "dashboard" && /^https?:\/\//i.test(PWA_AUTH_CONFIG.dashboardUrl)) {
-        return PWA_AUTH_CONFIG.dashboardUrl;
-      }
-
+    function buildPageUrl(pageName) {
+      const safePage = sanitizePageName(pageName);
+      if (safePage === "home") return PWA_AUTH_CONFIG.homeUrl;
       const baseUrl = new URL(PWA_AUTH_CONFIG.apiEndpoint);
-      baseUrl.searchParams.set("page", rawPage);
+      baseUrl.searchParams.set("page", safePage);
       return baseUrl.toString();
     }
 
-    async function loginViaFetch(username, password) {
-      const res = await fetch(PWA_AUTH_CONFIG.apiEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({
-          action: "login",
-          outlet_id: PWA_AUTH_CONFIG.outlet_id,
-          cashier: username,
-          username,
-          password,
-          pin: password
-        })
-      });
+    function resolveRedirectUrl(res, userObj) {
+      const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
+      const pageMatch = rawUrl.match(/[?&]page=([a-zA-Z0-9_-]+)/i);
+      const requestedPage = pageMatch ? pageMatch[1] : (res && res.redirect ? String(res.redirect).trim() : "");
+      const finalPage = resolveDefaultPageForUser(userObj, requestedPage);
 
-      const text = await res.text();
-      let data;
+      if (/^https?:\/\//i.test(rawUrl) && !pageMatch) return rawUrl;
+      return buildPageUrl(finalPage);
+    }
+
+    function clearStoredSession_() {
       try {
-        data = JSON.parse(text);
-      } catch (_) {
-        throw new Error(
-          "Server mengembalikan bukan JSON (cek akses deployment Apps Script 'Anyone' dan handler doPost action=login)."
-        );
-      }
+        sessionStorage.removeItem("helwa_user");
+        sessionStorage.removeItem("helwa_allowed_pages");
+        sessionStorage.removeItem("helwa_token");
+        sessionStorage.removeItem(POS_SESSION_KEY);
+      } catch (_) {}
+    }
 
-      if (!res.ok) {
-        throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+    async function loginViaFetch(username, password) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), PWA_AUTH_CONFIG.requestTimeoutMs);
+
+      try {
+        const res = await fetch(PWA_AUTH_CONFIG.apiEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: controller.signal,
+          body: JSON.stringify({
+            action: "login",
+            outlet_id: PWA_AUTH_CONFIG.outlet_id,
+            cashier: username,
+            username,
+            password,
+            pin: password
+          })
+        });
+
+        const text = await res.text();
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          throw new Error(
+            "Server mengembalikan bukan JSON (cek akses deployment Apps Script 'Anyone' dan handler doPost action=login)."
+          );
+        }
+
+        if (!res.ok) {
+          throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === "AbortError") {
+          throw new Error("Koneksi ke server melebihi batas waktu. Coba lagi.");
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
       }
-      return data;
     }
 
     function handleLoginResponse(res, fallbackUsername) {
       const ok = Boolean(res && (res.success === true || res.ok === true));
       if (!ok) {
+        clearStoredSession_();
         setLoginMessage((res && (res.message || res.error)) || "Login gagal. Periksa username atau password.", "error");
         resetLoginButton();
         return;
       }
 
+      const rawUser = res.user || {};
+      const roleKey = normalizeRoleKey(rawUser.roleKey || rawUser.role || res.role);
+      const userObj = {
+        username: rawUser.username || fallbackUsername || "",
+        role: rawUser.role || res.role || "Staff",
+        roleKey
+      };
+      const allowedPages = Array.isArray(res.allowedPages) && res.allowedPages.length
+        ? res.allowedPages.map(sanitizePageName)
+        : (ROLE_ALLOWED_PAGES[roleKey] || ROLE_ALLOWED_PAGES.staff);
+
       try {
-        if (res.user) sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
+        sessionStorage.setItem("helwa_user", JSON.stringify(userObj));
+        sessionStorage.setItem("helwa_allowed_pages", JSON.stringify(allowedPages));
         if (res.token) {
           sessionStorage.setItem("helwa_token", String(res.token));
           sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
             outlet_id: res.outlet_id || PWA_AUTH_CONFIG.outlet_id,
-            cashier: res.cashier || fallbackUsername || "",
+            cashier: res.cashier || userObj.username,
+            role: userObj.role,
+            roleKey,
             token: String(res.token),
             login_at: Date.now(),
             expires_at: Date.now() + 12 * 60 * 60 * 1000
@@ -542,8 +629,8 @@
         }
       } catch (_) {}
 
-      setLoginMessage("Login berhasil, mengalihkan ke dashboard...", "success");
-      navigateTop(resolveRedirectUrl(res));
+      setLoginMessage("Login berhasil, mengalihkan...", "success");
+      navigateTop(resolveRedirectUrl(res, userObj));
     }
 
     async function handleLogin(e) {
@@ -602,7 +689,8 @@
         if (rawUser && rawToken) {
           const u = JSON.parse(rawUser);
           if (u && u.username) {
-            navigateTop(PWA_AUTH_CONFIG.dashboardUrl);
+            const defaultPage = ROLE_DEFAULT_PAGE[normalizeRoleKey(u.roleKey || u.role)] || "mutasihelwamart";
+            navigateTop(buildPageUrl(defaultPage));
           }
         }
       } catch (_) {}
@@ -610,7 +698,7 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       const backBtn = document.getElementById("backToHomeBtn");
-      if (backBtn) backBtn.href = PWA_AUTH_CONFIG.homePath;
+      if (backBtn) backBtn.href = PWA_AUTH_CONFIG.homeUrl;
       mountBrandLogos();
       checkExistingSessionRedirect_();
     });

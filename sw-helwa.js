@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v16";
+const CACHE_NAME = "pos-helwa-v18";
 const ASSETS = [
   "./",
   "./index.html",
@@ -91,13 +91,19 @@ self.addEventListener("fetch", (event) => {
         const networkRes = await putCacheSafe_(request, navKey);
         if (networkRes) return networkRes;
 
-        const cachedReq = await caches.match(request);
+        const cache = await caches.open(CACHE_NAME);
+        const cachedReq = await cache.match(request);
         if (cachedReq) return cachedReq;
 
-        const cachedKey = await caches.match(navKey);
+        const cachedKey = await cache.match(navKey);
         if (cachedKey) return cachedKey;
 
-        const fallbackIndex = await caches.match("./index.html");
+        if (navKey === "./Login.html") {
+          const cachedLogin = await cache.match("./Login.html");
+          if (cachedLogin) return cachedLogin;
+        }
+
+        const fallbackIndex = await cache.match("./index.html");
         return fallbackIndex || offlineResponse_();
       })()
     );
@@ -106,7 +112,8 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith(
     (async () => {
-      const cached = await caches.match(request);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
       const revalidate = putCacheSafe_(request, request);
 
       if (cached) {

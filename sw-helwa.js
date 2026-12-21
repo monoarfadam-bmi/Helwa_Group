@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v5";
+const CACHE_NAME = "pos-helwa-v6";
 const ASSETS = [
   "./",
   "./index.html",

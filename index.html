@@ -225,12 +225,19 @@
       </div>
 
       <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a id="loginLink" class="primary" href="./Login.html">Login</a>
+        <a
+          id="loginLink"
+          class="primary"
+          href="https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=dashboard"
+          target="_top"
+          rel="noopener noreferrer">
+          Login
+        </a>
       </nav>
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v14</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v16</span></div>
       <div id="netLabel">Mengecek koneksi...</div>
     </div>
   </div>
@@ -238,12 +245,11 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v14",
+      cachePrefix: "pos-helwa-v16",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogo.html",
-      loginUrl: "./Login.html",
-      appsScriptLoginUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/Login.html"
+      loginUrl: "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev?page=dashboard"
     });
 
     async function mountBrandLogo() {

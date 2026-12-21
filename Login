@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --helwa-bg: #eef4fb;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #0f2238;
+      --helwa-muted: #526882;
+      --primary: var(--helwa-blue);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(11, 79, 162, 0.12), transparent 42%),
+        radial-gradient(circle at 90% 85%, rgba(242, 196, 0, 0.16), transparent 40%),
+        var(--helwa-bg);
+      color: var(--helwa-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-wrap {
+      width: 100%;
+      max-width: 1020px;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      border-radius: 24px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 1px solid var(--helwa-border);
+      box-shadow: 0 22px 50px rgba(6, 47, 99, 0.14);
+    }
+
+    .auth-art {
+      position: relative;
+      background: linear-gradient(150deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 58%, var(--helwa-blue-mid) 100%);
+      color: #ffffff;
+      padding: 44px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 460px;
+      overflow: hidden;
+    }
+
+    .auth-art::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      right: -90px;
+      bottom: -90px;
+      background: radial-gradient(circle, rgba(242, 196, 0, 0.24) 0%, rgba(242, 196, 0, 0) 70%);
+      pointer-events: none;
+    }
+
+    .auth-art-logo {
+      position: absolute;
+      top: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: transparent;
+    }
+
+    .auth-art-logo img,
+    .auth-art-logo svg {
+      max-width: 180px;
+      max-height: 180px;
+      width: auto;
+      height: auto;
+      display: block;
+      opacity: 0.94;
+    }
+
+    .auth-art-copy {
+      position: relative;
+      z-index: 2;
+    }
+
+    .auth-art .eyebrow {
+      color: var(--helwa-gold);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .auth-art h1 {
+      margin: 0 0 12px;
+      font-size: clamp(28px, 3.2vw, 38px);
+      line-height: 1.1;
+      font-weight: 800;
+    }
+
+    .auth-art p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: rgba(235, 244, 255, 0.92);
+    }
+
+    .auth-panel {
+      padding: 36px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .back-home-wrap {
+      display: flex;
+      justify-content: flex-start;
+      margin-bottom: 16px;
+    }
+
+    .btn-back-home {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--helwa-border);
+      background: #f5f9fe;
+      color: var(--helwa-blue-dark);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-back-home:hover {
+      background: #e4eefb;
+      border-color: #b4cde9;
+    }
+
+    .brand {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+      color: var(--helwa-blue-dark);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand-logo-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      min-height: 40px;
+    }
+
+    .brand-logo-slot img,
+    .brand-logo-slot svg {
+      max-height: 40px;
+      width: auto;
+      display: block;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      overflow: hidden;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--helwa-blue-dark);
+      color: var(--helwa-gold);
+      font-size: 13px;
+      font-weight: 800;
+      border: 1px solid var(--helwa-border);
+    }
+
+    .auth-card .eyebrow {
+      color: var(--helwa-blue);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .auth-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      color: var(--helwa-blue-dark);
+      font-weight: 800;
+    }
+
+    .auth-card .sub {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      color: var(--helwa-muted);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--helwa-text);
+    }
+
+    .field input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--helwa-border);
+      background: #f8fbff;
+      color: var(--helwa-text);
+      font-size: 14px;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: var(--helwa-blue);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(11, 79, 162, 0.14);
+    }
+
+    .password-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrap input {
+      padding-right: 68px;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--helwa-blue);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(11, 79, 162, 0.22);
+    }
+
+    .btn:hover { filter: brightness(1.06); }
+    .btn:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .message {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      min-height: 18px;
+    }
+
+    .message.is-error { color: #b42318; }
+    .message.is-success { color: #15803d; }
+
+    .muted {
+      color: var(--helwa-muted);
+      font-size: 11px;
+      margin-top: 28px;
+    }
+
+    @media (max-width: 860px) {
+      .auth-wrap { grid-template-columns: 1fr; }
+      .auth-art { min-height: 280px; padding: 28px 24px; }
+      .auth-art-logo { top: 22px; }
+      .auth-art-logo img,
+      .auth-art-logo svg { max-width: 120px; max-height: 120px; }
+      .auth-panel { padding: 26px 20px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="auth-wrap">
+    <section class="auth-art">
+      <div id="artBrandLogo" class="auth-art-logo" aria-hidden="true">
+        <div class="brand-mark">HG</div>
+      </div>
+
+      <div class="auth-art-copy">
+        <div class="eyebrow">Finance &amp; Cash Flow System</div>
+        <h1>Arus Kas Rapi.<br>Keputusan Tepat.</h1>
+        <p>
+          Pantau mutasi rekening, kas masuk &amp; keluar, serta ringkasan
+          laporan keuangan Helwa Group secara terpusat.
+        </p>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="back-home-wrap">
+          <a id="backToHomeBtn" class="btn-back-home" href="./index.html">
+            ← Kembali ke Home
+          </a>
+        </div>
+
+        <div class="brand">
+          <div id="cardBrandLogo" class="brand-logo-slot">
+            <div class="brand-mark">HG</div>
+          </div>
+          <div class="brand-name">Helwa Group</div>
+        </div>
+
+        <div class="eyebrow">Laporan Arus Kas</div>
+        <h2>Selamat Datang</h2>
+        <p class="sub">Silakan masuk untuk melanjutkan ke laporan arus kas &amp; mutasi.</p>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="field">
+            <label for="username">Username</label>
+            <input
+              id="username"
+              name="username"
+              autocomplete="username"
+              placeholder="Masukkan username"
+              required>
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <div class="password-wrap">
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Masukkan password"
+                required>
+              <button
+                type="button"
+                class="toggle-pass-btn"
+                id="togglePassBtn"
+                aria-label="Tampilkan atau sembunyikan password"
+                onclick="togglePasswordVisibility()">
+                Lihat
+              </button>
+            </div>
+          </div>
+
+          <button class="btn" id="loginBtn" type="submit">Masuk ke laporan →</button>
+          <div class="message" id="loginMessage" role="status" aria-live="polite"></div>
+        </form>
+
+        <p class="muted">© 2026 Helwa Group · Internal Finance Access</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const PWA_AUTH_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      brandLogoPath: "./BrandLogo.html",
+      homePath: "./index.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbwRxi3zXASXN1y21cFOhBq7lkrLg9f7t-ZIdFXnC1Y/dev",
+      swPath: "./sw-helwa.js",
+      swScope: "./"
+    });
+
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
+    let isSubmittingLogin = false;
+
+    function setLoginMessage(text, type) {
+      const msg = document.getElementById("loginMessage");
+      if (!msg) return;
+      msg.textContent = text || "";
+      msg.classList.remove("is-error", "is-success");
+      if (type === "error") msg.classList.add("is-error");
+      if (type === "success") msg.classList.add("is-success");
+    }
+
+    function resetLoginButton() {
+      const btn = document.getElementById("loginBtn");
+      isSubmittingLogin = false;
+      if (!btn) return;
+      btn.disabled = false;
+      btn.textContent = "Masuk ke laporan →";
+    }
+
+    function togglePasswordVisibility() {
+      const input = document.getElementById("password");
+      const toggleBtn = document.getElementById("togglePassBtn");
+      if (!input || !toggleBtn) return;
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      toggleBtn.textContent = isHidden ? "Sembunyi" : "Lihat";
+    }
+
+    async function mountBrandLogos() {
+      try {
+        const res = await fetch(PWA_AUTH_CONFIG.brandLogoPath, { cache: "default" });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+
+        ["artBrandLogo", "cardBrandLogo"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = html;
+        });
+      } catch (_) {}
+    }
+
+    function sanitizePageName(pageName) {
+      const cleaned = String(pageName || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
+      const aliases = { mutasi: "mutasihelwamart", "laba-rugi": "labarugi", "arus-kas": "aruskas" };
+      const resolved = aliases[cleaned] || cleaned;
+      const allowed = ["login", "home", "dashboard", "aruskas", "labarugi", "neraca", "mutasihelwamart"];
+      return allowed.includes(resolved) ? resolved : "dashboard";
+    }
+
+    function navigateTop(url) {
+      if (!url) return;
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = url;
+          return;
+        }
+      } catch (_) {}
+      window.location.href = url;
+    }
+
+    function resolveRedirectUrl(res) {
+      const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
+      if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+
+      const rawPage = res && res.redirect ? res.redirect : "dashboard";
+      const page = sanitizePageName(rawPage);
+      const sep = PWA_AUTH_CONFIG.apiEndpoint.includes("?") ? "&" : "?";
+      return `${PWA_AUTH_CONFIG.apiEndpoint}${sep}page=${encodeURIComponent(page)}`;
+    }
+
+    async function loginViaFetch(username, password) {
+      const res = await fetch(PWA_AUTH_CONFIG.apiEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "login",
+          outlet_id: PWA_AUTH_CONFIG.outlet_id,
+          cashier: username,
+          username,
+          password,
+          pin: password
+        })
+      });
+
+      const text = await res.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (_) {
+        throw new Error("Respons server bukan JSON. Pastikan deployment Apps Script aktif.");
+      }
+
+      if (!res.ok) {
+        throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    function handleLoginResponse(res, fallbackUsername) {
+      const ok = Boolean(res && (res.success === true || res.ok === true));
+      if (!ok) {
+        setLoginMessage((res && (res.message || res.error)) || "Login gagal. Periksa username atau password.", "error");
+        resetLoginButton();
+        return;
+      }
+
+      try {
+        if (res.user) sessionStorage.setItem("helwa_user", JSON.stringify(res.user));
+        if (res.token) {
+          sessionStorage.setItem("helwa_token", String(res.token));
+          sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
+            outlet_id: res.outlet_id || PWA_AUTH_CONFIG.outlet_id,
+            cashier: res.cashier || fallbackUsername || "",
+            token: String(res.token),
+            login_at: Date.now(),
+            expires_at: Date.now() + 12 * 60 * 60 * 1000
+          }));
+        }
+      } catch (_) {}
+
+      setLoginMessage("Login berhasil, mengalihkan...", "success");
+      navigateTop(resolveRedirectUrl(res));
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (isSubmittingLogin) return;
+
+      const btn = document.getElementById("loginBtn");
+      const usernameEl = document.getElementById("username");
+      const passwordEl = document.getElementById("password");
+      const username = usernameEl ? usernameEl.value.trim() : "";
+      const password = passwordEl ? passwordEl.value.trim() : "";
+
+      if (!username || !password) {
+        setLoginMessage("Username dan password wajib diisi.", "error");
+        return;
+      }
+
+      isSubmittingLogin = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Memeriksa...";
+      }
+      setLoginMessage("", "");
+
+      const runner = (typeof google !== "undefined" && google.script && google.script.run)
+        ? google.script.run
+        : null;
+
+      if (runner && typeof runner.login === "function") {
+        runner
+          .withSuccessHandler((res) => handleLoginResponse(res, username))
+          .withFailureHandler((err) => {
+            setLoginMessage((err && err.message) || "Terjadi kesalahan saat login.", "error");
+            resetLoginButton();
+          })
+          .login(username, password);
+        return;
+      }
+
+      try {
+        const res = await loginViaFetch(username, password);
+        handleLoginResponse(res, username);
+      } catch (err) {
+        setLoginMessage((err && err.message) || "Koneksi ke server gagal.", "error");
+        resetLoginButton();
+      }
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const backBtn = document.getElementById("backToHomeBtn");
+      if (backBtn) backBtn.href = PWA_AUTH_CONFIG.homePath;
+      mountBrandLogos();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register(PWA_AUTH_CONFIG.swPath, { scope: PWA_AUTH_CONFIG.swScope }).catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

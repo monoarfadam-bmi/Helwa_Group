@@ -1,0 +1,109 @@
+const CACHE_NAME = "pos-helwa-v15";
+const ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.webmanifest"
+];
+const OPTIONAL_ASSETS = [
+  "./BrandLogo.html",
+  "./login.html"
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS);
+
+      await Promise.all(
+        OPTIONAL_ASSETS.map(async (asset) => {
+          try {
+            const res = await fetch(asset, { cache: "no-cache" });
+            if (res && res.ok && res.type !== "opaque") {
+              await cache.put(asset, res.clone());
+            }
+          } catch (_) {}
+        })
+      );
+
+      await self.skipWaiting();
+    })
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith("pos-helwa-") && key !== CACHE_NAME)
+            .map((key) => caches.delete(key))
+        )
+      )
+      .then(() => self.clients.claim())
+  );
+});
+
+function offlineResponse_() {
+  return new Response("Offline", {
+    status: 503,
+    statusText: "Offline",
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Cache-Control": "no-store"
+    }
+  });
+}
+
+async function putCacheSafe_(request, cacheKey = request) {
+  try {
+    const res = await fetch(request);
+    if (!res || !res.ok || res.type === "opaque") return res;
+    const copy = res.clone();
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(cacheKey, copy);
+    return res;
+  } catch (_) {
+    return null;
+  }
+}
+
+self.addEventListener("fetch", (event) => {
+  const { request } = event;
+  if (request.method !== "GET") return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (request.mode === "navigate") {
+    event.respondWith(
+      (async () => {
+        const networkRes = await putCacheSafe_(request, "./index.html");
+        if (networkRes) return networkRes;
+
+        const cachedReq = await caches.match(request);
+        if (cachedReq) return cachedReq;
+
+        const fallbackIndex = await caches.match("./index.html");
+        return fallbackIndex || offlineResponse_();
+      })()
+    );
+    return;
+  }
+
+  event.respondWith(
+    (async () => {
+      const cached = await caches.match(request);
+      const revalidate = putCacheSafe_(request, request);
+
+      if (cached) {
+        event.waitUntil(revalidate);
+        return cached;
+      }
+
+      const networkRes = await revalidate;
+      return networkRes || offlineResponse_();
+    })()
+  );
+});

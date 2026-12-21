@@ -330,8 +330,7 @@
 <body>
   <div class="auth-wrap">
     <section class="auth-art">
-      <div id="artBrandLogo" class="auth-art-logo" aria-hidden="true">
-      </div>
+      <div id="artBrandLogo" class="auth-art-logo" aria-hidden="true"></div>
 
       <div class="auth-art-copy">
         <div class="eyebrow">Finance &amp; Cash Flow System</div>
@@ -349,6 +348,13 @@
           <a id="backToHomeBtn" class="btn-back-home" href="./index.html">
             ← Kembali ke Home
           </a>
+        </div>
+
+        <div class="brand">
+          <div id="cardBrandLogo" class="brand-logo-slot">
+            <div class="brand-mark">HG</div>
+          </div>
+          <div class="brand-name">Helwa Group</div>
         </div>
 
         <div class="eyebrow">Laporan Arus Kas</div>
@@ -463,11 +469,11 @@
       if (!url) return;
       try {
         if (window.top && window.top !== window.self) {
-          window.top.location.href = url;
+          window.top.location.assign(url);
           return;
         }
       } catch (_) {}
-      window.location.href = url;
+      window.location.assign(url);
     }
 
     function resolveRedirectUrl(res) {
@@ -504,7 +510,7 @@
         data = JSON.parse(text);
       } catch (_) {
         throw new Error(
-          "Server mengembalikan bukan JSON (kemungkinan akses deployment Apps Script belum 'Anyone' atau URL /exec salah)."
+          "Server mengembalikan bukan JSON (cek akses deployment Apps Script 'Anyone' dan handler doPost action=login)."
         );
       }
 

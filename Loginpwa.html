@@ -89,7 +89,7 @@
       align-items: center;
       text-align: center;
       width: 100%;
-      opacity: 0.4;
+      opacity: 0.85;
     }
     .brand-lockup .brand-mark,
     .brand-lockup .oi-logo-img-full,
@@ -100,7 +100,6 @@
       height: var(--logo-size) !important;
       max-height: var(--logo-size) !important;
       object-fit: contain;
-      opacity: 0.4;
     }
     .logo-fallback-badge {
       width: 96px;
@@ -115,24 +114,45 @@
       font-weight: 800;
       color: #facc15;
       letter-spacing: 0.04em;
-      opacity: 0.4;
     }
 
+    /* Frame input login dengan background watermark logo */
     .login-card {
+      --helwa-logo-url: url("https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK");
+      position: relative;
+      overflow: hidden;
       width: 100%;
       max-width: 340px;
       background: #ffffff;
       color: #0f172a;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 16px 16px 14px;
       box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.25);
+      z-index: 1;
     }
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--helwa-logo-url);
+      background-repeat: no-repeat;
+      background-position: center 54%;
+      background-size: 76% auto;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .login-card > * {
+      position: relative;
+      z-index: 1;
+    }
+
     .mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 6px;
-      background: #f1f5f9;
+      background: rgba(241, 245, 249, 0.92);
       padding: 3px;
       border-radius: 9px;
       margin-bottom: 10px;
@@ -155,8 +175,7 @@
     .login-subtitle { font-size: 0.76rem; color: #64748b; margin-bottom: 10px; }
     .form-group { margin-bottom: 9px; }
     .form-group label { display: block; font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
-    .form-group input,
-    .form-group select {
+    .form-group input {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
@@ -164,13 +183,14 @@
       font-size: 0.85rem;
       font-family: inherit;
       color: #0f172a;
-      background: #ffffff;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(2px);
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .form-group input:focus,
-    .form-group select:focus {
+    .form-group input:focus {
       outline: none;
       border-color: #0b5ed7;
+      background: #ffffff;
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
     }
     .captcha-box {
@@ -178,7 +198,7 @@
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      background: #f8fafc;
+      background: rgba(248, 250, 252, 0.95);
     }
     .captcha-label {
       display: block;
@@ -274,7 +294,7 @@
       <div class="logo-fallback-badge">HG</div>
     </div>
 
-    <section class="login-card" aria-label="Form Login dan Daftar Akses">
+    <section class="login-card" id="loginCard" aria-label="Form Login dan Daftar Akses">
       <div class="mode-tabs" role="tablist">
         <button type="button" class="mode-tab active" id="tabLogin" role="tab" aria-selected="true" onclick="switchMode('login')">Masuk</button>
         <button type="button" class="mode-tab" id="tabRegister" role="tab" aria-selected="false" onclick="switchMode('register')">Daftar Akses</button>
@@ -304,15 +324,6 @@
         <div class="form-group">
           <label for="regName">Nama Lengkap</label>
           <input type="text" id="regName" name="regName" placeholder="Contoh: Budi Santoso" required>
-        </div>
-        <div class="form-group">
-          <label for="regRole">Role yang Diminta</label>
-          <select id="regRole" name="regRole" required>
-            <option value="Staff">Staff</option>
-            <option value="Cashier">Cashier</option>
-            <option value="Spv">Spv</option>
-            <option value="Admin">Admin</option>
-          </select>
         </div>
         <div class="form-group">
           <label for="regPassword">Password (min. 6 karakter)</label>
@@ -387,6 +398,14 @@
     let waitingServiceWorker = null;
     let currentCaptcha = { a: 0, b: 0, expected: 0, nonce: "" };
 
+    function syncCardWatermarkLogo() {
+      const card = document.getElementById("loginCard");
+      const logoUrl = window.HELWA_LOGO_URL || PWA_LOGIN_CONFIG.logoUrls[1] || PWA_LOGIN_CONFIG.logoUrls[0];
+      if (card && logoUrl) {
+        card.style.setProperty("--helwa-logo-url", `url("${logoUrl}")`);
+      }
+    }
+
     function generateCaptcha() {
       const a = Math.floor(Math.random() * 8) + 2; // 2..9
       const b = Math.floor(Math.random() * 8) + 1; // 1..8
@@ -445,7 +464,7 @@
       document.getElementById("registerForm").style.display = isReg ? "block" : "none";
       document.getElementById("cardTitle").textContent = isReg ? "Daftar Akses Akun" : "Masuk ke Sistem";
       document.getElementById("cardSubtitle").textContent = isReg
-        ? "Setelah daftar, akun berstatus menunggu validasi Admin."
+        ? "Setelah daftar, hak akses ditentukan & divalidasi Admin."
         : "Gunakan akun resmi yang terdaftar.";
       if (isReg) generateCaptcha();
       showMessage("");
@@ -499,7 +518,6 @@
       const img = document.createElement("img");
       img.alt = "Helwa Group";
       img.referrerPolicy = "no-referrer";
-      img.style.opacity = "0.4";
       img.onload = () => { container.innerHTML = ""; container.appendChild(img); };
       img.onerror = () => {
         idx += 1;
@@ -703,8 +721,8 @@
 
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const name = document.getElementById("regName").value.trim();
-      const role = document.getElementById("regRole").value;
       const password = document.getElementById("regPassword").value;
+      const website = (document.getElementById("hpWebsite")?.value || "").trim();
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
         showRegMessage("Masukkan alamat email yang valid.");
@@ -732,15 +750,15 @@
       btn.textContent = "Mengajukan...";
 
       try {
-        const res = await callApi("requestAccess", {
+        const res = await callApi("request_access", {
           email,
           username: email,
+          nama: name,
           name,
-          role,
-          roleKey: normalizeRoleKey(role),
           password,
           status: "pending",
           storage: "PropertiesService",
+          website,
           captchaToken: human.captchaToken,
           captchaAnswer: human.captchaAnswer
         });
@@ -750,8 +768,10 @@
           showRegMessage((res && res.message) || "Gagal mengajukan akses.");
           return;
         }
-        document.getElementById("registerForm").reset();
-        showRegMessage(res.message || "Pendaftaran terkirim. Menunggu validasi dari Admin.", "ok");
+        document.getElementById("regEmail").value = "";
+        document.getElementById("regName").value = "";
+        document.getElementById("regPassword").value = "";
+        showRegMessage(res.message || "Pendaftaran terkirim. Menunggu penetapan akses oleh Admin.", "ok");
       } catch (err) {
         resetRegisterBtn();
         generateCaptcha();
@@ -823,6 +843,7 @@
         const uEl = document.getElementById("username");
         if (savedUser && uEl && !uEl.value) uEl.value = savedUser;
       } catch (_) {}
+      syncCardWatermarkLogo();
       generateCaptcha();
       syncNetBadge();
       mountBrandLogos();

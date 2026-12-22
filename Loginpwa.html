@@ -15,11 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100dvh;
@@ -71,10 +67,7 @@
       border: 1px solid rgba(255, 255, 255, 0.25);
       font-weight: 600;
     }
-    .net-badge.is-offline {
-      background: rgba(185, 28, 28, 0.35);
-      border-color: rgba(254, 202, 202, 0.6);
-    }
+    .net-badge.is-offline { background: rgba(185, 28, 28, 0.35); border-color: rgba(254, 202, 202, 0.6); }
     .btn-pwa-chip {
       display: none;
       padding: 4px 10px;
@@ -135,37 +128,47 @@
       box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
-    .login-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin-bottom: 2px;
-    }
-    .login-subtitle {
-      font-size: 0.76rem;
-      color: #64748b;
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
       margin-bottom: 10px;
     }
-    .form-group {
-      margin-bottom: 9px;
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 7px;
+      cursor: pointer;
     }
-    .form-group label {
-      display: block;
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 3px;
+    .mode-tab.active {
+      background: #0b5ed7;
+      color: #ffffff;
     }
-    .form-group input {
+    .login-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+    .login-subtitle { font-size: 0.76rem; color: #64748b; margin-bottom: 10px; }
+    .form-group { margin-bottom: 9px; }
+    .form-group label { display: block; font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 0.85rem;
       font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .form-group input:focus {
+    .form-group input:focus,
+    .form-group select:focus {
       outline: none;
       border-color: #0b5ed7;
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
@@ -195,24 +198,11 @@
       font-size: 0.76rem;
       border: 1px solid #fecaca;
     }
-    .msg-error.is-info {
-      background: #fffbeb;
-      color: #92400e;
-      border-color: #fde68a;
-    }
-    .footer-note {
-      margin-top: 9px;
-      text-align: center;
-      font-size: 0.7rem;
-      color: #64748b;
-    }
+    .msg-error.is-info { background: #fffbeb; color: #92400e; border-color: #fde68a; }
+    .msg-error.is-ok { background: #ecfdf5; color: #065f46; border-color: #a7f3d0; }
+    .footer-note { margin-top: 9px; text-align: center; font-size: 0.7rem; color: #64748b; }
 
-    .brand-copy {
-      width: 100%;
-      max-width: 340px;
-      text-align: left;
-      padding: 0 2px;
-    }
+    .brand-copy { width: 100%; max-width: 340px; text-align: left; padding: 0 2px; }
     .eyebrow {
       font-size: 0.68rem;
       font-weight: 700;
@@ -221,30 +211,15 @@
       color: #facc15;
       margin-bottom: 4px;
     }
-    .brand-copy h1 {
-      font-size: 1.35rem;
-      font-weight: 800;
-      line-height: 1.15;
-      letter-spacing: -0.02em;
-      margin-bottom: 6px;
-    }
-    .brand-copy p {
-      font-size: 0.8rem;
-      line-height: 1.4;
-      color: rgba(255, 255, 255, 0.9);
-    }
+    .brand-copy h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .brand-copy p { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
 
     @media (max-height: 760px) {
       .brand-stack { gap: 10px; }
       .brand-lockup { --logo-size: 117px; }
       .login-card { padding: 13px 14px 11px; }
       .brand-copy h1 { font-size: 1.2rem; }
-      .brand-copy p {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-      }
+      .brand-copy p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     }
   </style>
 </head>
@@ -262,9 +237,14 @@
       <div class="logo-fallback-badge">HG</div>
     </div>
 
-    <section class="login-card" aria-label="Form Login">
-      <h2 class="login-title">Masuk ke Sistem</h2>
-      <p class="login-subtitle">Gunakan akun resmi yang terdaftar.</p>
+    <section class="login-card" aria-label="Form Login dan Daftar Akses">
+      <div class="mode-tabs" role="tablist">
+        <button type="button" class="mode-tab active" id="tabLogin" role="tab" aria-selected="true" onclick="switchMode('login')">Masuk</button>
+        <button type="button" class="mode-tab" id="tabRegister" role="tab" aria-selected="false" onclick="switchMode('register')">Daftar Akses</button>
+      </div>
+
+      <h2 class="login-title" id="cardTitle">Masuk ke Sistem</h2>
+      <p class="login-subtitle" id="cardSubtitle">Gunakan akun resmi yang terdaftar.</p>
 
       <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
         <div class="form-group">
@@ -279,9 +259,33 @@
         <div class="msg-error" id="errorBox" role="status" aria-live="polite"></div>
       </form>
 
-      <footer class="footer-note">
-        &copy; Helwa Oleh Oleh
-      </footer>
+      <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;" novalidate>
+        <div class="form-group">
+          <label for="regEmail">Email Akun</label>
+          <input type="email" id="regEmail" name="regEmail" placeholder="nama@helwagroup.id" autocomplete="email" required>
+        </div>
+        <div class="form-group">
+          <label for="regName">Nama Lengkap</label>
+          <input type="text" id="regName" name="regName" placeholder="Contoh: Budi Santoso" required>
+        </div>
+        <div class="form-group">
+          <label for="regRole">Role yang Diminta</label>
+          <select id="regRole" name="regRole" required>
+            <option value="Staff">Staff</option>
+            <option value="Cashier">Cashier</option>
+            <option value="Spv">Spv</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password (min. 6 karakter)</label>
+          <input type="password" id="regPassword" name="regPassword" autocomplete="new-password" required>
+        </div>
+        <button type="submit" class="btn-login" id="btnRegister">Ajukan Akses (Menunggu Admin)</button>
+        <div class="msg-error" id="regStatusBox" role="status" aria-live="polite"></div>
+      </form>
+
+      <footer class="footer-note">&copy; Helwa Oleh Oleh</footer>
     </section>
 
     <section class="brand-copy" aria-label="Ringkasan Sistem">
@@ -299,7 +303,8 @@
         "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400",
         "https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK"
       ],
-      apiEndpoint: "https://monoarfadam-bmi.github.io/Helwa_Group/",
+      navBaseUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
       swPath: "./sw-helwa.js",
       swScope: "./",
       requestTimeoutMs: 25000,
@@ -323,16 +328,45 @@
       cashier: "mutasipwa"
     };
 
+    let currentMode = "login";
     let isSubmitting = false;
+    let isRegistering = false;
     let deferredInstallPrompt = null;
     let waitingServiceWorker = null;
 
-    function showMessage(text, isInfo = false) {
+    function showMessage(text, type = "err") {
       const box = document.getElementById("errorBox");
       if (!box) return;
       box.textContent = text || "";
-      box.classList.toggle("is-info", Boolean(isInfo));
+      box.classList.toggle("is-info", type === "info");
+      box.classList.toggle("is-ok", type === "ok");
       box.style.display = text ? "block" : "none";
+    }
+
+    function showRegMessage(text, type = "err") {
+      const box = document.getElementById("regStatusBox");
+      if (!box) return;
+      box.textContent = text || "";
+      box.classList.toggle("is-info", type === "info");
+      box.classList.toggle("is-ok", type === "ok");
+      box.style.display = text ? "block" : "none";
+    }
+
+    function switchMode(mode) {
+      currentMode = mode === "register" ? "register" : "login";
+      const isReg = currentMode === "register";
+      document.getElementById("tabLogin").classList.toggle("active", !isReg);
+      document.getElementById("tabRegister").classList.toggle("active", isReg);
+      document.getElementById("tabLogin").setAttribute("aria-selected", String(!isReg));
+      document.getElementById("tabRegister").setAttribute("aria-selected", String(isReg));
+      document.getElementById("loginForm").style.display = isReg ? "none" : "block";
+      document.getElementById("registerForm").style.display = isReg ? "block" : "none";
+      document.getElementById("cardTitle").textContent = isReg ? "Daftar Akses Akun" : "Masuk ke Sistem";
+      document.getElementById("cardSubtitle").textContent = isReg
+        ? "Setelah daftar, akun berstatus menunggu validasi Admin."
+        : "Gunakan akun resmi yang terdaftar.";
+      showMessage("");
+      showRegMessage("");
     }
 
     function resetSubmitBtn() {
@@ -343,20 +377,31 @@
       btn.textContent = navigator.onLine ? "Masuk" : "Offline";
     }
 
+    function resetRegisterBtn() {
+      const btn = document.getElementById("btnRegister");
+      isRegistering = false;
+      if (!btn) return;
+      btn.disabled = !navigator.onLine;
+      btn.textContent = navigator.onLine ? "Ajukan Akses (Menunggu Admin)" : "Offline";
+    }
+
     function syncNetBadge() {
       const badge = document.getElementById("netBadge");
-      const btn = document.getElementById("btnSubmit");
       const online = navigator.onLine;
       if (badge) {
         badge.classList.toggle("is-offline", !online);
         badge.textContent = online ? "● Online" : "● Offline";
       }
-      if (!isSubmitting && btn) {
-        btn.disabled = !online;
-        btn.textContent = online ? "Masuk" : "Offline";
+      if (!isSubmitting) {
+        const btn = document.getElementById("btnSubmit");
+        if (btn) { btn.disabled = !online; btn.textContent = online ? "Masuk" : "Offline"; }
+      }
+      if (!isRegistering) {
+        const rbtn = document.getElementById("btnRegister");
+        if (rbtn) { rbtn.disabled = !online; rbtn.textContent = online ? "Ajukan Akses (Menunggu Admin)" : "Offline"; }
       }
       if (!online) {
-        showMessage("Perangkat sedang offline. Hubungkan internet untuk masuk.", true);
+        showMessage("Perangkat sedang offline. Hubungkan internet untuk masuk.", "info");
       } else {
         const box = document.getElementById("errorBox");
         if (box && box.classList.contains("is-info")) showMessage("");
@@ -372,15 +417,10 @@
       img.alt = "Helwa Group";
       img.referrerPolicy = "no-referrer";
       img.style.opacity = "0.4";
-      img.onload = () => {
-        container.innerHTML = "";
-        container.appendChild(img);
-      };
+      img.onload = () => { container.innerHTML = ""; container.appendChild(img); };
       img.onerror = () => {
         idx += 1;
-        if (idx < PWA_LOGIN_CONFIG.logoUrls.length) {
-          img.src = PWA_LOGIN_CONFIG.logoUrls[idx];
-        }
+        if (idx < PWA_LOGIN_CONFIG.logoUrls.length) img.src = PWA_LOGIN_CONFIG.logoUrls[idx];
       };
       img.src = PWA_LOGIN_CONFIG.logoUrls[0];
 
@@ -389,9 +429,7 @@
         const res = await fetch(PWA_LOGIN_CONFIG.brandLogoPath, { cache: "default" });
         if (!res.ok) return;
         const html = (await res.text()).trim();
-        if (html && !/<\?!=?[\s\S]*?\?>/.test(html)) {
-          container.innerHTML = html;
-        }
+        if (html && !/<\?!=?[\s\S]*?\?>/.test(html)) container.innerHTML = html;
       } catch (_) {}
     }
 
@@ -406,17 +444,10 @@
     function sanitizePageName(pageName) {
       const cleaned = String(pageName || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
       const aliases = {
-        mutasi: "mutasipwa",
-        mutasihelwamart: "mutasipwa",
-        dashboard: "dashboardpwa",
-        "laba-rugi": "labarugipwa",
-        labarugi: "labarugipwa",
-        "arus-kas": "aruskaspwa",
-        aruskas: "aruskaspwa",
-        neraca: "neracapwa",
-        neracaowa: "neracapwa",
-        users: "useraddpwa",
-        useradd: "useraddpwa"
+        mutasi: "mutasipwa", mutasihelwamart: "mutasipwa", dashboard: "dashboardpwa",
+        "laba-rugi": "labarugipwa", labarugi: "labarugipwa", "arus-kas": "aruskaspwa",
+        aruskas: "aruskaspwa", neraca: "neracapwa", neracaowa: "neracapwa",
+        users: "useraddpwa", useradd: "useraddpwa"
       };
       const resolved = aliases[cleaned] || cleaned;
       const allowed = ["loginpwa", "home", "dashboardpwa", "aruskaspwa", "labarugipwa", "neracapwa", "mutasipwa", "useraddpwa"];
@@ -434,15 +465,15 @@
       }
       const roleKey = normalizeRoleKey(userObj && (userObj.roleKey || userObj.role));
       const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "mutasipwa"));
-      const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
+      const url = new URL(PWA_LOGIN_CONFIG.navBaseUrl);
       url.searchParams.set("page", page);
       if (token) url.searchParams.set("token", token);
       return url.toString();
     }
 
-    function loginViaJsonp(username, password) {
+    function callApiJsonp(action, params) {
       return new Promise((resolve, reject) => {
-        const cb = "__helwaLoginCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const cb = "__helwaAuthCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const script = document.createElement("script");
         let done = false;
         const cleanup = () => {
@@ -451,36 +482,25 @@
           try { delete window[cb]; } catch (_) { window[cb] = undefined; }
           if (script.parentNode) script.parentNode.removeChild(script);
         };
-        const timer = setTimeout(() => {
-          if (done) return;
-          cleanup();
-          reject(new Error("Koneksi ke server timeout."));
-        }, PWA_LOGIN_CONFIG.requestTimeoutMs);
+        const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error("Koneksi ke server timeout.")); } }, PWA_LOGIN_CONFIG.requestTimeoutMs);
 
-        window[cb] = (data) => {
-          if (done) return;
-          cleanup();
-          resolve(data);
-        };
-
+        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
         const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
-        url.searchParams.set("action", "login");
-        url.searchParams.set("username", username);
-        url.searchParams.set("password", password);
+        url.searchParams.set("action", action);
+        url.searchParams.set("outlet_id", PWA_LOGIN_CONFIG.outlet_id);
+        Object.entries(params || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, String(v));
+        });
         url.searchParams.set("callback", cb);
         url.searchParams.set("_ts", String(Date.now()));
         script.src = url.toString();
         script.async = true;
-        script.onerror = () => {
-          if (done) return;
-          cleanup();
-          reject(new Error("Gagal terhubung ke server."));
-        };
+        script.onerror = () => { if (!done) { cleanup(); reject(new Error("Gagal terhubung ke server.")); } };
         document.head.appendChild(script);
       });
     }
 
-    async function loginViaFetch(username, password) {
+    async function callApi(action, payload) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), PWA_LOGIN_CONFIG.requestTimeoutMs);
       try {
@@ -490,20 +510,24 @@
           cache: "no-store",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           signal: ctrl.signal,
-          body: JSON.stringify({
-            action: "login",
-            outlet_id: PWA_LOGIN_CONFIG.outlet_id,
-            username,
-            password
-          })
+          body: JSON.stringify({ action, outlet_id: PWA_LOGIN_CONFIG.outlet_id, ...payload })
         });
         return JSON.parse(await res.text());
+      } catch (_) {
+        return callApiJsonp(action, payload);
       } finally {
         clearTimeout(timer);
       }
     }
 
     function applyLoginResult(res, username) {
+      const status = String((res && res.status) || "").toLowerCase();
+      if (status === "pending") {
+        showMessage("Akun Anda menunggu validasi dari Admin sebelum dapat masuk.", "info");
+        resetSubmitBtn();
+        return;
+      }
+
       const ok = Boolean(res && (res.ok === true || res.success === true));
       if (!ok) {
         showMessage((res && (res.message || res.error)) || "Login gagal. Periksa kembali akun Anda.");
@@ -526,10 +550,12 @@
       try {
         localStorage.setItem(LAST_USER_KEY, userObj.username);
         sessionStorage.setItem("helwa_user", JSON.stringify(userObj));
+        localStorage.setItem("helwa_user", JSON.stringify(userObj));
         sessionStorage.setItem("helwa_allowed_pages", JSON.stringify(allowedPages));
         if (res.token) {
           const now = Date.now();
           sessionStorage.setItem("helwa_token", String(res.token));
+          localStorage.setItem("helwa_token", String(res.token));
           sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
             outlet_id: res.outlet_id || PWA_LOGIN_CONFIG.outlet_id,
             cashier: userObj.username,
@@ -543,22 +569,14 @@
       } catch (_) {}
 
       const target = resolveRedirectUrl(res, userObj);
-      try {
-        if (window.top && window.top !== window.self) {
-          window.top.location.href = target;
-          return;
-        }
-      } catch (_) {}
+      try { if (window.top && window.top !== window.self) { window.top.location.href = target; return; } } catch (_) {}
       window.location.assign(target);
     }
 
     async function handleLogin(e) {
       e.preventDefault();
       if (isSubmitting) return;
-      if (!navigator.onLine) {
-        syncNetBadge();
-        return;
-      }
+      if (!navigator.onLine) { syncNetBadge(); return; }
 
       const btn = document.getElementById("btnSubmit");
       const username = document.getElementById("username").value.trim();
@@ -580,26 +598,71 @@
 
       if (runner && typeof runner.verifyLogin === "function") {
         runner
-          .withSuccessHandler((res) => applyLoginResult(res, username))
-          .withFailureHandler((err) => {
-            showMessage((err && err.message) || "Terjadi kesalahan koneksi.");
-            resetSubmitBtn();
-          })
+          .withSuccessHandler(res => applyLoginResult(res, username))
+          .withFailureHandler(err => { showMessage((err && err.message) || "Terjadi kesalahan koneksi."); resetSubmitBtn(); })
           .verifyLogin({ username, password });
         return;
       }
 
       try {
-        const res = await loginViaFetch(username, password);
+        const res = await callApi("login", { username, password });
         applyLoginResult(res, username);
-      } catch (_) {
-        try {
-          const jsonpRes = await loginViaJsonp(username, password);
-          applyLoginResult(jsonpRes, username);
-        } catch (err) {
-          showMessage((err && err.message) || "Terjadi kesalahan koneksi.");
-          resetSubmitBtn();
+      } catch (err) {
+        showMessage((err && err.message) || "Terjadi kesalahan koneksi.");
+        resetSubmitBtn();
+      }
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      if (isRegistering) return;
+      if (!navigator.onLine) { syncNetBadge(); return; }
+
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const name = document.getElementById("regName").value.trim();
+      const role = document.getElementById("regRole").value;
+      const password = document.getElementById("regPassword").value;
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+        showRegMessage("Masukkan alamat email yang valid.");
+        return;
+      }
+      if (!name) {
+        showRegMessage("Nama lengkap wajib diisi.");
+        return;
+      }
+      if (password.length < 6) {
+        showRegMessage("Password minimal 6 karakter.");
+        return;
+      }
+
+      const btn = document.getElementById("btnRegister");
+      isRegistering = true;
+      showRegMessage("");
+      btn.disabled = true;
+      btn.textContent = "Mengajukan...";
+
+      try {
+        const res = await callApi("requestAccess", {
+          email,
+          username: email,
+          name,
+          role,
+          roleKey: normalizeRoleKey(role),
+          password,
+          status: "pending",
+          storage: "PropertiesService"
+        });
+        resetRegisterBtn();
+        if (!res || res.ok === false) {
+          showRegMessage((res && res.message) || "Gagal mengajukan akses.");
+          return;
         }
+        document.getElementById("registerForm").reset();
+        showRegMessage(res.message || "Pendaftaran terkirim. Menunggu validasi dari Admin.", "ok");
+      } catch (err) {
+        resetRegisterBtn();
+        showRegMessage((err && err.message) || "Gagal mengirim pendaftaran.");
       }
     }
 
@@ -607,7 +670,7 @@
       const installBtn = document.getElementById("installPwaBtn");
       const updateBtn = document.getElementById("updateSwBtn");
 
-      window.addEventListener("beforeinstallprompt", (ev) => {
+      window.addEventListener("beforeinstallprompt", ev => {
         ev.preventDefault();
         deferredInstallPrompt = ev;
         if (installBtn) installBtn.classList.add("is-visible");
@@ -643,13 +706,8 @@
 
       window.addEventListener("load", async () => {
         try {
-          const reg = await navigator.serviceWorker.register(PWA_LOGIN_CONFIG.swPath, {
-            scope: PWA_LOGIN_CONFIG.swScope
-          });
-          if (reg.waiting && updateBtn) {
-            waitingServiceWorker = reg.waiting;
-            updateBtn.classList.add("is-visible");
-          }
+          const reg = await navigator.serviceWorker.register(PWA_LOGIN_CONFIG.swPath, { scope: PWA_LOGIN_CONFIG.swScope });
+          if (reg.waiting && updateBtn) { waitingServiceWorker = reg.waiting; updateBtn.classList.add("is-visible"); }
           reg.addEventListener("updatefound", () => {
             const incoming = reg.installing;
             if (!incoming) return;

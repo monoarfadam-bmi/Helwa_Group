@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v19";
+const CACHE_NAME = "pos-helwa-v20";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,6 +8,22 @@ const OPTIONAL_ASSETS = [
   "./BrandLogo.html",
   "./Login.html"
 ];
+
+function normalizeAssetKey_(pathOrUrl) {
+  const raw = String(pathOrUrl || "").trim();
+  if (!raw) return "./index.html";
+  try {
+    const url = new URL(raw, self.location.origin);
+    const pathname = url.pathname.toLowerCase();
+    if (pathname.endsWith("/")) return new URL("./index.html", self.location.origin).href;
+    if (pathname.endsWith("/login.html")) return new URL("./Login.html", self.location.origin).href;
+    if (pathname.endsWith("/index.html")) return new URL("./index.html", self.location.origin).href;
+    if (pathname.endsWith("/brandlogo.html")) return new URL("./BrandLogo.html", self.location.origin).href;
+    return url.href;
+  } catch (_) {
+    return raw;
+  }
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -19,7 +35,7 @@ self.addEventListener("install", (event) => {
           try {
             const res = await fetch(asset, { cache: "reload" });
             if (res && res.ok && res.type !== "opaque") {
-              await cache.put(asset, res.clone());
+              await cache.put(normalizeAssetKey_(asset), res.clone());
             }
           } catch (_) {}
         })
@@ -65,10 +81,9 @@ function offlineResponse_() {
 async function putCacheSafe_(request, cacheKey = request) {
   try {
     const res = await fetch(request);
-    if (!res || !res.ok || res.type === "opaque") return res;
-    const copy = res.clone();
+    if (!res || !res.ok || res.type === "opaque") return null;
     const cache = await caches.open(CACHE_NAME);
-    await cache.put(cacheKey, copy);
+    await cache.put(cacheKey, res.clone());
     return res;
   } catch (_) {
     return null;
@@ -76,11 +91,11 @@ async function putCacheSafe_(request, cacheKey = request) {
 }
 
 function resolveNavCacheKey_(url) {
-  const pathname = url.pathname || "/";
-  if (pathname.endsWith("/")) return "./index.html";
-  if (pathname.toLowerCase().endsWith("/login.html")) return "./Login.html";
-  if (pathname.toLowerCase().endsWith("/index.html")) return "./index.html";
-  return url.href;
+  const pathname = (url.pathname || "/").toLowerCase();
+  if (pathname.endsWith("/")) return new URL("./index.html", self.location.origin).href;
+  if (pathname.endsWith("/login.html")) return new URL("./Login.html", self.location.origin).href;
+  if (pathname.endsWith("/index.html")) return new URL("./index.html", self.location.origin).href;
+  return new URL(pathname, self.location.origin).href;
 }
 
 self.addEventListener("fetch", (event) => {
@@ -90,36 +105,41 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Jangan intersep request ke sw-helwa.js agar update SW selalu segar
+  if (url.pathname.toLowerCase().endsWith("/sw-helwa.js")) return;
+
   if (request.mode === "navigate") {
     event.respondWith(
       (async () => {
         const navKey = resolveNavCacheKey_(url);
+        const cache = await caches.open(CACHE_NAME);
 
         try {
           const preloadRes = await event.preloadResponse;
           if (preloadRes && preloadRes.ok && preloadRes.type !== "opaque") {
-            const cache = await caches.open(CACHE_NAME);
             await cache.put(navKey, preloadRes.clone());
             return preloadRes;
           }
         } catch (_) {}
 
-        const networkRes = await putCacheSafe_(request, navKey);
+        const networkRes = await putCacheSafe_(
+          new Request(request.url, { cache: "no-store" }),
+          navKey
+        );
         if (networkRes) return networkRes;
 
-        const cache = await caches.open(CACHE_NAME);
-        const cachedReq = await cache.match(request);
-        if (cachedReq) return cachedReq;
+        const cachedExact = await cache.match(request, { ignoreSearch: true });
+        if (cachedExact) return cachedExact;
 
-        const cachedKey = await cache.match(navKey);
+        const cachedKey = await cache.match(navKey, { ignoreSearch: true });
         if (cachedKey) return cachedKey;
 
-        if (navKey === "./Login.html") {
-          const cachedLogin = await cache.match("./Login.html");
-          if (cachedLogin) return cachedLogin;
+        const cachedLogin = await cache.match(normalizeAssetKey_("./Login.html"), { ignoreSearch: true });
+        if (url.pathname.toLowerCase().endsWith("/login.html") && cachedLogin) {
+          return cachedLogin;
         }
 
-        const fallbackIndex = await cache.match("./index.html");
+        const fallbackIndex = await cache.match(normalizeAssetKey_("./index.html"), { ignoreSearch: true });
         return fallbackIndex || offlineResponse_();
       })()
     );
@@ -129,8 +149,8 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request);
-      const revalidate = putCacheSafe_(request, request);
+      const cached = await cache.match(request, { ignoreSearch: true });
+      const revalidate = putCacheSafe_(request, normalizeAssetKey_(request.url));
 
       if (cached) {
         event.waitUntil(revalidate);

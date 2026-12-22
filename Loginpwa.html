@@ -302,6 +302,8 @@
       font-size: 13px;
       font-weight: 600;
       min-height: 18px;
+      line-height: 1.45;
+      word-break: break-word;
     }
 
     .message.is-error { color: #b42318; }
@@ -412,15 +414,15 @@
       apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
       swPath: "./sw-helwa.js",
       swScope: "./",
-      requestTimeoutMs: 20000,
+      requestTimeoutMs: 25000,
       allowAutoRedirectFromSession: false
     });
 
     const POS_SESSION_KEY = "helwa_pos_session_v1";
 
     const ROLE_ALLOWED_PAGES = {
-      admin: ["home", "dashboard", "mutasihelwamart", "aruskas", "labarugi", "neraca"],
-      spv: ["mutasihelwamart", "dashboard"],
+      admin: ["home", "dashboard", "mutasihelwamart", "useradd", "aruskas", "labarugi", "neraca"],
+      spv: ["mutasihelwamart", "dashboard", "aruskas"],
       staff: ["mutasihelwamart"],
       cashier: ["mutasihelwamart"]
     };
@@ -463,18 +465,34 @@
     function renderFallbackLogos() {
       const art = document.getElementById("artBrandLogo");
       const card = document.getElementById("cardBrandLogo");
-      if (art && !art.innerHTML.trim()) {
-        art.innerHTML = `<img src="${SERVER_LOGO_URL}" alt="Helwa Group" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
+
+      if (art && !art.querySelector("img, svg")) {
+        const img = document.createElement("img");
+        img.src = SERVER_LOGO_URL;
+        img.alt = "Helwa Group";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => { img.style.display = "none"; });
+        art.innerHTML = "";
+        art.appendChild(img);
       }
+
       if (card) {
-        card.innerHTML = `<img src="${SERVER_LOGO_URL}" alt="Helwa Group" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'brand-mark\\'>HG</div>'">`;
+        const img = document.createElement("img");
+        img.src = SERVER_LOGO_URL;
+        img.alt = "Helwa Group";
+        img.referrerPolicy = "no-referrer";
+        img.addEventListener("error", () => {
+          card.innerHTML = '<div class="brand-mark">HG</div>';
+        });
+        card.innerHTML = "";
+        card.appendChild(img);
       }
     }
 
     async function mountBrandLogos() {
       renderFallbackLogos();
       try {
-        const res = await fetch(PWA_AUTH_CONFIG.brandLogoPath, { cache: "default" });
+        const res = await fetch(PWA_AUTH_CONFIG.brandLogoPath, { cache: "no-store" });
         if (!res.ok) return;
         const html = (await res.text()).trim();
         if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
@@ -500,10 +518,12 @@
         mutasi: "mutasihelwamart",
         mutasihelawamart: "mutasihelwamart",
         "laba-rugi": "labarugi",
-        "arus-kas": "aruskas"
+        "arus-kas": "aruskas",
+        users: "useradd",
+        adduser: "useradd"
       };
       const resolved = aliases[cleaned] || cleaned;
-      const allowed = ["login", "home", "dashboard", "aruskas", "labarugi", "neraca", "mutasihelwamart"];
+      const allowed = ["login", "home", "dashboard", "aruskas", "labarugi", "neraca", "mutasihelwamart", "useradd"];
       return allowed.includes(resolved) ? resolved : "dashboard";
     }
 
@@ -570,6 +590,18 @@
       } catch (_) {}
     }
 
+    async function parseAppsScriptJson_(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (_) {
+        const snippet = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+        throw new Error(
+          "Respon server bukan JSON (" + (snippet || "kosong") + "). Pastikan Apps Script sudah Deploy ulang (New version) dengan akses 'Anyone' dan memiliki fungsi doPost."
+        );
+      }
+    }
+
     async function loginViaFetch(username, password) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), PWA_AUTH_CONFIG.requestTimeoutMs);
@@ -577,6 +609,8 @@
       try {
         const res = await fetch(PWA_AUTH_CONFIG.apiEndpoint, {
           method: "POST",
+          redirect: "follow",
+          cache: "no-store",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           signal: controller.signal,
           body: JSON.stringify({
@@ -589,16 +623,7 @@
           })
         });
 
-        const text = await res.text();
-        let data;
-        try {
-          data = JSON.parse(text);
-        } catch (_) {
-          throw new Error(
-            "Server mengembalikan bukan JSON (deploy ulang Apps Script dengan akses 'Anyone' dan pastikan doPost tersedia)."
-          );
-        }
-
+        const data = await parseAppsScriptJson_(res);
         if (!res.ok) {
           throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
         }
@@ -727,7 +752,9 @@
 
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register(PWA_AUTH_CONFIG.swPath, { scope: PWA_AUTH_CONFIG.swScope }).catch(() => {});
+        navigator.serviceWorker
+          .register(PWA_AUTH_CONFIG.swPath, { scope: PWA_AUTH_CONFIG.swScope })
+          .catch(() => {});
       });
     }
   </script>

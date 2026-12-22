@@ -1,14 +1,27 @@
 {
-  "id": "./?outlet_id=helwa",
-  "name": "POS Helwa",
+  "id": "./index.html?outlet_id=helwa",
+  "name": "Helwa Finance & POS",
   "short_name": "Helwa POS",
-  "description": "Aplikasi kasir PWA POS Helwa dengan isolasi data outlet_id helwa.",
+  "description": "Aplikasi PWA Finance, Kas & POS Helwa Group dengan isolasi data outlet_id helwa.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#f6f3ef",
-  "theme_color": "#3b2f2f",
+  "background_color": "#062b63",
+  "theme_color": "#0b4fa2",
   "lang": "id",
-  "icons": []
+  "icons": [
+    {
+      "src": "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

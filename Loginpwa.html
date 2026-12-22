@@ -96,6 +96,7 @@
       align-items: center;
       text-align: center;
       width: 100%;
+      opacity: 0.4;
     }
     .brand-lockup .brand-mark,
     .brand-lockup .oi-logo-img-full,
@@ -106,6 +107,7 @@
       height: var(--logo-size) !important;
       max-height: var(--logo-size) !important;
       object-fit: contain;
+      opacity: 0.4;
     }
     .logo-fallback-badge {
       width: 96px;
@@ -120,6 +122,7 @@
       font-weight: 800;
       color: #facc15;
       letter-spacing: 0.04em;
+      opacity: 0.4;
     }
 
     .login-card {
@@ -307,17 +310,17 @@
     const LAST_USER_KEY = "helwa_last_username_v1";
 
     const ROLE_ALLOWED_PAGES = {
-      admin: ["home", "dashboardpwa", "mutasipwa", "useraddpwa", "aruskaspwa", "labarugipwa", "neracaowa"],
-      spv: ["mutasihelwamart", "dashboard", "aruskas"],
-      staff: ["mutasihelwamart"],
-      cashier: ["mutasihelwamart"]
+      admin: ["home", "dashboardpwa", "mutasipwa", "useraddpwa", "aruskaspwa", "labarugipwa", "neracapwa"],
+      spv: ["mutasipwa", "dashboardpwa", "aruskaspwa"],
+      staff: ["mutasipwa"],
+      cashier: ["mutasipwa"]
     };
 
     const ROLE_DEFAULT_PAGE = {
-      admin: "dashboard",
-      spv: "dashboard",
-      staff: "mutasihelwamart",
-      cashier: "mutasihelwamart"
+      admin: "dashboardpwa",
+      spv: "dashboardpwa",
+      staff: "mutasipwa",
+      cashier: "mutasipwa"
     };
 
     let isSubmitting = false;
@@ -368,6 +371,7 @@
       const img = document.createElement("img");
       img.alt = "Helwa Group";
       img.referrerPolicy = "no-referrer";
+      img.style.opacity = "0.4";
       img.onload = () => {
         container.innerHTML = "";
         container.appendChild(img);
@@ -402,14 +406,21 @@
     function sanitizePageName(pageName) {
       const cleaned = String(pageName || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
       const aliases = {
-        mutasi: "mutasihelwamart",
-        "laba-rugi": "labarugi",
-        "arus-kas": "aruskas",
-        users: "useradd"
+        mutasi: "mutasipwa",
+        mutasihelwamart: "mutasipwa",
+        dashboard: "dashboardpwa",
+        "laba-rugi": "labarugipwa",
+        labarugi: "labarugipwa",
+        "arus-kas": "aruskaspwa",
+        aruskas: "aruskaspwa",
+        neraca: "neracapwa",
+        neracaowa: "neracapwa",
+        users: "useraddpwa",
+        useradd: "useraddpwa"
       };
       const resolved = aliases[cleaned] || cleaned;
-      const allowed = ["loginpwa", "home", "dashboard", "aruskas", "labarugi", "neraca", "mutasihelwamart", "useradd"];
-      return allowed.includes(resolved) ? resolved : "dashboard";
+      const allowed = ["loginpwa", "home", "dashboardpwa", "aruskaspwa", "labarugipwa", "neracapwa", "mutasipwa", "useraddpwa"];
+      return allowed.includes(resolved) ? resolved : "dashboardpwa";
     }
 
     function resolveRedirectUrl(res, userObj) {
@@ -422,7 +433,7 @@
         return rawUrl;
       }
       const roleKey = normalizeRoleKey(userObj && (userObj.roleKey || userObj.role));
-      const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "mutasihelwamart"));
+      const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "mutasipwa"));
       const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
       url.searchParams.set("page", page);
       if (token) url.searchParams.set("token", token);

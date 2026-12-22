@@ -1,10 +1,15 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Dashboard — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -33,22 +38,17 @@
       overflow-x: hidden;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: 100dvh;
     }
 
-    .app-shell {
-      display: flex;
-      min-height: 100vh;
-      max-width: 100%;
-    }
+    .app-shell { display: flex; min-height: 100dvh; max-width: 100%; }
 
-    /* Sidebar desktop ala Arus Kas */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
       position: sticky;
       top: 0;
-      height: 100vh;
+      height: 100dvh;
       background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
       color: #fff;
       padding: 18px 14px;
@@ -67,8 +67,8 @@
     }
 
     .brand-logo-wrap {
-      width: 40px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.12);
       display: flex;
@@ -87,7 +87,6 @@
 
     .brand-title,
     .mobile-brand-name {
-      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       font-size: 13.5px;
       font-weight: 800;
       letter-spacing: 0.08em;
@@ -96,12 +95,7 @@
       line-height: 1.15;
     }
 
-    .brand-sub {
-      font-size: 10.5px;
-      color: var(--helwa-gold);
-      font-weight: 600;
-      margin-top: 2px;
-    }
+    .brand-sub { font-size: 10.5px; color: var(--helwa-gold); font-weight: 600; margin-top: 2px; }
 
     .menu-label {
       font-size: 10px;
@@ -112,11 +106,7 @@
       text-transform: uppercase;
     }
 
-    .menu-list {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .menu-list { display: flex; flex-direction: column; gap: 4px; }
 
     .menu-item {
       display: flex;
@@ -132,15 +122,8 @@
       transition: background 0.15s ease;
     }
 
-    .menu-item:hover {
-      background: rgba(255, 255, 255, 0.14);
-    }
-
-    .menu-item.active {
-      background: #ffffff;
-      color: var(--helwa-blue-dark);
-      font-weight: 800;
-    }
+    .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
+    .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
 
     .sidebar-footer {
       display: flex;
@@ -155,7 +138,6 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      text-decoration: none;
       padding: 9px 12px;
       border-radius: 9px;
       background: rgba(255, 255, 255, 0.14);
@@ -167,20 +149,9 @@
       cursor: pointer;
     }
 
-    .logout-btn:hover {
-      background: rgba(255, 255, 255, 0.24);
-    }
-
-    .mobile-header {
-      display: none;
-    }
-
-    .main-area {
-      flex: 1;
-      padding: 18px;
-      min-width: 0;
-      max-width: 100%;
-    }
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .mobile-header { display: none; }
+    .main-area { flex: 1; padding: 18px; min-width: 0; max-width: 100%; }
 
     .card {
       max-width: 1280px;
@@ -190,6 +161,33 @@
       border-radius: 14px;
       border: 1px solid var(--border);
       box-shadow: 0 8px 24px rgba(6, 47, 99, 0.08);
+    }
+
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #f2dc79;
+      color: #7c5800;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .update-banner.show { display: flex; }
+
+    .update-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      background: #b45309;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .top-bar {
@@ -203,34 +201,24 @@
       border-bottom: 1px solid var(--border);
     }
 
-    .eyebrow {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--helwa-blue-mid);
-    }
+    .eyebrow { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--helwa-blue-mid); }
+    h2 { margin: 2px 0; font-size: clamp(20px, 2.2vw, 28px); color: var(--helwa-blue-dark); font-weight: 800; line-height: 1.15; }
+    .top-sub { margin: 0; font-size: 13px; color: var(--muted); }
+    .nav-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    h2 {
-      margin: 2px 0;
-      font-size: clamp(20px, 2.2vw, 28px);
-      color: var(--helwa-blue-dark);
-      font-weight: 800;
-      line-height: 1.15;
-    }
-
-    .top-sub {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .nav-actions {
+    .net-pill {
       display: inline-flex;
-      gap: 8px;
-      flex-wrap: wrap;
       align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #cce3d5;
     }
+    .net-pill.offline { background: #fef2f2; color: #b42318; border-color: #f3c6c2; }
 
     .user-chip {
       display: inline-flex;
@@ -271,15 +259,7 @@
     .btn:hover { background: #e4eefb; }
     .btn-small { padding: 6px 10px; font-size: 12px; }
 
-    .toolbar-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin: 0 0 12px;
-    }
-
+    .toolbar-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 0 0 12px; }
     .filter-pills { display: inline-flex; gap: 6px; flex-wrap: wrap; }
     .pill-btn {
       border: 1px solid var(--border);
@@ -294,35 +274,17 @@
     .pill-btn.active { background: var(--helwa-blue); color: #ffffff; border-color: var(--helwa-blue); }
 
     .stats-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .stat-card {
-      background: #f8fbff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
-    }
+    .stat-card { background: #f8fbff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
     .stat-top { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--muted); }
     .stat-value { font-size: clamp(18px, 1.85vw, 26px); font-weight: 800; color: var(--helwa-blue-dark); margin-top: 6px; font-variant-numeric: tabular-nums; }
     .stat-note { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
 
     .chart-grid, .split-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
 
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-      margin-top: 14px;
-    }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; margin-top: 14px; }
     .chart-grid .panel, .split-grid .panel { margin-top: 0; }
 
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .panel-head h3 { margin: 2px 0 0; font-size: 15px; color: var(--helwa-blue-dark); }
 
     .chart-box { position: relative; height: 270px; width: 100%; }
@@ -378,15 +340,8 @@
     }
 
     @media (max-width: 860px) {
-      .app-shell {
-        flex-direction: column-reverse;
-        min-height: 100dvh;
-      }
-
-      .main-area {
-        padding: 12px 12px 84px;
-      }
-
+      .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
+      .main-area { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
       .mobile-header {
         display: flex;
         align-items: center;
@@ -399,22 +354,9 @@
         margin-bottom: 12px;
         box-shadow: 0 6px 18px rgba(6, 47, 99, 0.16);
       }
-
-      .mobile-brand {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        min-width: 0;
-      }
-
-      .mobile-brand .brand-logo-wrap {
-        width: 34px;
-        height: 34px;
-        border-radius: 8px;
-      }
-
+      .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .mobile-brand .brand-logo-wrap { width: 38px; height: 38px; border-radius: 8px; }
       .mobile-logout-btn {
-        text-decoration: none;
         padding: 6px 11px;
         border-radius: 8px;
         background: rgba(255, 255, 255, 0.16);
@@ -425,7 +367,6 @@
         white-space: nowrap;
         cursor: pointer;
       }
-
       .sidebar {
         position: sticky;
         bottom: 0;
@@ -437,48 +378,19 @@
         align-items: center;
         justify-content: flex-start;
         gap: 6px;
-        padding: 8px 10px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
         background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
         border-top: 1px solid rgba(255, 255, 255, 0.22);
         box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
         overflow-x: auto;
         -webkit-overflow-scrolling: touch;
       }
-
-      .sidebar > div:first-child {
-        display: flex;
-        align-items: center;
-        flex: 1 0 auto;
-      }
-
-      .brand-box,
-      .menu-label {
-        display: none;
-      }
-
-      .menu-list {
-        flex-direction: row;
-        align-items: center;
-        gap: 6px;
-      }
-
-      .menu-item {
-        padding: 7px 10px;
-        font-size: 11.5px;
-        border-radius: 8px;
-      }
-
-      .sidebar-footer {
-        border-top: none;
-        padding-top: 0;
-        flex-shrink: 0;
-      }
-
-      .logout-btn {
-        padding: 7px 10px;
-        font-size: 11.5px;
-        border-radius: 8px;
-      }
+      .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
+      .brand-box, .menu-label { display: none; }
+      .menu-list { flex-direction: row; align-items: center; gap: 6px; }
+      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+      .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
+      .logout-btn { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
     }
   </style>
 </head>
@@ -488,9 +400,7 @@
       <div>
         <div class="brand-box">
           <div class="brand-logo-wrap" data-brand-slot="sidebar">
-            <?!= include("BrandLogo"); ?>
-            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
-            <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
+            <span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <div>
             <div class="brand-title brand-title-text">Helwa Group</div>
@@ -511,9 +421,7 @@
       <header class="mobile-header" aria-label="Header Helwa Group">
         <div class="mobile-brand">
           <div class="brand-logo-wrap" data-brand-slot="mobile">
-            <?!= include("BrandLogo"); ?>
-            <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
-            <span class="logo-fallback" style="display:none;font-size:12px;font-weight:800;color:#fff;">HG</span>
+            <span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>
           </div>
           <span class="mobile-brand-name brand-title-text">Helwa Group</span>
         </div>
@@ -521,15 +429,21 @@
       </header>
 
       <div class="card">
+        <div class="update-banner" id="updateBanner">
+          <span>Versi PWA baru tersedia.</span>
+          <button class="update-btn" id="reloadSwBtn" type="button">Muat Ulang</button>
+        </div>
+
         <div class="runtime-banner" id="runtimeBanner"></div>
 
         <div class="top-bar">
           <div>
             <div class="eyebrow">Overview &amp; Analytics</div>
             <h2>Dashboard Arus Kas</h2>
-            <p class="top-sub" id="dashboardSubtitle">Ringkasan mutasi rekening, kas masuk &amp; keluar, kanal transaksi, dan aktivitas terbaru.</p>
+            <p class="top-sub" id="dashboardSubtitle">Sumber data utama: sheet mutasi (kas masuk &amp; keluar, kanal, kategori, dan aktivitas).</p>
           </div>
           <div class="nav-actions">
+            <span class="net-pill" id="netPill">● Online</span>
             <button class="btn btn-small" type="button" onclick="refreshAllDashboard(true)">↻ Refresh</button>
             <div class="user-chip">
               <div class="avatar" id="userAvatar">A</div>
@@ -544,14 +458,14 @@
             <button class="pill-btn" type="button" data-days="14" onclick="setPeriodDays(14)">14 Hari</button>
             <button class="pill-btn" type="button" data-days="30" onclick="setPeriodDays(30)">30 Hari</button>
           </div>
-          <div style="color:var(--muted);font-size:12px;" id="lastSyncLabel">Memuat analitik...</div>
+          <div style="color:var(--muted);font-size:12px;" id="lastSyncLabel">Memuat data mutasi...</div>
         </div>
 
         <div class="stats-4">
           <div class="stat-card">
             <div class="stat-top">Total Kategori <span>▣</span></div>
             <div class="stat-value" id="productCount">—</div>
-            <div class="stat-note">Master kategori aktif</div>
+            <div class="stat-note">Dari sheet mutasi</div>
           </div>
           <div class="stat-card">
             <div class="stat-top">Pending / Verifikasi <span>⏳</span></div>
@@ -561,7 +475,7 @@
           <div class="stat-card">
             <div class="stat-top">Perlu Dicek <span>⚑</span></div>
             <div class="stat-value" id="lowStockCount">—</div>
-            <div class="stat-note">Kategori kosong / anomali</div>
+            <div class="stat-note">Cancel / anomali mutasi</div>
           </div>
           <div class="stat-card">
             <div class="stat-top">Total Periode <span>📈</span></div>
@@ -575,7 +489,7 @@
             <div class="panel-head">
               <div>
                 <div class="eyebrow">Daily Revenue</div>
-                <h3>Grafik Perolehan Harian</h3>
+                <h3>Grafik Perolehan Harian (Mutasi)</h3>
               </div>
               <span class="badge-pill badge-status" id="dailyChartBadge">7 Hari</span>
             </div>
@@ -601,7 +515,7 @@
                 <div class="eyebrow">Categories</div>
                 <h3>Kategori / Pos Transaksi Trend</h3>
               </div>
-              <button class="btn btn-small" type="button" onclick="goPage('mutasihelwamart')">Mutasi →</button>
+              <button class="btn btn-small" type="button" onclick="goPage('mutasipwa')">Mutasi →</button>
             </div>
             <div class="table-wrap">
               <table>
@@ -626,7 +540,7 @@
                 <div class="eyebrow">Customers &amp; PIC</div>
                 <h3>Customer / Pihak Sering Transaksi</h3>
               </div>
-              <button class="btn btn-small" type="button" onclick="goPage('aruskas')">Laporan →</button>
+              <button class="btn btn-small" type="button" onclick="goPage('aruskaspwa')">Laporan →</button>
             </div>
             <div class="table-wrap">
               <table>
@@ -650,14 +564,14 @@
           <div class="panel-head">
             <div>
               <div class="eyebrow">Detailed Transactions</div>
-              <h3>Informasi Detail Transaksi Terbaru</h3>
+              <h3>Informasi Detail Transaksi Terbaru (Sheet Mutasi)</h3>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button class="btn btn-small" type="button" onclick="goPage('mutasihelwamart')">Input Mutasi →</button>
-              <button class="btn btn-small" type="button" onclick="goPage('aruskas')">Arus Kas →</button>
-              <button class="btn btn-small" type="button" onclick="goPage('labarugi')">Laba Rugi →</button>
-              <button class="btn btn-small" type="button" onclick="goPage('neraca')">Neraca →</button>
-              <button class="btn btn-small" type="button" id="btnQuickUserAdd" onclick="goPage('useradd')" style="display:none;">UserAdd →</button>
+              <button class="btn btn-small" type="button" onclick="goPage('mutasipwa')">Input Mutasi →</button>
+              <button class="btn btn-small" type="button" onclick="goPage('aruskaspwa')">Arus Kas →</button>
+              <button class="btn btn-small" type="button" onclick="goPage('labarugipwa')">Laba Rugi →</button>
+              <button class="btn btn-small" type="button" onclick="goPage('neracapwa')">Neraca →</button>
+              <button class="btn btn-small" type="button" id="btnQuickUserAdd" onclick="goPage('useraddpwa')" style="display:none;">UserAdd →</button>
             </div>
           </div>
           <div class="table-wrap">
@@ -684,7 +598,7 @@
           <div class="panel-head">
             <div>
               <div class="eyebrow">Catalog</div>
-              <h3>Ringkasan Pos / Produk Terbaru</h3>
+              <h3>Ringkasan Pos / Item dari Mutasi</h3>
             </div>
             <a class="btn btn-small" href="https://monoarfadam-bmi.github.io/Helwa_Group/" target="_top">Halaman Home →</a>
           </div>
@@ -711,193 +625,191 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    const STORE_NAME = '<?= typeof storeName !== "undefined" && storeName ? storeName : "Helwa Group" ?>';
-    const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
-    const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
-    const HOME_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-    const LOGOUT_URL = '<?= typeof logoutUrl !== "undefined" && logoutUrl ? logoutUrl : "https://monoarfadam-bmi.github.io/Helwa_Group/" ?>';
-    const SERVER_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
-    const SERVER_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
-    const SERVER_ALLOWED_PAGES = <?!= JSON.stringify(typeof allowedPages !== "undefined" && Array.isArray(allowedPages) ? allowedPages : []) ?>;
+    const PWA_DASHBOARD_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      storeName: "Helwa Group",
+      brandLogoPath: "./BrandLogopwa.html",
+      homeUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/",
+      loginUrl: "./Loginpwa.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      requestTimeoutMs: 25000
+    });
+
+    const SNAPSHOT_KEY = "helwa_dashboard_mutasi_snapshot_v1";
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
 
     const ALLOWED_PAGES_BY_ROLE = {
-      admin: ['home', 'dashboard', 'mutasihelwamart', 'useradd', 'aruskas', 'labarugi', 'neraca'],
-      spv: ['mutasihelwamart', 'dashboard', 'aruskas'],
-      staff: ['mutasihelwamart'],
-      cashier: ['mutasihelwamart']
+      admin: ["home", "dashboardpwa", "mutasipwa", "useraddpwa", "aruskaspwa", "labarugipwa", "neracapwa"],
+      spv: ["mutasipwa", "dashboardpwa", "aruskaspwa"],
+      staff: ["mutasipwa"],
+      cashier: ["mutasipwa"]
     };
 
-    const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    const money = n => "Rp " + Number(n || 0).toLocaleString("id-ID");
     let selectedDays = 7;
     let cachedRows = null;
     let revChart = null;
     let chChart = null;
+    let waitingServiceWorker = null;
 
     function esc(v) {
-      return String(v ?? '')
-        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      return String(v ?? "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
     }
 
     function showBanner(msg) {
-      const el = document.getElementById('runtimeBanner');
+      const el = document.getElementById("runtimeBanner");
       if (!el) return;
       el.textContent = msg;
-      el.style.display = 'block';
+      el.style.display = "block";
+    }
+
+    function hideBanner() {
+      const el = document.getElementById("runtimeBanner");
+      if (el) el.style.display = "none";
     }
 
     function showToast(msg) {
-      const el = document.getElementById('toast');
+      const el = document.getElementById("toast");
       if (!el) return;
       el.textContent = msg;
-      el.classList.add('show');
+      el.classList.add("show");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
-    function initLogos() {
-      document.querySelectorAll('.brand-title-text').forEach(el => {
-        el.textContent = STORE_NAME;
+    function syncNetPill() {
+      const pill = document.getElementById("netPill");
+      if (!pill) return;
+      const online = navigator.onLine;
+      pill.classList.toggle("offline", !online);
+      pill.textContent = online ? "● Online" : "● Offline";
+    }
+
+    async function mountBrandLogoFromPwa() {
+      document.querySelectorAll(".brand-title-text").forEach(el => {
+        el.textContent = PWA_DASHBOARD_CONFIG.storeName;
       });
 
-      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
-        const img = wrap.querySelector('img.brand-img');
-        const fb = wrap.querySelector('.logo-fallback');
-        const hasIncludeArt = Array.from(wrap.children).some(
-          el => el !== img && el !== fb && (el.tagName === 'SVG' || el.tagName === 'IMG')
-        );
-
-        if (hasIncludeArt) {
-          if (img) img.style.display = 'none';
-          if (fb) fb.style.display = 'none';
-          return;
-        }
-
-        if (!img) return;
-        img.onerror = function() {
-          if (!img.dataset.retried) {
-            img.dataset.retried = '1';
-            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
-            return;
-          }
-          img.style.display = 'none';
-          if (fb) fb.style.display = 'block';
-        };
-        img.src = PRIMARY_LOGO_URL;
-      });
+      const slots = document.querySelectorAll(".brand-logo-wrap");
+      try {
+        const res = await fetch(PWA_DASHBOARD_CONFIG.brandLogoPath, { cache: "default" });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+        slots.forEach(wrap => {
+          wrap.innerHTML = html;
+        });
+      } catch (_) {}
     }
 
     function normalizeRoleKey(role) {
-      const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-      if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
-      if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
-      if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
-      return 'staff';
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
     }
 
     function getToken_() {
       try {
-        const t = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
+        const t = (new URLSearchParams(window.location.search || "").get("token") || "").trim();
         if (t) {
-          sessionStorage.setItem('helwa_token', t);
-          localStorage.setItem('helwa_token', t);
+          sessionStorage.setItem("helwa_token", t);
+          localStorage.setItem("helwa_token", t);
           return t;
         }
-      } catch (e) {}
-      if (SERVER_TOKEN && SERVER_TOKEN.trim()) return SERVER_TOKEN.trim();
+      } catch (_) {}
       try {
-        return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
-      } catch (e) {
-        return '';
+        const rawPos = sessionStorage.getItem(POS_SESSION_KEY);
+        if (rawPos) {
+          const parsed = JSON.parse(rawPos);
+          if (parsed && parsed.token) return String(parsed.token).trim();
+        }
+      } catch (_) {}
+      try {
+        return (sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
+      } catch (_) {
+        return "";
       }
     }
 
     function getSessionUser() {
       try {
-        const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+        const raw = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
         return raw ? JSON.parse(raw) : null;
-      } catch (e) {
+      } catch (_) {
         return null;
       }
     }
 
     function getAllowedPages() {
       const u = getSessionUser();
-      const rk = normalizeRoleKey((u && (u.roleKey || u.role)) || SERVER_ROLE || (SERVER_ALLOWED_PAGES.includes('useradd') ? 'admin' : 'staff'));
+      const rk = normalizeRoleKey(u && (u.roleKey || u.role));
       return { roleKey: rk, pages: ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff };
     }
 
     function goPage(page) {
-      if (page === 'home') {
-        window.top.location.href = HOME_URL;
+      if (page === "home") {
+        window.top.location.href = PWA_DASHBOARD_CONFIG.homeUrl;
         return;
       }
-      const m = String(window.location.href || APP_URL || '').match(
-        /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
-      );
-      const base = (m && m[1]) ? m[1] : APP_URL;
       const tok = getToken_();
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      const url = `${base}${sep}page=${encodeURIComponent(page)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
-      try {
-        if (window.top && window.top !== window.self) { window.top.location.href = url; return; }
-      } catch (e) {}
-      window.location.href = url;
+      const url = new URL(PWA_DASHBOARD_CONFIG.apiEndpoint);
+      url.searchParams.set("page", page);
+      if (tok) url.searchParams.set("token", tok);
+      window.location.assign(url.toString());
     }
 
     function doLogout() {
       const tok = getToken_();
       try {
-        ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
+        ["helwa_token", "helwa_user", "helwa_allowed_pages", POS_SESSION_KEY].forEach(k => {
           sessionStorage.removeItem(k);
           localStorage.removeItem(k);
         });
-      } catch (e) {}
-      const done = () => {
-        try {
-          if (window.top && window.top !== window.self) { window.top.location.href = LOGOUT_URL; return; }
-        } catch (e) {}
-        window.location.href = LOGOUT_URL;
-      };
-      const runner = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
-      if (runner && typeof runner.logout === 'function') runner.withSuccessHandler(done).withFailureHandler(done).logout(tok);
+      } catch (_) {}
+      const done = () => window.location.assign(PWA_DASHBOARD_CONFIG.loginUrl);
+      const runner = (typeof google !== "undefined" && google.script && google.script.run) ? google.script.run : null;
+      if (runner && typeof runner.logout === "function") runner.withSuccessHandler(done).withFailureHandler(done).logout(tok);
       else done();
     }
 
     function buildNav() {
       const { roleKey, pages } = getAllowedPages();
       const items = [
-        { key: 'home', label: 'Home', icon: '⌂' },
-        { key: 'dashboard', label: 'Dashboard', icon: '◔' },
-        { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
-        { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
-        { key: 'neraca', label: 'Neraca', icon: '◫' },
-        { key: 'mutasihelwamart', label: 'Mutasi', icon: '▤' },
-        { key: 'useradd', label: 'UserAdd', icon: '👤' }
+        { key: "home", label: "Home", icon: "⌂" },
+        { key: "dashboardpwa", label: "Dashboard", icon: "◔" },
+        { key: "aruskaspwa", label: "Arus Kas", icon: "▥" },
+        { key: "labarugipwa", label: "Laba Rugi", icon: "⚖" },
+        { key: "neracapwa", label: "Neraca", icon: "◫" },
+        { key: "mutasipwa", label: "Mutasi", icon: "▤" },
+        { key: "useraddpwa", label: "UserAdd", icon: "👤" }
       ].filter(it => pages.includes(it.key));
 
-      const html = items.map(it => `
-        <a href="#" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === 'dashboard' ? 'active' : ''}">
+      document.getElementById("sideNav").innerHTML = items.map(it => `
+        <a href="#" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === "dashboardpwa" ? "active" : ""}">
           <span>${it.icon}</span>${esc(it.label)}
         </a>
-      `).join('');
+      `).join("");
 
-      document.getElementById('sideNav').innerHTML = html;
-      const quick = document.getElementById('btnQuickUserAdd');
-      if (quick) quick.style.display = roleKey === 'admin' ? '' : 'none';
+      const quick = document.getElementById("btnQuickUserAdd");
+      if (quick) quick.style.display = roleKey === "admin" ? "" : "none";
 
       const u = getSessionUser();
       if (u && u.username) {
-        document.getElementById('userName').textContent = u.username;
-        document.getElementById('userAvatar').textContent = String(u.username).charAt(0).toUpperCase() || 'A';
+        document.getElementById("userName").textContent = u.username;
+        document.getElementById("userAvatar").textContent = String(u.username).charAt(0).toUpperCase() || "A";
       }
-      document.getElementById('userRole').textContent = (u && u.role) || SERVER_ROLE || roleKey.toUpperCase();
+      document.getElementById("userRole").textContent = (u && u.role) || roleKey.toUpperCase();
     }
 
     function toNum(v) {
-      if (typeof v === 'number') return Number.isFinite(v) ? v : 0;
-      const n = Number(String(v ?? '').replace(/[^0-9.-]/g, ''));
+      if (typeof v === "number") return Number.isFinite(v) ? v : 0;
+      const n = Number(String(v ?? "").replace(/[^0-9.-]/g, ""));
       return Number.isFinite(n) ? n : 0;
     }
 
@@ -915,10 +827,35 @@
     }
 
     function dayKey(dt) {
-      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`;
     }
 
-    function computeAndRender(days, rows) {
+    function saveSnapshot_(rows) {
+      try {
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify({ rows, savedAt: Date.now() }));
+      } catch (_) {}
+    }
+
+    function loadSnapshot_() {
+      try {
+        const raw = localStorage.getItem(SNAPSHOT_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function extractMutasiRows_(res) {
+      if (Array.isArray(res)) return res;
+      if (!res || typeof res !== "object") return [];
+      if (Array.isArray(res.rows)) return res.rows;
+      if (Array.isArray(res.data)) return res.data;
+      if (Array.isArray(res.mutasi)) return res.mutasi;
+      return [];
+    }
+
+    function computeAndRenderFromMutasi(days, rows) {
+      const list = Array.isArray(rows) ? rows : [];
       const keys = [];
       const now = new Date();
       for (let i = days - 1; i >= 0; i--) {
@@ -928,67 +865,82 @@
       const mapDay = {};
       keys.forEach(k => { mapDay[k] = { total: 0, online: 0, offline: 0 }; });
 
+      const allCategories = new Set();
       const catMap = {};
       const partyMap = {};
-      let periodTotal = 0, periodOnline = 0, periodOffline = 0, pending = 0;
+      const itemMap = {};
+      let periodTotal = 0, periodOnline = 0, periodOffline = 0, pending = 0, cancelOrAnomaly = 0;
 
-      (rows || []).forEach(r => {
-        const st = String(r.Status || r.status || 'Selesai').trim();
-        const isCancel = st.toLowerCase() === 'cancel';
-        if (!isCancel && st.toLowerCase() === 'pending') pending += 1;
+      list.forEach((r, idx) => {
+        const st = String(r.Status || r.status || "Selesai").trim();
+        const isCancel = st.toLowerCase() === "cancel";
+        if (isCancel) cancelOrAnomaly += 1;
+        if (!isCancel && st.toLowerCase() === "pending") pending += 1;
 
-        const dt = parseDate(r.Date || r.date || r.tanggal);
-        const dk = dt ? dayKey(dt) : '';
-        const ch = String(r.Channel || r.channel || '').toLowerCase().includes('online') ? 'Online' : 'Offline';
-        const amt = isCancel ? 0 : toNum(r.Total ?? r.total ?? r.masuk ?? r.keluar);
+        const cat = String(r.Category || r.category || r.kategori || r.Pos || r.pos || "Umum").trim();
+        allCategories.add(cat);
+
+        const dt = parseDate(r.Date || r.date || r.tanggal || r.Tanggal);
+        const dk = dt ? dayKey(dt) : "";
+        const ch = String(r.Channel || r.channel || r.Kanal || r.kanal || "").toLowerCase().includes("online") ? "Online" : "Offline";
+        const masuk = toNum(r.Masuk ?? r.masuk ?? r.Debit ?? r.debit);
+        const keluar = toNum(r.Keluar ?? r.keluar ?? r.Kredit ?? r.kredit);
+        const amt = isCancel ? 0 : toNum(r.Total ?? r.total ?? r.Nominal ?? r.nominal ?? (masuk || keluar));
+        if (!isCancel && amt === 0 && (masuk === 0 && keluar === 0)) cancelOrAnomaly += 1;
+
+        const itemName = String(r.Item || r.note || r.keterangan || r.Keterangan || cat).trim();
+        const code = String(r.Code || r.kode || r.OrderID || r.id || `MUT-${idx + 1}`).trim();
+        if (!itemMap[itemName]) itemMap[itemName] = { name: itemName, code, category: cat, nominal: 0 };
+        itemMap[itemName].nominal += amt;
 
         if (!isCancel && dk && allowed.has(dk)) {
           mapDay[dk].total += amt;
           periodTotal += amt;
-          if (ch === 'Online') { mapDay[dk].online += amt; periodOnline += amt; }
+          if (ch === "Online") { mapDay[dk].online += amt; periodOnline += amt; }
           else { mapDay[dk].offline += amt; periodOffline += amt; }
 
-          const cat = String(r.Category || r.category || r.kategori || 'Umum').trim();
           if (!catMap[cat]) catMap[cat] = { name: cat, qty: 0, rev: 0 };
           catMap[cat].qty += 1;
           catMap[cat].rev += amt;
 
-          const party = String(r.CustomerName || r.PIC || r.pic || 'Internal').trim();
+          const party = String(r.CustomerName || r.PIC || r.pic || r.Pihak || "Internal").trim();
           if (!partyMap[party]) partyMap[party] = { name: party, cnt: 0, sum: 0 };
           partyMap[party].cnt += 1;
           partyMap[party].sum += amt;
         }
       });
 
-      document.getElementById('pendingOrdersCount').textContent = String(pending);
-      document.getElementById('periodTotalSales').textContent = money(periodTotal);
-      document.getElementById('periodChannelSplit').textContent = `Online ${money(periodOnline)} • Offline ${money(periodOffline)}`;
-      document.getElementById('dailyChartBadge').textContent = `${days} Hari`;
+      document.getElementById("productCount").textContent = String(allCategories.size);
+      document.getElementById("pendingOrdersCount").textContent = String(pending);
+      document.getElementById("lowStockCount").textContent = String(cancelOrAnomaly);
+      document.getElementById("periodTotalSales").textContent = money(periodTotal);
+      document.getElementById("periodChannelSplit").textContent = `Online ${money(periodOnline)} • Offline ${money(periodOffline)}`;
+      document.getElementById("dailyChartBadge").textContent = `${days} Hari`;
 
-      if (typeof Chart !== 'undefined') {
+      if (typeof Chart !== "undefined") {
         const labels = keys.map(k => {
-          const [y, m, d] = k.split('-');
-          return new Date(+y, +m - 1, +d).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' });
+          const [y, m, d] = k.split("-");
+          return new Date(+y, +m - 1, +d).toLocaleDateString("id-ID", { day: "2-digit", month: "short" });
         });
-        const c1 = document.getElementById('dailyRevenueChart');
+        const c1 = document.getElementById("dailyRevenueChart");
         if (c1) {
           if (revChart) revChart.destroy();
           revChart = new Chart(c1, {
-            type: 'line',
-            data: { labels, datasets: [{ label: 'Total Perolehan', data: keys.map(k => mapDay[k].total), borderColor: '#0b4fa2', backgroundColor: 'rgba(11,79,162,0.12)', fill: true, tension: 0.3 }] },
+            type: "line",
+            data: { labels, datasets: [{ label: "Total Mutasi", data: keys.map(k => mapDay[k].total), borderColor: "#0b4fa2", backgroundColor: "rgba(11,79,162,0.12)", fill: true, tension: 0.3 }] },
             options: { responsive: true, maintainAspectRatio: false }
           });
         }
-        const c2 = document.getElementById('dailyChannelChart');
+        const c2 = document.getElementById("dailyChannelChart");
         if (c2) {
           if (chChart) chChart.destroy();
           chChart = new Chart(c2, {
-            type: 'bar',
+            type: "bar",
             data: {
               labels,
               datasets: [
-                { label: 'Online', data: keys.map(k => mapDay[k].online), backgroundColor: '#137333' },
-                { label: 'Offline', data: keys.map(k => mapDay[k].offline), backgroundColor: '#f2c400' }
+                { label: "Online", data: keys.map(k => mapDay[k].online), backgroundColor: "#137333" },
+                { label: "Offline", data: keys.map(k => mapDay[k].offline), backgroundColor: "#f2c400" }
               ]
             },
             options: { responsive: true, maintainAspectRatio: false }
@@ -998,85 +950,201 @@
 
       const cats = Object.values(catMap).sort((a, b) => b.rev - a.rev).slice(0, 8);
       const maxRev = Math.max(1, ...cats.map(x => x.rev));
-      document.getElementById('trendingBreadBody').innerHTML = cats.length
+      document.getElementById("trendingBreadBody").innerHTML = cats.length
         ? cats.map((x, i) => `<tr>
             <td>${i + 1}</td>
             <td><div>${esc(x.name)}</div><div class="trend-bar-track"><div class="trend-bar-fill" style="width:${Math.round((x.rev / maxRev) * 100)}%"></div></div></td>
             <td class="num-col">${x.qty}</td>
             <td class="num-col">${money(x.rev)}</td>
-          </tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data kategori.</td></tr>';
+          </tr>`).join("")
+        : '<tr><td colspan="4" class="loading">Tidak ada data kategori di sheet mutasi.</td></tr>';
 
       const parties = Object.values(partyMap).sort((a, b) => b.sum - a.sum).slice(0, 8);
-      document.getElementById('topCustomersBody').innerHTML = parties.length
-        ? parties.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td class="num-col">${p.cnt}</td><td class="num-col">${money(p.sum)}</td></tr>`).join('')
-        : '<tr><td colspan="4" class="loading">Tidak ada data pihak.</td></tr>';
+      document.getElementById("topCustomersBody").innerHTML = parties.length
+        ? parties.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td class="num-col">${p.cnt}</td><td class="num-col">${money(p.sum)}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="loading">Tidak ada data pihak di sheet mutasi.</td></tr>';
 
-      const latest = (rows || []).slice(0, 15);
-      document.getElementById('detailTxBody').innerHTML = latest.length
-        ? latest.map(r => {
-            const st = String(r.Status || r.status || 'Selesai').trim();
-            const isCancel = st.toLowerCase() === 'cancel';
-            const ch = String(r.Channel || r.channel || '').toLowerCase().includes('online') ? 'Online' : 'Offline';
-            const amt = isCancel ? 0 : toNum(r.Total ?? r.total ?? r.masuk ?? r.keluar);
+      const latest = list.slice(0, 15);
+      document.getElementById("detailTxBody").innerHTML = latest.length
+        ? latest.map((r, idx) => {
+            const st = String(r.Status || r.status || "Selesai").trim();
+            const isCancel = st.toLowerCase() === "cancel";
+            const ch = String(r.Channel || r.channel || r.Kanal || r.kanal || "").toLowerCase().includes("online") ? "Online" : "Offline";
+            const masuk = toNum(r.Masuk ?? r.masuk ?? r.Debit ?? r.debit);
+            const keluar = toNum(r.Keluar ?? r.keluar ?? r.Kredit ?? r.kredit);
+            const amt = isCancel ? 0 : toNum(r.Total ?? r.total ?? r.Nominal ?? r.nominal ?? (masuk || keluar));
             return `<tr>
-              <td class="col-id">${esc(r.OrderID || r.id || r.no || '-')}</td>
-              <td>${esc(r.Date || r.date || r.tanggal || '-')}</td>
-              <td>${esc(r.CustomerName || r.PIC || r.pic || '-')}</td>
-              <td><span class="badge-pill ${ch === 'Online' ? 'badge-online' : 'badge-offline'}">${ch}</span></td>
-              <td>${esc(r.Item || r.note || r.keterangan || '-')}</td>
-              <td><span class="badge-pill ${isCancel ? 'badge-cancel' : 'badge-status'}">${esc(st)}</span></td>
+              <td class="col-id">${esc(r.OrderID || r.id || r.no || `MUT-${idx + 1}`)}</td>
+              <td>${esc(r.Date || r.date || r.tanggal || r.Tanggal || "-")}</td>
+              <td>${esc(r.CustomerName || r.PIC || r.pic || r.Pihak || "-")}</td>
+              <td><span class="badge-pill ${ch === "Online" ? "badge-online" : "badge-offline"}">${ch}</span></td>
+              <td>${esc(r.Item || r.note || r.keterangan || r.Keterangan || "-")}</td>
+              <td><span class="badge-pill ${isCancel ? "badge-cancel" : "badge-status"}">${esc(st)}</span></td>
               <td class="num-col">${money(amt)}</td>
             </tr>`;
-          }).join('')
-        : '<tr><td colspan="7" class="loading">Belum ada transaksi.</td></tr>';
+          }).join("")
+        : '<tr><td colspan="7" class="loading">Belum ada transaksi di sheet mutasi.</td></tr>';
+
+      const items = Object.values(itemMap).sort((a, b) => b.nominal - a.nominal).slice(0, 10);
+      document.getElementById("latestBody").innerHTML = items.length
+        ? items.map(it => `<tr><td>${esc(it.name)}</td><td>${esc(it.code)}</td><td>${esc(it.category)}</td><td class="num-col">${money(it.nominal)}</td></tr>`).join("")
+        : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan mutasi.</td></tr>';
     }
 
     function setPeriodDays(days) {
       selectedDays = Number(days) || 7;
-      document.querySelectorAll('.pill-btn[data-days]').forEach(b => b.classList.toggle('active', Number(b.dataset.days) === selectedDays));
-      if (Array.isArray(cachedRows)) computeAndRender(selectedDays, cachedRows);
+      document.querySelectorAll(".pill-btn[data-days]").forEach(b => b.classList.toggle("active", Number(b.dataset.days) === selectedDays));
+      if (Array.isArray(cachedRows)) computeAndRenderFromMutasi(selectedDays, cachedRows);
       else refreshAllDashboard(false);
     }
 
-    function refreshAllDashboard(notify) {
-      const runner = (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
-      if (!runner) { showBanner('Koneksi google.script.run tidak tersedia.'); return; }
+    function fetchMutasiJsonp_() {
+      return new Promise((resolve, reject) => {
+        const cb = "__helwaMutasiCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => {
+          if (done) return;
+          cleanup();
+          reject(new Error("Timeout memuat sheet mutasi."));
+        }, PWA_DASHBOARD_CONFIG.requestTimeoutMs);
 
-      document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
-      if (typeof runner.getMutasiData === 'function') {
-        runner
-          .withSuccessHandler(res => {
-            const rows = Array.isArray(res) ? res : (res && Array.isArray(res.rows) ? res.rows : (res && Array.isArray(res.data) ? res.data : []));
-            cachedRows = rows;
-            computeAndRender(selectedDays, rows);
-            document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
-            if (notify) showToast('Dashboard diperbarui.');
-          })
-          .withFailureHandler(err => showBanner('Gagal memuat getMutasiData(): ' + (err && err.message ? err.message : String(err))))
-          .getMutasiData({ token: getToken_() });
-      }
+        window[cb] = (data) => { cleanup(); resolve(data); };
+        const url = new URL(PWA_DASHBOARD_CONFIG.apiEndpoint);
+        url.searchParams.set("action", "getMutasiData");
+        url.searchParams.set("outlet_id", PWA_DASHBOARD_CONFIG.outlet_id);
+        const tok = getToken_();
+        if (tok) url.searchParams.set("token", tok);
+        url.searchParams.set("callback", cb);
+        url.searchParams.set("_ts", String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error("Gagal memuat sheet mutasi.")); };
+        document.head.appendChild(script);
+      });
+    }
 
-      if (typeof runner.getDashboardSummary === 'function') {
-        runner
-          .withSuccessHandler(res => {
-            if (!res || res.ok === false) return;
-            if (res.productCount !== undefined) document.getElementById('productCount').textContent = String(res.productCount);
-            if (res.lowStockCount !== undefined) document.getElementById('lowStockCount').textContent = String(res.lowStockCount);
-            document.getElementById('latestBody').innerHTML = (Array.isArray(res.latestItems) && res.latestItems.length)
-              ? res.latestItems.map(it => `<tr><td>${esc(it.name || it.nama || '-')}</td><td>${esc(it.code || it.kode || '-')}</td><td>${esc(it.category || it.kategori || '-')}</td><td class="num-col">${money(it.price ?? it.nominal ?? 0)}</td></tr>`).join('')
-              : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan pos.</td></tr>';
-          })
-          .withFailureHandler(() => {})
-          .getDashboardSummary(getToken_());
+    async function fetchMutasiData_() {
+      const tok = getToken_();
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), PWA_DASHBOARD_CONFIG.requestTimeoutMs);
+      try {
+        const res = await fetch(PWA_DASHBOARD_CONFIG.apiEndpoint, {
+          method: "POST",
+          redirect: "follow",
+          cache: "no-store",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: ctrl.signal,
+          body: JSON.stringify({ action: "getMutasiData", outlet_id: PWA_DASHBOARD_CONFIG.outlet_id, token: tok })
+        });
+        return JSON.parse(await res.text());
+      } catch (_) {
+        return fetchMutasiJsonp_();
+      } finally {
+        clearTimeout(t);
       }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initLogos();
+    function refreshAllDashboard(notify) {
+      syncNetPill();
+      const snap = loadSnapshot_();
+      if (snap && Array.isArray(snap.rows) && !cachedRows) {
+        cachedRows = snap.rows;
+        computeAndRenderFromMutasi(selectedDays, snap.rows);
+        document.getElementById("lastSyncLabel").textContent = "Cache mutasi: " + new Date(snap.savedAt || Date.now()).toLocaleTimeString("id-ID");
+      }
+
+      if (!navigator.onLine) {
+        showBanner("Mode offline aktif: menampilkan snapshot terakhir dari sheet mutasi.");
+        return;
+      }
+
+      document.getElementById("lastSyncLabel").textContent = "Menyinkronkan sheet mutasi...";
+      const runner = (typeof google !== "undefined" && google.script && google.script.run && window.location.hostname.includes("script.google.com"))
+        ? google.script.run
+        : null;
+
+      const onData = (res) => {
+        const rows = extractMutasiRows_(res);
+        cachedRows = rows;
+        saveSnapshot_(rows);
+        hideBanner();
+        computeAndRenderFromMutasi(selectedDays, rows);
+        document.getElementById("lastSyncLabel").textContent = "Sinkron mutasi: " + new Date().toLocaleTimeString("id-ID");
+        if (notify) showToast("Dashboard diperbarui dari sheet mutasi.");
+      };
+
+      if (runner && typeof runner.getMutasiData === "function") {
+        runner
+          .withSuccessHandler(onData)
+          .withFailureHandler(err => showBanner("Gagal memuat getMutasiData(): " + (err && err.message ? err.message : String(err))))
+          .getMutasiData({ token: getToken_() });
+        return;
+      }
+
+      fetchMutasiData_()
+        .then(onData)
+        .catch(() => showBanner("Gagal memuat data mutasi dari server. Menampilkan cache bila tersedia."));
+    }
+
+    function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      const banner = document.getElementById("updateBanner");
+      const btn = document.getElementById("reloadSwBtn");
+
+      if (btn) {
+        btn.addEventListener("click", () => {
+          if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+          else window.location.reload();
+        });
+      }
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(PWA_DASHBOARD_CONFIG.swPath, {
+            scope: PWA_DASHBOARD_CONFIG.swScope
+          });
+          if (reg.waiting && banner) {
+            waitingServiceWorker = reg.waiting;
+            banner.classList.add("show");
+          }
+          reg.addEventListener("updatefound", () => {
+            const incoming = reg.installing;
+            if (!incoming) return;
+            incoming.addEventListener("statechange", () => {
+              if (incoming.state === "installed" && navigator.serviceWorker.controller && banner) {
+                waitingServiceWorker = incoming;
+                banner.classList.add("show");
+              }
+            });
+          });
+        } catch (_) {}
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncNetPill();
+      mountBrandLogoFromPwa();
       buildNav();
       refreshAllDashboard(false);
     });
+
+    window.addEventListener("online", () => refreshAllDashboard(false));
+    window.addEventListener("offline", syncNetPill);
+    initServiceWorker();
   </script>
 </body>
 </html>

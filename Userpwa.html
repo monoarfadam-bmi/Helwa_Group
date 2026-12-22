@@ -38,7 +38,7 @@
       min-height: 100dvh;
     }
 
-    .page-wrap { max-width: 960px; margin: 0 auto; }
+    .page-wrap { max-width: 980px; margin: 0 auto; }
 
     .update-banner {
       display: none;
@@ -164,6 +164,24 @@
     }
 
     h3 { margin: 0; color: var(--helwa-blue-dark); font-size: 19px; font-weight: 800; }
+    h4.section-title {
+      margin: 22px 0 8px;
+      color: var(--helwa-blue-dark);
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pending-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fcd34d;
+      font-size: 11px;
+      font-weight: 800;
+    }
     .hint { font-size: 12px; color: var(--helwa-muted); font-weight: 600; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
@@ -179,6 +197,14 @@
       color: var(--helwa-text);
       background: #fbfdff;
       font-family: inherit;
+    }
+
+    .role-select-sm {
+      margin-top: 0;
+      padding: 5px 8px;
+      font-size: 12px;
+      width: auto;
+      min-width: 96px;
     }
 
     .btn-primary {
@@ -207,6 +233,21 @@
       font-family: inherit;
     }
 
+    .action-group { display: inline-flex; gap: 6px; align-items: center; }
+
+    .btn-approve {
+      padding: 5px 10px;
+      border: 1px solid #86efac;
+      border-radius: 6px;
+      background: #dcfce7;
+      color: #166534;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-approve:hover { background: #bbf7d0; }
+    .btn-approve:disabled { opacity: 0.6; cursor: not-allowed; }
+
     .btn-del {
       padding: 5px 10px;
       border: 1px solid #f5bcbc;
@@ -225,7 +266,7 @@
     .err { color: #b42318; }
 
     .table-wrap {
-      margin-top: 18px;
+      margin-top: 8px;
       overflow-x: auto;
       border: 1px solid var(--helwa-border);
       border-radius: 10px;
@@ -309,7 +350,7 @@
       <div class="header-row">
         <div>
           <h3>Manajemen User (Daftar Akun by Email)</h3>
-          <div class="hint">Verifikasi role (Admin, Spv, Staff, Cashier) &amp; simpan akun ke PropertiesService (sheet User).</div>
+          <div class="hint">Verifikasi role (Admin, Spv, Staff, Cashier), validasi antrean PENDING &amp; simpan ke PropertiesService.</div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           <button type="button" class="btn-secondary" id="btnVerifyAdmin">Verifikasi Admin</button>
@@ -322,6 +363,28 @@
       </div>
 
       <div id="adminPanel" style="display:none;">
+        <h4 class="section-title">
+          Antrean Validasi Akun (PENDING)
+          <span class="pending-badge" id="pendingCountBadge">0</span>
+        </h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Email</th>
+                <th>Nama</th>
+                <th>Role Diminta / Final</th>
+                <th>Diajukan</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="pendingTbody">
+              <tr><td colspan="6" class="muted">Memuat antrean pending...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <form id="addUserForm" novalidate>
           <div class="grid-2">
             <div>
@@ -370,6 +433,7 @@
           <div id="statusBox" role="status" aria-live="polite"></div>
         </form>
 
+        <h4 class="section-title">Daftar Akun Aktif</h4>
         <div class="table-wrap">
           <table>
             <thead>
@@ -424,11 +488,13 @@
 
     const POS_SESSION_KEY = "helwa_pos_session_v1";
     const USERS_CACHE_KEY = "helwa_users_cache_v1";
+    const PENDING_CACHE_KEY = "helwa_pending_users_cache_v1";
     const VALID_ROLES = ["Admin", "Spv", "Staff", "Cashier"];
 
     let isAdminVerified = false;
     let isSubmittingUser = false;
     let isDeletingUser = false;
+    let isModeratingPending = false;
     let pendingAdminCallback = null;
     let waitingServiceWorker = null;
 
@@ -501,9 +567,7 @@
           if (parsed && parsed.token) return String(parsed.token).trim();
         }
       } catch (_) {}
-      try {
-        return String(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
-      } catch (_) { return ""; }
+      try { return String(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim(); } catch (_) { return ""; }
     }
 
     function callApiJsonp_(action, params) {
@@ -562,7 +626,14 @@
       } else if (fnName === "deleteUserByAdmin") {
         payload.username = args[0];
         payload.token = args[1] || payload.token;
-      } else if (fnName === "getUsersForAdmin") {
+      } else if (fnName === "approvePendingUserByAdmin") {
+        payload.email = args[0];
+        payload.role = args[1];
+        payload.token = args[2] || payload.token;
+      } else if (fnName === "rejectPendingUserByAdmin") {
+        payload.email = args[0];
+        payload.token = args[1] || payload.token;
+      } else if (fnName === "getUsersForAdmin" || fnName === "getPendingUsersForAdmin") {
         payload.token = args[0] || payload.token;
       } else if (fnName === "logout") {
         payload.token = args[0] || payload.token;
@@ -587,6 +658,8 @@
           if (fnName === "verifyLogin") { jpParams.username = payload.username; jpParams.password = payload.password; }
           if (fnName === "deleteUserByAdmin") { jpParams.username = payload.username; }
           if (fnName === "addUserByAdmin") { jpParams.payload = payload.user; }
+          if (fnName === "approvePendingUserByAdmin") { jpParams.email = payload.email; jpParams.role = payload.role; }
+          if (fnName === "rejectPendingUserByAdmin") { jpParams.email = payload.email; }
           const data = await callApiJsonp_(fnName, jpParams);
           if (onSuccess) onSuccess(data);
         } catch (err) {
@@ -658,19 +731,155 @@
       document.getElementById("btnVerifyAdmin").style.display = isAdmin ? "" : "none";
       document.getElementById("btnRefreshUsers").style.display = isAdmin ? "" : "none";
 
-      if (isAdmin) loadUsers();
+      if (isAdmin) {
+        loadPendingUsers();
+        loadUsers();
+      }
     }
 
-    function saveUsersCache_(users) {
-      try { localStorage.setItem(USERS_CACHE_KEY, JSON.stringify({ users, savedAt: Date.now() })); } catch (_) {}
+    function saveCache_(key, list) {
+      try { localStorage.setItem(key, JSON.stringify({ list, savedAt: Date.now() })); } catch (_) {}
     }
 
-    function loadUsersCache_() {
+    function loadCache_(key) {
       try {
-        const raw = localStorage.getItem(USERS_CACHE_KEY);
+        const raw = localStorage.getItem(key);
         const parsed = raw ? JSON.parse(raw) : null;
-        return parsed && Array.isArray(parsed.users) ? parsed.users : null;
+        return parsed && Array.isArray(parsed.list) ? parsed.list : null;
       } catch (_) { return null; }
+    }
+
+    function renderPendingTable(items) {
+      const tbody = document.getElementById("pendingTbody");
+      const badge = document.getElementById("pendingCountBadge");
+      const list = Array.isArray(items) ? items : [];
+      if (badge) badge.textContent = String(list.length);
+
+      tbody.textContent = "";
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="muted">Tidak ada akun menunggu validasi (PENDING).</td></tr>';
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      list.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        const emailVal = String(item.email || item.username || "").trim().toLowerCase();
+        const roleDefault = normalizeRoleLabel_(item.role || item.roleKey);
+
+        [idx + 1, emailVal || "-", item.name || item.nama || "-"].forEach(v => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+
+        const tdRole = document.createElement("td");
+        const sel = document.createElement("select");
+        sel.className = "role-select-sm";
+        VALID_ROLES.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = r;
+          opt.textContent = r;
+          if (r === roleDefault) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        tdRole.appendChild(sel);
+        tr.appendChild(tdRole);
+
+        const tdDate = document.createElement("td");
+        tdDate.textContent = item.requestedAt || item.createdAt || "-";
+        tr.appendChild(tdDate);
+
+        const tdAct = document.createElement("td");
+        const group = document.createElement("div");
+        group.className = "action-group";
+
+        const btnApprove = document.createElement("button");
+        btnApprove.type = "button";
+        btnApprove.className = "btn-approve";
+        btnApprove.textContent = "Setujui";
+        btnApprove.addEventListener("click", () => handleModeratePending("approve", emailVal, sel.value, btnApprove));
+
+        const btnReject = document.createElement("button");
+        btnReject.type = "button";
+        btnReject.className = "btn-del";
+        btnReject.textContent = "Tolak";
+        btnReject.addEventListener("click", () => handleModeratePending("reject", emailVal, sel.value, btnReject));
+
+        group.appendChild(btnApprove);
+        group.appendChild(btnReject);
+        tdAct.appendChild(group);
+        tr.appendChild(tdAct);
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function loadPendingUsers() {
+      const tbody = document.getElementById("pendingTbody");
+      const cached = loadCache_(PENDING_CACHE_KEY);
+      if (cached) renderPendingTable(cached);
+      else tbody.innerHTML = '<tr><td colspan="6" class="muted">Memuat antrean pending...</td></tr>';
+
+      if (!navigator.onLine) return;
+
+      callServer_(
+        "getPendingUsersForAdmin",
+        [getAuthToken_()],
+        res => {
+          if (!res || res.ok === false) {
+            if (!cached) renderPendingTable([]);
+            return;
+          }
+          const items = res.pending || res.users || [];
+          saveCache_(PENDING_CACHE_KEY, items);
+          renderPendingTable(items);
+        },
+        () => { if (!cached) renderPendingTable([]); }
+      );
+    }
+
+    function handleModeratePending(mode, email, selectedRole, btnEl) {
+      if (isModeratingPending || !email) return;
+      const isApprove = mode === "approve";
+      const roleFinal = normalizeRoleLabel_(selectedRole);
+      if (!isApprove && !window.confirm("Tolak dan hapus pengajuan akun '" + email + "'?")) return;
+
+      const runAction = () => {
+        isModeratingPending = true;
+        const origText = btnEl ? btnEl.textContent : "";
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = isApprove ? "Menyetujui..." : "Menolak..."; }
+
+        const fnName = isApprove ? "approvePendingUserByAdmin" : "rejectPendingUserByAdmin";
+        const args = isApprove ? [email, roleFinal, getAuthToken_()] : [email, getAuthToken_()];
+
+        callServer_(
+          fnName,
+          args,
+          res => {
+            isModeratingPending = false;
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+            if (!res || res.ok === false) {
+              setStatus((res && res.message) || "Gagal memproses antrean pending.", true);
+              return;
+            }
+            setStatus(
+              res.message || (isApprove ? `Akun ${email} disetujui sebagai ${roleFinal}.` : `Pengajuan ${email} ditolak.`),
+              false
+            );
+            loadPendingUsers();
+            loadUsers();
+          },
+          err => {
+            isModeratingPending = false;
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = origText; }
+            setStatus((err && err.message) || "Gagal memproses antrean pending.", true);
+          }
+        );
+      };
+
+      if (isAdminVerified) runAction();
+      else openAdminAuthModal(runAction);
     }
 
     function renderUsersTable(users) {
@@ -713,7 +922,7 @@
 
     function loadUsers() {
       const tbody = document.getElementById("userTbody");
-      const cached = loadUsersCache_();
+      const cached = loadCache_(USERS_CACHE_KEY);
       if (cached && cached.length) renderUsersTable(cached);
       else tbody.innerHTML = '<tr><td colspan="7" class="muted">Memuat daftar user...</td></tr>';
 
@@ -728,7 +937,7 @@
             return;
           }
           const users = res.users || [];
-          saveUsersCache_(users);
+          saveCache_(USERS_CACHE_KEY, users);
           renderUsersTable(users);
         },
         err => {
@@ -807,11 +1016,15 @@
       openAdminAuthModal(() => {
         isAdminVerified = true;
         setStatus("Verifikasi role Admin berhasil.", false);
+        loadPendingUsers();
         loadUsers();
       });
     });
 
-    document.getElementById("btnRefreshUsers").addEventListener("click", loadUsers);
+    document.getElementById("btnRefreshUsers").addEventListener("click", () => {
+      loadPendingUsers();
+      loadUsers();
+    });
     document.getElementById("btnCancelAuth").addEventListener("click", closeAdminAuthModal);
 
     document.getElementById("adminAuthForm").addEventListener("submit", e => {
@@ -951,7 +1164,10 @@
       mountBrandLogoFromPwa();
       applyAccessUi();
     });
-    window.addEventListener("online", () => { syncNetPill(); if (getSessionRoleKey_() === "admin") loadUsers(); });
+    window.addEventListener("online", () => {
+      syncNetPill();
+      if (getSessionRoleKey_() === "admin") { loadPendingUsers(); loadUsers(); }
+    });
     window.addEventListener("offline", syncNetPill);
     initServiceWorker();
   </script>

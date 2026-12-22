@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v20";
+const CACHE_NAME = "pos-helwa-v21";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,17 +6,19 @@ const ASSETS = [
 ];
 const OPTIONAL_ASSETS = [
   "./BrandLogo.html",
-  "./Login.html"
+  "./Login.html",
+  "./Loginpwa.html"
 ];
 
 function normalizeAssetKey_(pathOrUrl) {
   const raw = String(pathOrUrl || "").trim();
-  if (!raw) return "./index.html";
+  if (!raw) return new URL("./index.html", self.location.origin).href;
   try {
     const url = new URL(raw, self.location.origin);
     const pathname = url.pathname.toLowerCase();
     if (pathname.endsWith("/")) return new URL("./index.html", self.location.origin).href;
     if (pathname.endsWith("/login.html")) return new URL("./Login.html", self.location.origin).href;
+    if (pathname.endsWith("/loginpwa.html")) return new URL("./Loginpwa.html", self.location.origin).href;
     if (pathname.endsWith("/index.html")) return new URL("./index.html", self.location.origin).href;
     if (pathname.endsWith("/brandlogo.html")) return new URL("./BrandLogo.html", self.location.origin).href;
     return url.href;
@@ -24,6 +26,13 @@ function normalizeAssetKey_(pathOrUrl) {
     return raw;
   }
 }
+
+self.addEventListener("message", (event) => {
+  const data = event && event.data;
+  if (data && data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -40,8 +49,6 @@ self.addEventListener("install", (event) => {
           } catch (_) {}
         })
       );
-
-      await self.skipWaiting();
     })
   );
 });
@@ -94,6 +101,7 @@ function resolveNavCacheKey_(url) {
   const pathname = (url.pathname || "/").toLowerCase();
   if (pathname.endsWith("/")) return new URL("./index.html", self.location.origin).href;
   if (pathname.endsWith("/login.html")) return new URL("./Login.html", self.location.origin).href;
+  if (pathname.endsWith("/loginpwa.html")) return new URL("./Loginpwa.html", self.location.origin).href;
   if (pathname.endsWith("/index.html")) return new URL("./index.html", self.location.origin).href;
   return new URL(pathname, self.location.origin).href;
 }
@@ -128,18 +136,20 @@ self.addEventListener("fetch", (event) => {
         );
         if (networkRes) return networkRes;
 
-        const cachedExact = await cache.match(request, { ignoreSearch: true });
-        if (cachedExact) return cachedExact;
-
-        const cachedKey = await cache.match(navKey, { ignoreSearch: true });
+        const cachedKey = await cache.match(navKey);
         if (cachedKey) return cachedKey;
 
-        const cachedLogin = await cache.match(normalizeAssetKey_("./Login.html"), { ignoreSearch: true });
-        if (url.pathname.toLowerCase().endsWith("/login.html") && cachedLogin) {
-          return cachedLogin;
+        const pathname = url.pathname.toLowerCase();
+        if (pathname.endsWith("/loginpwa.html")) {
+          const cachedLoginPwa = await cache.match(normalizeAssetKey_("./Loginpwa.html"));
+          if (cachedLoginPwa) return cachedLoginPwa;
+        }
+        if (pathname.endsWith("/login.html")) {
+          const cachedLogin = await cache.match(normalizeAssetKey_("./Login.html"));
+          if (cachedLogin) return cachedLogin;
         }
 
-        const fallbackIndex = await cache.match(normalizeAssetKey_("./index.html"), { ignoreSearch: true });
+        const fallbackIndex = await cache.match(normalizeAssetKey_("./index.html"));
         return fallbackIndex || offlineResponse_();
       })()
     );
@@ -149,8 +159,9 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(request, { ignoreSearch: true });
-      const revalidate = putCacheSafe_(request, normalizeAssetKey_(request.url));
+      const cacheKey = normalizeAssetKey_(request.url);
+      const cached = await cache.match(cacheKey);
+      const revalidate = putCacheSafe_(request, cacheKey);
 
       if (cached) {
         event.waitUntil(revalidate);

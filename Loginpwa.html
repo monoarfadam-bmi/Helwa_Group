@@ -2,10 +2,15 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Login — Helwa Group</title>
   <meta name="theme-color" content="#0b4fa2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Helwa Finance" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400" />
 
   <style>
     :root {
@@ -24,7 +29,7 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       background:
         radial-gradient(circle at 12% 10%, rgba(11, 79, 162, 0.12), transparent 42%),
@@ -34,7 +39,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     }
 
     .auth-wrap {
@@ -141,9 +146,12 @@
       max-width: 390px;
     }
 
-    .back-home-wrap {
+    .top-bar {
       display: flex;
-      justify-content: flex-start;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
       margin-bottom: 16px;
     }
 
@@ -160,12 +168,97 @@
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
+      touch-action: manipulation;
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-back-home:hover {
       background: #e4eefb;
       border-color: #b4cde9;
+    }
+
+    .pwa-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid #cce3d5;
+      background: #eefaf2;
+      color: #15803d;
+    }
+
+    .pwa-pill.is-offline {
+      border-color: #f3c6c2;
+      background: #fef2f2;
+      color: #b42318;
+    }
+
+    .pwa-pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    .install-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      border: 1px solid #c9ddf5;
+      background: #f3f8ff;
+      font-size: 12.5px;
+      color: var(--helwa-blue-dark);
+    }
+
+    .install-banner.is-visible { display: flex; }
+
+    .btn-install {
+      flex-shrink: 0;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: none;
+      background: var(--helwa-blue);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      border: 1px solid #f2dc79;
+      background: #fffbeb;
+      font-size: 12px;
+      font-weight: 600;
+      color: #7c5800;
+    }
+
+    .update-banner.is-visible { display: flex; }
+
+    .btn-update {
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: none;
+      background: #b45309;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .brand {
@@ -275,6 +368,7 @@
       font-weight: 700;
       cursor: pointer;
       padding: 4px;
+      touch-action: manipulation;
     }
 
     .btn {
@@ -287,6 +381,7 @@
       color: #ffffff;
       border: none;
       cursor: pointer;
+      touch-action: manipulation;
       box-shadow: 0 10px 20px rgba(11, 79, 162, 0.22);
     }
 
@@ -308,21 +403,26 @@
     .muted {
       color: var(--helwa-muted);
       font-size: 11px;
-      margin-top: 28px;
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     @media (max-width: 860px) {
       .auth-wrap { grid-template-columns: 1fr; }
       .auth-art {
-        min-height: 290px;
-        padding: 168px 24px 28px;
+        min-height: 260px;
+        padding: 158px 24px 26px;
       }
       .auth-art-logo {
-        top: 24px;
-        width: 104px;
-        height: 104px;
+        top: 22px;
+        width: 102px;
+        height: 102px;
       }
-      .auth-panel { padding: 26px 20px; }
+      .auth-panel { padding: 24px 20px; }
     }
   </style>
 </head>
@@ -346,10 +446,24 @@
 
     <section class="auth-panel">
       <div class="auth-card">
-        <div class="back-home-wrap">
+        <div class="top-bar">
           <a id="backToHomeBtn" class="btn-back-home" href="https://monoarfadam-bmi.github.io/Helwa_Group/">
             ← Kembali ke Home
           </a>
+          <div id="netStatusPill" class="pwa-pill" aria-live="polite">
+            <span class="pwa-pill-dot"></span>
+            <span id="netStatusText">Online</span>
+          </div>
+        </div>
+
+        <div id="updateBanner" class="update-banner" role="region" aria-label="Pembaruan aplikasi">
+          <span>Versi PWA baru tersedia.</span>
+          <button id="reloadSwBtn" class="btn-update" type="button">Muat Ulang</button>
+        </div>
+
+        <div id="installBanner" class="install-banner" role="region" aria-label="Instal aplikasi">
+          <span>Pasang Helwa Finance di perangkat Anda.</span>
+          <button id="installAppBtn" class="btn-install" type="button">Instal</button>
         </div>
 
         <div class="brand">
@@ -399,7 +513,10 @@
           <div class="message" id="loginMessage" role="status" aria-live="polite"></div>
         </form>
 
-        <p class="muted">© 2026 Helwa Group · Internal Finance Access</p>
+        <p class="muted">
+          <span>© 2026 Helwa Group · Internal Finance Access</span>
+          <span id="displayModeLabel">Browser</span>
+        </p>
       </div>
     </section>
   </div>
@@ -418,10 +535,12 @@
       swPath: "./sw-helwa.js",
       swScope: "./",
       requestTimeoutMs: 25000,
+      sessionTtlMs: 12 * 60 * 60 * 1000,
       allowAutoRedirectFromSession: false
     });
 
     const POS_SESSION_KEY = "helwa_pos_session_v1";
+    const LAST_USER_KEY = "helwa_last_username_v1";
 
     const ROLE_ALLOWED_PAGES = {
       admin: ["home", "dashboard", "mutasihelwamart", "useradd", "aruskas", "labarugi", "neraca"],
@@ -438,6 +557,8 @@
     };
 
     let isSubmittingLogin = false;
+    let deferredInstallPrompt = null;
+    let waitingServiceWorker = null;
 
     function setLoginMessage(text, type) {
       const msg = document.getElementById("loginMessage");
@@ -452,8 +573,8 @@
       const btn = document.getElementById("loginBtn");
       isSubmittingLogin = false;
       if (!btn) return;
-      btn.disabled = false;
-      btn.textContent = "Masuk ke laporan →";
+      btn.disabled = !navigator.onLine;
+      btn.textContent = navigator.onLine ? "Masuk ke laporan →" : "Menunggu koneksi...";
     }
 
     function togglePasswordVisibility() {
@@ -463,6 +584,35 @@
       const isHidden = input.type === "password";
       input.type = isHidden ? "text" : "password";
       toggleBtn.textContent = isHidden ? "Sembunyi" : "Lihat";
+    }
+
+    function syncNetworkState() {
+      const online = navigator.onLine;
+      const pill = document.getElementById("netStatusPill");
+      const text = document.getElementById("netStatusText");
+      const btn = document.getElementById("loginBtn");
+
+      if (pill) pill.classList.toggle("is-offline", !online);
+      if (text) text.textContent = online ? "Online" : "Offline";
+      if (!isSubmittingLogin && btn) {
+        btn.disabled = !online;
+        btn.textContent = online ? "Masuk ke laporan →" : "Offline — Hubungkan Internet";
+      }
+      if (!online) {
+        setLoginMessage("Perangkat sedang offline. Login membutuhkan koneksi ke server.", "error");
+      } else {
+        const msg = document.getElementById("loginMessage");
+        if (msg && msg.textContent.includes("offline")) setLoginMessage("", "");
+      }
+    }
+
+    function syncDisplayModeLabel() {
+      const el = document.getElementById("displayModeLabel");
+      if (!el) return;
+      const isStandalone =
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true;
+      el.textContent = isStandalone ? "PWA Standalone" : "Browser";
     }
 
     function attachLogoImage(container, fallbackHtml) {
@@ -492,6 +642,8 @@
 
       attachLogoImage(art, '<span style="font-weight:900;font-size:32px;color:#062f63;">HG</span>');
       attachLogoImage(card, '<span class="brand-mark">HG</span>');
+
+      if (!navigator.onLine) return;
 
       try {
         const res = await fetch(PWA_AUTH_CONFIG.brandLogoPath, { cache: "no-store" });
@@ -589,7 +741,19 @@
       } catch (_) {}
     }
 
-    // Fallback JSONP (bebas CORS di GitHub Pages -> Apps Script)
+    function pruneExpiredSession_() {
+      try {
+        const raw = sessionStorage.getItem(POS_SESSION_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || (parsed.expires_at && Date.now() > Number(parsed.expires_at))) {
+          clearStoredSession_();
+        }
+      } catch (_) {
+        clearStoredSession_();
+      }
+    }
+
     function loginViaJsonp(username, password) {
       return new Promise((resolve, reject) => {
         const cbName = "__helwaLoginCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
@@ -683,9 +847,11 @@
         : (ROLE_ALLOWED_PAGES[roleKey] || ROLE_ALLOWED_PAGES.staff);
 
       try {
+        localStorage.setItem(LAST_USER_KEY, userObj.username);
         sessionStorage.setItem("helwa_user", JSON.stringify(userObj));
         sessionStorage.setItem("helwa_allowed_pages", JSON.stringify(allowedPages));
         if (res.token) {
+          const now = Date.now();
           sessionStorage.setItem("helwa_token", String(res.token));
           sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
             outlet_id: res.outlet_id || PWA_AUTH_CONFIG.outlet_id,
@@ -693,19 +859,25 @@
             role: userObj.role,
             roleKey,
             token: String(res.token),
-            login_at: Date.now(),
-            expires_at: Date.now() + 12 * 60 * 60 * 1000
+            login_at: now,
+            expires_at: now + PWA_AUTH_CONFIG.sessionTtlMs
           }));
         }
       } catch (_) {}
 
       setLoginMessage("Login berhasil, mengalihkan...", "success");
-      navigateTop(resolveRedirectUrl(res, userObj));
+      const targetUrl = resolveRedirectUrl(res, userObj);
+      setTimeout(() => navigateTop(targetUrl), 120);
     }
 
     async function handleLogin(e) {
       e.preventDefault();
       if (isSubmittingLogin) return;
+
+      if (!navigator.onLine) {
+        syncNetworkState();
+        return;
+      }
 
       const btn = document.getElementById("loginBtn");
       const usernameEl = document.getElementById("username");
@@ -740,7 +912,6 @@
         return;
       }
 
-      // 1) Coba fetch POST dulu, 2) Jika kena Failed to fetch / CORS, otomatis pakai JSONP GET
       try {
         const res = await loginViaFetch(username, password);
         handleLoginResponse(res, username);
@@ -755,19 +926,110 @@
       }
     }
 
+    function initPwaInstallPrompt() {
+      const banner = document.getElementById("installBanner");
+      const installBtn = document.getElementById("installAppBtn");
+
+      window.addEventListener("beforeinstallprompt", (event) => {
+        event.preventDefault();
+        deferredInstallPrompt = event;
+        if (banner) banner.classList.add("is-visible");
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener("click", async () => {
+          if (!deferredInstallPrompt) return;
+          installBtn.disabled = true;
+          deferredInstallPrompt.prompt();
+          try {
+            await deferredInstallPrompt.userChoice;
+          } finally {
+            deferredInstallPrompt = null;
+            installBtn.disabled = false;
+            if (banner) banner.classList.remove("is-visible");
+          }
+        });
+      }
+
+      window.addEventListener("appinstalled", () => {
+        deferredInstallPrompt = null;
+        if (banner) banner.classList.remove("is-visible");
+        syncDisplayModeLabel();
+      });
+    }
+
+    function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+
+      const updateBanner = document.getElementById("updateBanner");
+      const reloadBtn = document.getElementById("reloadSwBtn");
+
+      if (reloadBtn) {
+        reloadBtn.addEventListener("click", () => {
+          if (waitingServiceWorker) {
+            waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+          } else {
+            window.location.reload();
+          }
+        });
+      }
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(PWA_AUTH_CONFIG.swPath, {
+            scope: PWA_AUTH_CONFIG.swScope
+          });
+
+          if (reg.waiting) {
+            waitingServiceWorker = reg.waiting;
+            if (updateBanner) updateBanner.classList.add("is-visible");
+          }
+
+          reg.addEventListener("updatefound", () => {
+            const incoming = reg.installing;
+            if (!incoming) return;
+            incoming.addEventListener("statechange", () => {
+              if (incoming.state === "installed" && navigator.serviceWorker.controller) {
+                waitingServiceWorker = incoming;
+                if (updateBanner) updateBanner.classList.add("is-visible");
+              }
+            });
+          });
+        } catch (_) {}
+      });
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
+      pruneExpiredSession_();
+
       const backBtn = document.getElementById("backToHomeBtn");
       if (backBtn) backBtn.href = PWA_AUTH_CONFIG.homeUrl;
+
+      try {
+        const savedUser = localStorage.getItem(LAST_USER_KEY);
+        const usernameEl = document.getElementById("username");
+        if (savedUser && usernameEl && !usernameEl.value) {
+          usernameEl.value = savedUser;
+        }
+      } catch (_) {}
+
+      syncNetworkState();
+      syncDisplayModeLabel();
       mountBrandLogos();
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register(PWA_AUTH_CONFIG.swPath, { scope: PWA_AUTH_CONFIG.swScope })
-          .catch(() => {});
-      });
-    }
+    window.addEventListener("online", syncNetworkState);
+    window.addEventListener("offline", syncNetworkState);
+
+    initPwaInstallPrompt();
+    initServiceWorker();
   </script>
 </body>
 </html>

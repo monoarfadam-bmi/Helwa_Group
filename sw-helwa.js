@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v23";
+const CACHE_NAME = "pos-helwa-v24";
 const ASSETS = [
   "./",
   "./index.html",
@@ -9,30 +9,50 @@ const OPTIONAL_ASSETS = [
   "./BrandLogopwa.html",
   "./Login.html",
   "./Loginpwa.html",
-  "./Dashboardpwa.html"
+  "./Dashboardpwa.html",
+  "./ArusKaspwa.html",
+  "./LabaRugipwa.html",
+  "./Neracapwa.html",
+  "./Userpwa.html",
+  "./Mutasipwa.html"
 ];
+
+const ROUTE_ALIAS_MAP = Object.freeze({
+  "/login.html": "./Login.html",
+  "/loginpwa.html": "./Loginpwa.html",
+  "/dashboardpwa.html": "./Dashboardpwa.html",
+  "/aruskaspwa.html": "./ArusKaspwa.html",
+  "/labarugipwa.html": "./LabaRugipwa.html",
+  "/neracapwa.html": "./Neracapwa.html",
+  "/userpwa.html": "./Userpwa.html",
+  "/mutasipwa.html": "./Mutasipwa.html",
+  "/index.html": "./index.html",
+  "/brandlogo.html": "./BrandLogo.html",
+  "/brandlogopwa.html": "./BrandLogopwa.html"
+});
 
 function baseOriginUrl_(relPath) {
   return new URL(relPath, self.location.origin).href;
 }
 
-function normalizeAssetKey_(pathOrUrl) {
+function canonicalPageUrl_(pathOrUrl) {
   const raw = String(pathOrUrl || "").trim();
   if (!raw) return baseOriginUrl_("./index.html");
   try {
     const url = new URL(raw, self.location.origin);
     const pathname = url.pathname.toLowerCase();
     if (pathname.endsWith("/")) return baseOriginUrl_("./index.html");
-    if (pathname.endsWith("/login.html")) return baseOriginUrl_("./Login.html");
-    if (pathname.endsWith("/loginpwa.html")) return baseOriginUrl_("./Loginpwa.html");
-    if (pathname.endsWith("/dashboardpwa.html")) return baseOriginUrl_("./Dashboardpwa.html");
-    if (pathname.endsWith("/index.html")) return baseOriginUrl_("./index.html");
-    if (pathname.endsWith("/brandlogo.html")) return baseOriginUrl_("./BrandLogo.html");
-    if (pathname.endsWith("/brandlogopwa.html")) return baseOriginUrl_("./BrandLogopwa.html");
-    return url.href;
+    for (const [suffix, target] of Object.entries(ROUTE_ALIAS_MAP)) {
+      if (pathname.endsWith(suffix)) return baseOriginUrl_(target);
+    }
+    return new URL(url.pathname, self.location.origin).href;
   } catch (_) {
     return raw;
   }
+}
+
+function normalizeAssetKey_(pathOrUrl) {
+  return canonicalPageUrl_(pathOrUrl);
 }
 
 self.addEventListener("message", (event) => {
@@ -120,13 +140,7 @@ async function putCacheSafe_(request, cacheKey = request) {
 }
 
 function resolveNavCacheKey_(url) {
-  const pathname = (url.pathname || "/").toLowerCase();
-  if (pathname.endsWith("/")) return baseOriginUrl_("./index.html");
-  if (pathname.endsWith("/login.html")) return baseOriginUrl_("./Login.html");
-  if (pathname.endsWith("/loginpwa.html")) return baseOriginUrl_("./Loginpwa.html");
-  if (pathname.endsWith("/dashboardpwa.html")) return baseOriginUrl_("./Dashboardpwa.html");
-  if (pathname.endsWith("/index.html")) return baseOriginUrl_("./index.html");
-  return new URL(pathname, self.location.origin).href;
+  return canonicalPageUrl_(url);
 }
 
 self.addEventListener("fetch", (event) => {

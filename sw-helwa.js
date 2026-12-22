@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v18";
+const CACHE_NAME = "pos-helwa-v19";
 const ASSETS = [
   "./",
   "./index.html",
@@ -17,7 +17,7 @@ self.addEventListener("install", (event) => {
       await Promise.all(
         OPTIONAL_ASSETS.map(async (asset) => {
           try {
-            const res = await fetch(asset, { cache: "no-cache" });
+            const res = await fetch(asset, { cache: "reload" });
             if (res && res.ok && res.type !== "opaque") {
               await cache.put(asset, res.clone());
             }
@@ -32,16 +32,22 @@ self.addEventListener("install", (event) => {
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => key.startsWith("pos-helwa-") && key !== CACHE_NAME)
-            .map((key) => caches.delete(key))
-        )
-      )
-      .then(() => self.clients.claim())
+    (async () => {
+      if (self.registration && self.registration.navigationPreload) {
+        try {
+          await self.registration.navigationPreload.enable();
+        } catch (_) {}
+      }
+
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key.startsWith("pos-helwa-") && key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -88,6 +94,16 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       (async () => {
         const navKey = resolveNavCacheKey_(url);
+
+        try {
+          const preloadRes = await event.preloadResponse;
+          if (preloadRes && preloadRes.ok && preloadRes.type !== "opaque") {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(navKey, preloadRes.clone());
+            return preloadRes;
+          }
+        } catch (_) {}
+
         const networkRes = await putCacheSafe_(request, navKey);
         if (networkRes) return networkRes;
 

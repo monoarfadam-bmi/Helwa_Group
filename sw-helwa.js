@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v22";
+const CACHE_NAME = "pos-helwa-v23";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,8 +6,10 @@ const ASSETS = [
 ];
 const OPTIONAL_ASSETS = [
   "./BrandLogo.html",
+  "./BrandLogopwa.html",
   "./Login.html",
-  "./Loginpwa.html"
+  "./Loginpwa.html",
+  "./Dashboardpwa.html"
 ];
 
 function baseOriginUrl_(relPath) {
@@ -23,8 +25,10 @@ function normalizeAssetKey_(pathOrUrl) {
     if (pathname.endsWith("/")) return baseOriginUrl_("./index.html");
     if (pathname.endsWith("/login.html")) return baseOriginUrl_("./Login.html");
     if (pathname.endsWith("/loginpwa.html")) return baseOriginUrl_("./Loginpwa.html");
+    if (pathname.endsWith("/dashboardpwa.html")) return baseOriginUrl_("./Dashboardpwa.html");
     if (pathname.endsWith("/index.html")) return baseOriginUrl_("./index.html");
     if (pathname.endsWith("/brandlogo.html")) return baseOriginUrl_("./BrandLogo.html");
+    if (pathname.endsWith("/brandlogopwa.html")) return baseOriginUrl_("./BrandLogopwa.html");
     return url.href;
   } catch (_) {
     return raw;
@@ -120,6 +124,7 @@ function resolveNavCacheKey_(url) {
   if (pathname.endsWith("/")) return baseOriginUrl_("./index.html");
   if (pathname.endsWith("/login.html")) return baseOriginUrl_("./Login.html");
   if (pathname.endsWith("/loginpwa.html")) return baseOriginUrl_("./Loginpwa.html");
+  if (pathname.endsWith("/dashboardpwa.html")) return baseOriginUrl_("./Dashboardpwa.html");
   if (pathname.endsWith("/index.html")) return baseOriginUrl_("./index.html");
   return new URL(pathname, self.location.origin).href;
 }

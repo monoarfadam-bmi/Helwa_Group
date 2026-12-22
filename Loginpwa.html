@@ -152,14 +152,14 @@
       font-size: 0.85rem;
       font-family: inherit;
       color: #0f172a;
-      background: rgba(255, 255, 255, 0.82);
+      background: rgba(255, 255, 255, 0.84);
       backdrop-filter: blur(2px);
       transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
     }
     .form-group input:focus {
       outline: none;
       border-color: #0b5ed7;
-      background: rgba(255, 255, 255, 0.96);
+      background: rgba(255, 255, 255, 0.97);
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
     }
     .captcha-box {
@@ -167,7 +167,7 @@
       padding: 10px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      background: rgba(248, 250, 252, 0.88);
+      background: rgba(248, 250, 252, 0.9);
     }
     .captcha-label {
       display: block;
@@ -188,13 +188,13 @@
       border-radius: 8px;
       font-size: 0.85rem;
       color: #0f172a;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
     }
     .captcha-refresh {
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
       font-weight: 700;
       cursor: pointer;
@@ -269,31 +269,31 @@
       <h2 class="login-title" id="cardTitle">Masuk ke Sistem</h2>
       <p class="login-subtitle" id="cardSubtitle">Gunakan akun resmi yang terdaftar.</p>
 
-      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+      <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off" novalidate>
         <div class="form-group">
           <label for="username">Username / Email</label>
-          <input type="text" id="username" name="username" autocomplete="username" required>
+          <input type="text" id="username" name="username" value="" placeholder="Masukkan username atau email" autocomplete="off" required>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <input type="password" id="password" name="password" value="" placeholder="Masukkan password" autocomplete="new-password" required>
         </div>
         <button type="submit" class="btn-login" id="btnSubmit">Masuk</button>
         <div class="msg-error" id="errorBox" role="status" aria-live="polite"></div>
       </form>
 
-      <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;" novalidate>
+      <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;" autocomplete="off" novalidate>
         <div class="form-group">
           <label for="regEmail">Email Akun</label>
-          <input type="email" id="regEmail" name="regEmail" placeholder="nama@helwagroup.id" autocomplete="email" required>
+          <input type="email" id="regEmail" name="regEmail" value="" placeholder="nama@helwagroup.id" autocomplete="off" required>
         </div>
         <div class="form-group">
           <label for="regName">Nama Lengkap</label>
-          <input type="text" id="regName" name="regName" placeholder="Contoh: Budi Santoso" required>
+          <input type="text" id="regName" name="regName" value="" placeholder="Nama lengkap" autocomplete="off" required>
         </div>
         <div class="form-group">
           <label for="regPassword">Password (min. 6 karakter)</label>
-          <input type="password" id="regPassword" name="regPassword" autocomplete="new-password" required>
+          <input type="password" id="regPassword" name="regPassword" value="" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
         </div>
 
         <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" style="display:none;">
@@ -581,6 +581,11 @@
       }
     }
 
+    function isUnknownActionMessage(msg) {
+      const s = String(msg || "").toLowerCase();
+      return s.includes("tidak dikenali") || s.includes("tidak dikenal") || s.includes("unknown action");
+    }
+
     function applyLoginResult(res, username) {
       const status = String((res && res.status) || "").toLowerCase();
       if (status === "pending") {
@@ -666,7 +671,10 @@
       }
 
       try {
-        const res = await callApi("login", { username, password });
+        let res = await callApi("login", { username, password });
+        if (res && res.ok === false && isUnknownActionMessage(res.message || res.error)) {
+          res = await callApi("verifyLogin", { username, password });
+        }
         applyLoginResult(res, username);
       } catch (err) {
         showMessage((err && err.message) || "Terjadi kesalahan koneksi.");
@@ -709,19 +717,29 @@
       btn.disabled = true;
       btn.textContent = "Mengajukan...";
 
+      const regPayload = {
+        email,
+        username: email,
+        nama: name,
+        name,
+        password,
+        status: "pending",
+        storage: "PropertiesService",
+        website,
+        captchaToken: human.captchaToken,
+        captchaAnswer: human.captchaAnswer
+      };
+
       try {
-        const res = await callApi("request_access", {
-          email,
-          username: email,
-          nama: name,
-          name,
-          password,
-          status: "pending",
-          storage: "PropertiesService",
-          website,
-          captchaToken: human.captchaToken,
-          captchaAnswer: human.captchaAnswer
-        });
+        const actions = ["request_access", "register", "ajukan_akses"];
+        let res = null;
+        for (const act of actions) {
+          res = await callApi(act, regPayload);
+          if (!res || res.ok !== false || !isUnknownActionMessage(res.message || res.error)) {
+            break;
+          }
+        }
+
         resetRegisterBtn();
         generateCaptcha();
         if (!res || res.ok === false) {
@@ -799,9 +817,11 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       try {
-        const savedUser = localStorage.getItem(LAST_USER_KEY);
+        localStorage.removeItem(LAST_USER_KEY);
         const uEl = document.getElementById("username");
-        if (savedUser && uEl && !uEl.value) uEl.value = savedUser;
+        const pEl = document.getElementById("password");
+        if (uEl) uEl.value = "";
+        if (pEl) pEl.value = "";
       } catch (_) {}
       syncCardWatermarkLogo();
       generateCaptcha();

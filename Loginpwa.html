@@ -53,7 +53,7 @@
       position: relative;
       background: linear-gradient(150deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 58%, var(--helwa-blue-mid) 100%);
       color: #ffffff;
-      padding: 228px 36px 44px;
+      padding: 210px 36px 44px;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -75,32 +75,34 @@
 
     .auth-art-logo {
       position: absolute;
-      top: 38px;
+      top: 34px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 2;
-      display: inline-flex;
+      width: 124px;
+      height: 124px;
+      border-radius: 50%;
+      border: 3px solid var(--helwa-gold);
+      background: #ffffff;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.22);
+      display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: none;
-      background: transparent;
+      overflow: hidden;
     }
 
     .auth-art-logo img,
     .auth-art-logo svg {
-      max-width: 180px;
-      max-height: 150px;
-      width: auto;
-      height: auto;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
-      opacity: 0.96;
-      border-radius: 50%;
     }
 
     .auth-art-copy {
       position: relative;
       z-index: 2;
-      margin-top: 36px;
+      margin-top: 24px;
     }
 
     .auth-art .eyebrow {
@@ -179,37 +181,31 @@
     }
 
     .brand-logo-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 2px solid var(--helwa-gold);
+      background: var(--helwa-blue-dark);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      background: transparent;
-      min-height: 40px;
+      overflow: hidden;
+      flex-shrink: 0;
     }
 
     .brand-logo-slot img,
     .brand-logo-slot svg {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
       display: block;
-      border: 2px solid var(--helwa-gold);
     }
 
     .brand-mark {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      overflow: hidden;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      background: var(--helwa-blue-dark);
       color: var(--helwa-gold);
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 800;
-      border: 2px solid var(--helwa-gold);
+      letter-spacing: 0.04em;
     }
 
     .auth-card .eyebrow {
@@ -318,12 +314,14 @@
     @media (max-width: 860px) {
       .auth-wrap { grid-template-columns: 1fr; }
       .auth-art {
-        min-height: 310px;
-        padding: 206px 24px 28px;
+        min-height: 290px;
+        padding: 168px 24px 28px;
       }
-      .auth-art-logo { top: 28px; }
-      .auth-art-logo img,
-      .auth-art-logo svg { max-width: 120px; max-height: 108px; }
+      .auth-art-logo {
+        top: 24px;
+        width: 104px;
+        height: 104px;
+      }
       .auth-panel { padding: 26px 20px; }
     }
   </style>
@@ -332,7 +330,9 @@
 <body>
   <div class="auth-wrap">
     <section class="auth-art">
-      <div id="artBrandLogo" class="auth-art-logo" aria-hidden="true"></div>
+      <div id="artBrandLogo" class="auth-art-logo" aria-hidden="true">
+        <span style="font-weight:900;font-size:32px;color:#062f63;">HG</span>
+      </div>
 
       <div class="auth-art-copy">
         <div class="eyebrow">Finance &amp; Cash Flow System</div>
@@ -354,7 +354,7 @@
 
         <div class="brand">
           <div id="cardBrandLogo" class="brand-logo-slot">
-            <div class="brand-mark">HG</div>
+            <span class="brand-mark">HG</span>
           </div>
           <div class="brand-name">Helwa Group</div>
         </div>
@@ -370,7 +370,7 @@
               id="username"
               name="username"
               autocomplete="username"
-              placeholder="Masukkan username"
+              placeholder="contoh: admin@helwa"
               required>
           </div>
 
@@ -405,7 +405,10 @@
   </div>
 
   <script>
-    const SERVER_LOGO_URL = "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400";
+    const LOGO_URLS = [
+      "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400",
+      "https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK"
+    ];
 
     const PWA_AUTH_CONFIG = Object.freeze({
       outlet_id: "helwa",
@@ -462,45 +465,41 @@
       toggleBtn.textContent = isHidden ? "Sembunyi" : "Lihat";
     }
 
-    function renderFallbackLogos() {
-      const art = document.getElementById("artBrandLogo");
-      const card = document.getElementById("cardBrandLogo");
-
-      if (art && !art.querySelector("img, svg")) {
-        const img = document.createElement("img");
-        img.src = SERVER_LOGO_URL;
-        img.alt = "Helwa Group";
-        img.referrerPolicy = "no-referrer";
-        img.addEventListener("error", () => { img.style.display = "none"; });
-        art.innerHTML = "";
-        art.appendChild(img);
-      }
-
-      if (card) {
-        const img = document.createElement("img");
-        img.src = SERVER_LOGO_URL;
-        img.alt = "Helwa Group";
-        img.referrerPolicy = "no-referrer";
-        img.addEventListener("error", () => {
-          card.innerHTML = '<div class="brand-mark">HG</div>';
-        });
-        card.innerHTML = "";
-        card.appendChild(img);
-      }
+    function attachLogoImage(container, fallbackHtml) {
+      if (!container) return;
+      let idx = 0;
+      const img = document.createElement("img");
+      img.alt = "Helwa Group";
+      img.referrerPolicy = "no-referrer";
+      img.onload = () => {
+        container.innerHTML = "";
+        container.appendChild(img);
+      };
+      img.onerror = () => {
+        idx += 1;
+        if (idx < LOGO_URLS.length) {
+          img.src = LOGO_URLS[idx];
+        } else {
+          container.innerHTML = fallbackHtml;
+        }
+      };
+      img.src = LOGO_URLS[0];
     }
 
     async function mountBrandLogos() {
-      renderFallbackLogos();
+      const art = document.getElementById("artBrandLogo");
+      const card = document.getElementById("cardBrandLogo");
+
+      attachLogoImage(art, '<span style="font-weight:900;font-size:32px;color:#062f63;">HG</span>');
+      attachLogoImage(card, '<span class="brand-mark">HG</span>');
+
       try {
         const res = await fetch(PWA_AUTH_CONFIG.brandLogoPath, { cache: "no-store" });
         if (!res.ok) return;
         const html = (await res.text()).trim();
         if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
-
-        ["artBrandLogo", "cardBrandLogo"].forEach((id) => {
-          const el = document.getElementById(id);
-          if (el) el.innerHTML = html;
-        });
+        if (art) art.innerHTML = html;
+        if (card) card.innerHTML = html;
       } catch (_) {}
     }
 
@@ -590,16 +589,48 @@
       } catch (_) {}
     }
 
-    async function parseAppsScriptJson_(res) {
-      const text = await res.text();
-      try {
-        return JSON.parse(text);
-      } catch (_) {
-        const snippet = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
-        throw new Error(
-          "Respon server bukan JSON (" + (snippet || "kosong") + "). Pastikan Apps Script sudah Deploy ulang (New version) dengan akses 'Anyone' dan memiliki fungsi doPost."
-        );
-      }
+    // Fallback JSONP (bebas CORS di GitHub Pages -> Apps Script)
+    function loginViaJsonp(username, password) {
+      return new Promise((resolve, reject) => {
+        const cbName = "__helwaLoginCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let done = false;
+
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+
+        const timer = setTimeout(() => {
+          if (done) return;
+          cleanup();
+          reject(new Error("Koneksi ke server Apps Script timeout. Periksa jaringan atau deployment."));
+        }, PWA_AUTH_CONFIG.requestTimeoutMs);
+
+        window[cbName] = (data) => {
+          if (done) return;
+          cleanup();
+          resolve(data);
+        };
+
+        const url = new URL(PWA_AUTH_CONFIG.apiEndpoint);
+        url.searchParams.set("action", "login");
+        url.searchParams.set("username", username);
+        url.searchParams.set("password", password);
+        url.searchParams.set("callback", cbName);
+        url.searchParams.set("_ts", String(Date.now()));
+
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => {
+          if (done) return;
+          cleanup();
+          reject(new Error("Gagal terhubung ke server Apps Script. Pastikan URL deployment benar dan akses 'Anyone'."));
+        };
+        document.head.appendChild(script);
+      });
     }
 
     async function loginViaFetch(username, password) {
@@ -623,16 +654,8 @@
           })
         });
 
-        const data = await parseAppsScriptJson_(res);
-        if (!res.ok) {
-          throw new Error((data && (data.error || data.message)) || `HTTP ${res.status}`);
-        }
-        return data;
-      } catch (err) {
-        if (err && err.name === "AbortError") {
-          throw new Error("Koneksi ke server melebihi batas waktu. Coba lagi.");
-        }
-        throw err;
+        const text = await res.text();
+        return JSON.parse(text);
       } finally {
         clearTimeout(timer);
       }
@@ -717,37 +740,25 @@
         return;
       }
 
+      // 1) Coba fetch POST dulu, 2) Jika kena Failed to fetch / CORS, otomatis pakai JSONP GET
       try {
         const res = await loginViaFetch(username, password);
         handleLoginResponse(res, username);
-      } catch (err) {
-        setLoginMessage((err && err.message) || "Koneksi ke server gagal.", "error");
-        resetLoginButton();
-      }
-    }
-
-    function checkExistingSessionRedirect_() {
-      if (!PWA_AUTH_CONFIG.allowAutoRedirectFromSession) return;
-      try {
-        const params = new URLSearchParams(window.location.search || "");
-        if (params.get("relogin") === "1") return;
-        const rawUser = sessionStorage.getItem("helwa_user");
-        const rawToken = sessionStorage.getItem("helwa_token");
-        if (rawUser && rawToken) {
-          const u = JSON.parse(rawUser);
-          if (u && u.username) {
-            const defaultPage = ROLE_DEFAULT_PAGE[normalizeRoleKey(u.roleKey || u.role)] || "mutasihelwamart";
-            navigateTop(buildPageUrl(defaultPage, rawToken));
-          }
+      } catch (_) {
+        try {
+          const jsonpRes = await loginViaJsonp(username, password);
+          handleLoginResponse(jsonpRes, username);
+        } catch (err) {
+          setLoginMessage((err && err.message) || "Koneksi ke server gagal.", "error");
+          resetLoginButton();
         }
-      } catch (_) {}
+      }
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       const backBtn = document.getElementById("backToHomeBtn");
       if (backBtn) backBtn.href = PWA_AUTH_CONFIG.homeUrl;
       mountBrandLogos();
-      checkExistingSessionRedirect_();
     });
 
     if ("serviceWorker" in navigator) {

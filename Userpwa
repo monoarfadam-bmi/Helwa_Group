@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Manajemen User — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-gold: #f2c400;
+      --helwa-bg: #eef4fb;
+      --helwa-border: #d3e1f1;
+      --helwa-text: #0f2238;
+      --helwa-muted: #526882;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+      margin: 0;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(11, 79, 162, 0.10), transparent 40%),
+        radial-gradient(circle at 92% 90%, rgba(242, 196, 0, 0.12), transparent 38%),
+        var(--helwa-bg);
+      color: var(--helwa-text);
+      min-height: 100dvh;
+    }
+
+    .page-wrap { max-width: 960px; margin: 0 auto; }
+
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #f2dc79;
+      color: #7c5800;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .update-banner.show { display: flex; }
+    .update-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      background: #b45309;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(6, 47, 99, 0.22);
+    }
+
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 15px;
+      color: #ffffff;
+      text-decoration: none;
+    }
+
+    .brand-logo-wrap {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-logo-wrap img, .brand-logo-wrap svg { max-width: 100%; max-height: 100%; object-fit: contain; }
+
+    .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #137333;
+    }
+    .net-pill.offline { background: #fef2f2; color: #b42318; }
+
+    .user-name-chip { font-size: 12px; font-weight: 800; color: #ffffff; }
+    .role-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .nav-btn-gold { background: var(--helwa-gold); color: var(--helwa-blue-dark); border-color: var(--helwa-gold); }
+
+    .card {
+      background: #ffffff;
+      padding: 22px;
+      border-radius: 14px;
+      border: 1px solid var(--helwa-border);
+      box-shadow: 0 8px 24px rgba(15, 34, 56, 0.08);
+    }
+
+    .header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    h3 { margin: 0; color: var(--helwa-blue-dark); font-size: 19px; font-weight: 800; }
+    .hint { font-size: 12px; color: var(--helwa-muted); font-weight: 600; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; margin-top: 12px; font-size: 12px; font-weight: 700; color: var(--helwa-blue-dark); }
+
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      margin-top: 5px;
+      border: 1px solid var(--helwa-border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--helwa-text);
+      background: #fbfdff;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      margin-top: 14px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      padding: 7px 12px;
+      border: 1px solid var(--helwa-border);
+      border-radius: 8px;
+      background: #f0f6fd;
+      color: var(--helwa-blue-dark);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn-del {
+      padding: 5px 10px;
+      border: 1px solid #f5bcbc;
+      border-radius: 6px;
+      background: #fee2e2;
+      color: #b42318;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-del:hover { background: #fecaca; }
+    .btn-del:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    #statusBox { margin-top: 10px; font-size: 13px; font-weight: 700; }
+    .ok { color: #15803d; }
+    .err { color: #b42318; }
+
+    .table-wrap {
+      margin-top: 18px;
+      overflow-x: auto;
+      border: 1px solid var(--helwa-border);
+      border-radius: 10px;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      padding: 9px 10px;
+      text-align: left;
+      background: #f3f7fd;
+      color: var(--helwa-blue-dark);
+      border-bottom: 1px solid var(--helwa-border);
+      white-space: nowrap;
+    }
+    td { padding: 9px 10px; border-bottom: 1px solid #edf2f8; white-space: nowrap; }
+    .muted { padding: 14px; text-align: center; color: var(--helwa-muted); }
+
+    .locked-box {
+      padding: 18px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 47, 99, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid var(--helwa-border);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(6, 47, 99, 0.25);
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+    @media (max-width: 640px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="update-banner" id="updateBanner">
+      <span>Versi PWA baru tersedia.</span>
+      <button class="update-btn" id="reloadSwBtn" type="button">Muat Ulang</button>
+    </div>
+
+    <nav class="nav-bar">
+      <a class="nav-brand" href="#" onclick="goPage('mutasipwa');return false;">
+        <span class="brand-logo-wrap" data-brand-slot="nav">
+          <span style="font-size:12px;font-weight:800;color:#fff;">HG</span>
+        </span>
+        <span>Helwa Group</span>
+      </a>
+      <div class="nav-actions">
+        <span class="net-pill" id="netPill">● Online</span>
+        <span class="user-name-chip" id="userNameBadge">User</span>
+        <span class="role-chip" id="roleBadge">Role: -</span>
+        <button type="button" class="nav-btn" onclick="goPage('mutasipwa')">Mutasi</button>
+        <button type="button" class="nav-btn" id="btnNavDashboard" onclick="goPage('dashboardpwa')">Dashboard</button>
+        <button type="button" class="nav-btn nav-btn-gold" onclick="doLogout()">Keluar</button>
+      </div>
+    </nav>
+
+    <div class="card">
+      <div class="header-row">
+        <div>
+          <h3>Manajemen User (Daftar Akun by Email)</h3>
+          <div class="hint">Verifikasi role (Admin, Spv, Staff, Cashier) &amp; simpan akun ke PropertiesService (sheet User).</div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="btnVerifyAdmin">Verifikasi Admin</button>
+          <button type="button" class="btn-secondary" id="btnRefreshUsers">↻ Refresh</button>
+        </div>
+      </div>
+
+      <div id="nonAdminNotice" class="locked-box" style="display:none;">
+        Akses ditolak. Halaman Manajemen User hanya dapat diakses oleh <strong>Admin</strong>.
+      </div>
+
+      <div id="adminPanel" style="display:none;">
+        <form id="addUserForm" novalidate>
+          <div class="grid-2">
+            <div>
+              <label for="email">Email Akun (Wajib)</label>
+              <input type="email" id="email" placeholder="contoh: budi@helwagroup.id" autocomplete="email" required>
+            </div>
+            <div>
+              <label for="password">Password</label>
+              <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="role">Role (Terverifikasi)</label>
+              <select id="role" required>
+                <option value="Admin">Admin</option>
+                <option value="Spv">Spv</option>
+                <option value="Staff">Staff</option>
+                <option value="Cashier">Cashier</option>
+              </select>
+            </div>
+            <div>
+              <label for="nama">Nama Lengkap</label>
+              <input type="text" id="nama" placeholder="Contoh: Budi Santoso">
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div>
+              <label for="pic">PIC Finance (untuk Staff/Cashier)</label>
+              <input type="text" id="pic" placeholder="Contoh: Budi">
+            </div>
+            <div>
+              <label for="redirect">Halaman Awal (opsional)</label>
+              <select id="redirect">
+                <option value="">Otomatis sesuai role</option>
+                <option value="dashboardpwa">Dashboard</option>
+                <option value="mutasipwa">Mutasi</option>
+                <option value="aruskaspwa">Arus Kas</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" id="btnAddUser" class="btn-primary">+ Daftarkan &amp; Simpan ke PropertiesService</button>
+          <div id="statusBox" role="status" aria-live="polite"></div>
+        </form>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>Email / Username</th>
+                <th>Role</th>
+                <th>Nama</th>
+                <th>PIC Finance</th>
+                <th>Storage</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="userTbody">
+              <tr><td colspan="7" class="muted">Memuat daftar user...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Verifikasi Role Admin -->
+  <div id="adminAuthModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <h4 style="margin:0 0 6px;color:var(--helwa-blue-dark);">Verifikasi Role Admin</h4>
+      <div class="hint">Masukkan email/username dan password Admin untuk melanjutkan.</div>
+      <form id="adminAuthForm" novalidate>
+        <label for="authUsername">Email / Username Admin</label>
+        <input type="text" id="authUsername" required autocomplete="username">
+        <label for="authPassword">Password</label>
+        <input type="password" id="authPassword" required autocomplete="current-password">
+        <div id="authStatus" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCancelAuth">Batal</button>
+          <button type="submit" class="btn-primary" id="btnConfirmAuth" style="margin-top:0;">Verifikasi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PWA_USER_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      brandLogoPath: "./BrandLogopwa.html",
+      loginUrl: "./Loginpwa.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      requestTimeoutMs: 25000
+    });
+
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
+    const USERS_CACHE_KEY = "helwa_users_cache_v1";
+    const VALID_ROLES = ["Admin", "Spv", "Staff", "Cashier"];
+
+    let isAdminVerified = false;
+    let isSubmittingUser = false;
+    let isDeletingUser = false;
+    let pendingAdminCallback = null;
+    let waitingServiceWorker = null;
+
+    function syncNetPill() {
+      const pill = document.getElementById("netPill");
+      if (!pill) return;
+      const online = navigator.onLine;
+      pill.classList.toggle("offline", !online);
+      pill.textContent = online ? "● Online" : "● Offline";
+    }
+
+    async function mountBrandLogoFromPwa() {
+      const slots = document.querySelectorAll(".brand-logo-wrap");
+      try {
+        const res = await fetch(PWA_USER_CONFIG.brandLogoPath, { cache: "default" });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+        slots.forEach(wrap => { wrap.innerHTML = html; });
+      } catch (_) {}
+    }
+
+    function normalizeRoleKey_(role) {
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
+    }
+
+    function normalizeRoleLabel_(role) {
+      const k = normalizeRoleKey_(role);
+      if (k === "admin") return "Admin";
+      if (k === "spv") return "Spv";
+      if (k === "cashier") return "Cashier";
+      return "Staff";
+    }
+
+    function isValidEmail_(email) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email || "").trim());
+    }
+
+    function getSessionObj_() {
+      try {
+        const raw = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
+        return raw ? (JSON.parse(raw) || {}) : {};
+      } catch (_) { return {}; }
+    }
+
+    function getSessionRoleKey_() {
+      const u = getSessionObj_();
+      if (u && (u.roleKey || u.role)) return normalizeRoleKey_(u.roleKey || u.role);
+      try { return normalizeRoleKey_(sessionStorage.getItem("helwa_role")); } catch (_) { return "staff"; }
+    }
+
+    function getAuthToken_() {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        const t = (q.get("token") || "").trim();
+        if (t) {
+          sessionStorage.setItem("helwa_token", t);
+          localStorage.setItem("helwa_token", t);
+          return t;
+        }
+      } catch (_) {}
+      try {
+        const rawPos = sessionStorage.getItem(POS_SESSION_KEY);
+        if (rawPos) {
+          const parsed = JSON.parse(rawPos);
+          if (parsed && parsed.token) return String(parsed.token).trim();
+        }
+      } catch (_) {}
+      try {
+        return String(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
+      } catch (_) { return ""; }
+    }
+
+    function callApiJsonp_(action, params) {
+      return new Promise((resolve, reject) => {
+        const cb = "__helwaUserCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Koneksi ke server timeout.")); }, PWA_USER_CONFIG.requestTimeoutMs);
+
+        window[cb] = data => { cleanup(); resolve(data); };
+        const url = new URL(PWA_USER_CONFIG.apiEndpoint);
+        url.searchParams.set("action", action);
+        url.searchParams.set("outlet_id", PWA_USER_CONFIG.outlet_id);
+        Object.entries(params || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== "") {
+            url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+          }
+        });
+        url.searchParams.set("callback", cb);
+        url.searchParams.set("_ts", String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error("Gagal terhubung ke server.")); };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function callServer_(fnName, args, onSuccess, onFailure) {
+      const runner = (window.google && google.script && google.script.run && window.location.hostname.includes("script.google.com"))
+        ? google.script.run
+        : null;
+      if (runner && typeof runner[fnName] === "function") {
+        runner.withSuccessHandler(onSuccess).withFailureHandler(onFailure)[fnName].apply(runner, args || []);
+        return;
+      }
+
+      const payload = {
+        action: fnName,
+        storage: "PropertiesService",
+        outlet_id: PWA_USER_CONFIG.outlet_id,
+        token: getAuthToken_()
+      };
+
+      if (fnName === "verifyLogin") {
+        payload.username = args[0];
+        payload.password = args[1];
+      } else if (fnName === "addUserByAdmin") {
+        payload.user = args[0];
+        payload.token = args[1] || payload.token;
+      } else if (fnName === "deleteUserByAdmin") {
+        payload.username = args[0];
+        payload.token = args[1] || payload.token;
+      } else if (fnName === "getUsersForAdmin") {
+        payload.token = args[0] || payload.token;
+      } else if (fnName === "logout") {
+        payload.token = args[0] || payload.token;
+      }
+
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), PWA_USER_CONFIG.requestTimeoutMs);
+      try {
+        const res = await fetch(PWA_USER_CONFIG.apiEndpoint, {
+          method: "POST",
+          redirect: "follow",
+          cache: "no-store",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: ctrl.signal,
+          body: JSON.stringify(payload)
+        });
+        const data = JSON.parse(await res.text());
+        if (onSuccess) onSuccess(data);
+      } catch (_) {
+        try {
+          const jpParams = { token: payload.token, storage: "PropertiesService" };
+          if (fnName === "verifyLogin") { jpParams.username = payload.username; jpParams.password = payload.password; }
+          if (fnName === "deleteUserByAdmin") { jpParams.username = payload.username; }
+          if (fnName === "addUserByAdmin") { jpParams.payload = payload.user; }
+          const data = await callApiJsonp_(fnName, jpParams);
+          if (onSuccess) onSuccess(data);
+        } catch (err) {
+          if (onFailure) onFailure(err);
+        }
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function goPage(page) {
+      const tok = getAuthToken_();
+      const url = new URL(PWA_USER_CONFIG.apiEndpoint);
+      url.searchParams.set("page", page);
+      if (tok) url.searchParams.set("token", tok);
+      window.location.assign(url.toString());
+    }
+
+    function doLogout() {
+      const tok = getAuthToken_();
+      try {
+        ["helwa_user", "helwa_token", "helwa_role", "helwa_allowed_pages", POS_SESSION_KEY].forEach(k => {
+          sessionStorage.removeItem(k);
+          localStorage.removeItem(k);
+        });
+      } catch (_) {}
+      const finish = () => window.location.assign(PWA_USER_CONFIG.loginUrl);
+      callServer_("logout", [tok], finish, finish);
+    }
+
+    function setStatus(msg, isError) {
+      const el = document.getElementById("statusBox");
+      if (!el) return;
+      el.className = isError ? "err" : "ok";
+      el.textContent = msg || "";
+    }
+
+    function openAdminAuthModal(cb) {
+      pendingAdminCallback = cb || null;
+      const u = getSessionObj_();
+      document.getElementById("authUsername").value = u && u.username ? u.username : "";
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authStatus").textContent = "";
+      const modal = document.getElementById("adminAuthModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(() => document.getElementById("authPassword").focus(), 40);
+    }
+
+    function closeAdminAuthModal() {
+      pendingAdminCallback = null;
+      const modal = document.getElementById("adminAuthModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    function applyAccessUi() {
+      const u = getSessionObj_();
+      const roleKey = getSessionRoleKey_();
+      const label = normalizeRoleLabel_(roleKey);
+
+      document.getElementById("userNameBadge").textContent = (u && (u.name || u.username)) || "User";
+      document.getElementById("roleBadge").textContent = "Role: " + label;
+      document.getElementById("btnNavDashboard").style.display = (roleKey === "admin" || roleKey === "spv") ? "" : "none";
+
+      const isAdmin = roleKey === "admin";
+      document.getElementById("nonAdminNotice").style.display = isAdmin ? "none" : "block";
+      document.getElementById("adminPanel").style.display = isAdmin ? "block" : "none";
+      document.getElementById("btnVerifyAdmin").style.display = isAdmin ? "" : "none";
+      document.getElementById("btnRefreshUsers").style.display = isAdmin ? "" : "none";
+
+      if (isAdmin) loadUsers();
+    }
+
+    function saveUsersCache_(users) {
+      try { localStorage.setItem(USERS_CACHE_KEY, JSON.stringify({ users, savedAt: Date.now() })); } catch (_) {}
+    }
+
+    function loadUsersCache_() {
+      try {
+        const raw = localStorage.getItem(USERS_CACHE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && Array.isArray(parsed.users) ? parsed.users : null;
+      } catch (_) { return null; }
+    }
+
+    function renderUsersTable(users) {
+      const tbody = document.getElementById("userTbody");
+      tbody.textContent = "";
+      if (!Array.isArray(users) || !users.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="muted">Belum ada data user di PropertiesService / sheet User.</td></tr>';
+        return;
+      }
+
+      const currentUser = String((getSessionObj_().username) || "").trim().toLowerCase();
+      const frag = document.createDocumentFragment();
+
+      users.forEach((u, idx) => {
+        const tr = document.createElement("tr");
+        const emailVal = u.email || u.username || "-";
+        const roleVal = normalizeRoleLabel_(u.role || u.roleKey);
+        [idx + 1, emailVal, roleVal, u.name || "-", u.pic || "-", u.storage || "PropertiesService"].forEach(v => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+
+        const tdAksi = document.createElement("td");
+        const btnDel = document.createElement("button");
+        btnDel.type = "button";
+        btnDel.className = "btn-del";
+        btnDel.textContent = "Hapus";
+        if (String(emailVal).trim().toLowerCase() === currentUser) {
+          btnDel.disabled = true;
+          btnDel.title = "Akun yang sedang aktif tidak bisa dihapus";
+        }
+        btnDel.addEventListener("click", () => handleDeleteUser(emailVal, btnDel));
+        tdAksi.appendChild(btnDel);
+        tr.appendChild(tdAksi);
+        frag.appendChild(tr);
+      });
+      tbody.appendChild(frag);
+    }
+
+    function loadUsers() {
+      const tbody = document.getElementById("userTbody");
+      const cached = loadUsersCache_();
+      if (cached && cached.length) renderUsersTable(cached);
+      else tbody.innerHTML = '<tr><td colspan="7" class="muted">Memuat daftar user...</td></tr>';
+
+      if (!navigator.onLine) return;
+
+      callServer_(
+        "getUsersForAdmin",
+        [getAuthToken_()],
+        res => {
+          if (!res || res.ok === false) {
+            if (!cached) tbody.innerHTML = '<tr><td colspan="7" class="muted err">' + ((res && res.message) || "Gagal memuat user.") + "</td></tr>";
+            return;
+          }
+          const users = res.users || [];
+          saveUsersCache_(users);
+          renderUsersTable(users);
+        },
+        err => {
+          if (!cached) tbody.innerHTML = '<tr><td colspan="7" class="muted err">' + ((err && err.message) || "Gagal memuat user.") + "</td></tr>";
+        }
+      );
+    }
+
+    function handleDeleteUser(username, btnEl) {
+      if (isDeletingUser) return;
+      if (!window.confirm("Hapus user '" + username + "'?")) return;
+
+      const runDelete = () => {
+        isDeletingUser = true;
+        if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Menghapus..."; }
+        callServer_(
+          "deleteUserByAdmin",
+          [username, getAuthToken_()],
+          res => {
+            isDeletingUser = false;
+            if (!res || res.ok === false) {
+              if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Hapus"; }
+              setStatus((res && res.message) || "Gagal menghapus user.", true);
+              return;
+            }
+            setStatus(res.message || "User berhasil dihapus dari PropertiesService.", false);
+            loadUsers();
+          },
+          err => {
+            isDeletingUser = false;
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Hapus"; }
+            setStatus((err && err.message) || "Gagal menghapus user.", true);
+          }
+        );
+      };
+
+      if (isAdminVerified) runDelete();
+      else openAdminAuthModal(runDelete);
+    }
+
+    function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      const banner = document.getElementById("updateBanner");
+      const btn = document.getElementById("reloadSwBtn");
+      if (btn) {
+        btn.addEventListener("click", () => {
+          if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+          else window.location.reload();
+        });
+      }
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(PWA_USER_CONFIG.swPath, { scope: PWA_USER_CONFIG.swScope });
+          if (reg.waiting && banner) { waitingServiceWorker = reg.waiting; banner.classList.add("show"); }
+          reg.addEventListener("updatefound", () => {
+            const incoming = reg.installing;
+            if (!incoming) return;
+            incoming.addEventListener("statechange", () => {
+              if (incoming.state === "installed" && navigator.serviceWorker.controller && banner) {
+                waitingServiceWorker = incoming;
+                banner.classList.add("show");
+              }
+            });
+          });
+        } catch (_) {}
+      });
+    }
+
+    document.getElementById("btnVerifyAdmin").addEventListener("click", () => {
+      openAdminAuthModal(() => {
+        isAdminVerified = true;
+        setStatus("Verifikasi role Admin berhasil.", false);
+        loadUsers();
+      });
+    });
+
+    document.getElementById("btnRefreshUsers").addEventListener("click", loadUsers);
+    document.getElementById("btnCancelAuth").addEventListener("click", closeAdminAuthModal);
+
+    document.getElementById("adminAuthForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const username = document.getElementById("authUsername").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      const authStatus = document.getElementById("authStatus");
+      const btn = document.getElementById("btnConfirmAuth");
+
+      if (!username || !password) {
+        authStatus.className = "err";
+        authStatus.textContent = "Email/username dan password wajib diisi.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Memverifikasi...";
+      authStatus.textContent = "";
+
+      callServer_(
+        "verifyLogin",
+        [username, password],
+        res => {
+          btn.disabled = false;
+          btn.textContent = "Verifikasi";
+          if (!res || res.ok === false) {
+            authStatus.className = "err";
+            authStatus.textContent = (res && res.message) || "Login gagal.";
+            return;
+          }
+          const user = res.user || {};
+          if (normalizeRoleKey_(user.roleKey || user.role) !== "admin") {
+            authStatus.className = "err";
+            authStatus.textContent = "Verifikasi gagal: hanya role Admin yang diizinkan.";
+            return;
+          }
+          const sessionUser = {
+            username: user.username || username,
+            name: user.name || username,
+            role: "Admin",
+            roleKey: "admin"
+          };
+          sessionStorage.setItem("helwa_user", JSON.stringify(sessionUser));
+          localStorage.setItem("helwa_user", JSON.stringify(sessionUser));
+          sessionStorage.setItem("helwa_role", "admin");
+          if (res.token) {
+            sessionStorage.setItem("helwa_token", res.token);
+            localStorage.setItem("helwa_token", res.token);
+          }
+          if (Array.isArray(res.allowedPages)) sessionStorage.setItem("helwa_allowed_pages", JSON.stringify(res.allowedPages));
+
+          isAdminVerified = true;
+          applyAccessUi();
+          const cb = pendingAdminCallback;
+          closeAdminAuthModal();
+          if (typeof cb === "function") cb();
+        },
+        err => {
+          btn.disabled = false;
+          btn.textContent = "Verifikasi";
+          authStatus.className = "err";
+          authStatus.textContent = (err && err.message) || "Gagal verifikasi.";
+        }
+      );
+    });
+
+    document.getElementById("addUserForm").addEventListener("submit", e => {
+      e.preventDefault();
+      if (isSubmittingUser) return;
+
+      const email = document.getElementById("email").value.trim().toLowerCase();
+      const password = document.getElementById("password").value.trim();
+      const roleLabel = normalizeRoleLabel_(document.getElementById("role").value);
+
+      if (!isValidEmail_(email)) {
+        setStatus("Masukkan alamat email yang valid (contoh: nama@helwagroup.id).", true);
+        return;
+      }
+      if (password.length < 6) {
+        setStatus("Password minimal 6 karakter.", true);
+        return;
+      }
+      if (!VALID_ROLES.includes(roleLabel)) {
+        setStatus("Role tidak valid. Pilih Admin, Spv, Staff, atau Cashier.", true);
+        return;
+      }
+
+      const payload = {
+        email,
+        username: email,
+        password,
+        role: roleLabel,
+        roleKey: normalizeRoleKey_(roleLabel),
+        nama: document.getElementById("nama").value.trim(),
+        pic: document.getElementById("pic").value.trim(),
+        redirect: document.getElementById("redirect").value,
+        storage: "PropertiesService"
+      };
+
+      const runAdd = () => {
+        isSubmittingUser = true;
+        const btn = document.getElementById("btnAddUser");
+        btn.disabled = true;
+        btn.textContent = "Menyimpan...";
+        setStatus("");
+
+        callServer_(
+          "addUserByAdmin",
+          [payload, getAuthToken_()],
+          res => {
+            isSubmittingUser = false;
+            btn.disabled = false;
+            btn.textContent = "+ Daftarkan & Simpan ke PropertiesService";
+            if (!res || res.ok === false) {
+              setStatus((res && res.message) || "Gagal menyimpan user.", true);
+              return;
+            }
+            setStatus(res.message || "Akun berhasil didaftarkan & disimpan di PropertiesService.", false);
+            document.getElementById("addUserForm").reset();
+            loadUsers();
+          },
+          err => {
+            isSubmittingUser = false;
+            btn.disabled = false;
+            btn.textContent = "+ Daftarkan & Simpan ke PropertiesService";
+            setStatus((err && err.message) || "Gagal menyimpan user.", true);
+          }
+        );
+      };
+
+      if (isAdminVerified) runAdd();
+      else openAdminAuthModal(runAdd);
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncNetPill();
+      mountBrandLogoFromPwa();
+      applyAccessUi();
+    });
+    window.addEventListener("online", () => { syncNetPill(); if (getSessionRoleKey_() === "admin") loadUsers(); });
+    window.addEventListener("offline", syncNetPill);
+    initServiceWorker();
+  </script>
+</body>
+</html>

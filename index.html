@@ -42,6 +42,31 @@
       gap: 16px;
     }
 
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: #fffbeb;
+      border: 1px solid #f2dc79;
+      color: #7c5800;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .update-banner.show { display: flex; }
+    .update-btn {
+      border: none;
+      border-radius: 9px;
+      padding: 7px 14px;
+      background: #b45309;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Hero Banner Portal Internal */
     .portal-hero {
       position: relative;
@@ -198,9 +223,7 @@
       color: var(--helwa-muted);
     }
 
-    .status-strip strong {
-      color: var(--helwa-blue-dark);
-    }
+    .status-strip strong { color: var(--helwa-blue-dark); }
 
     .status-meta {
       display: flex;
@@ -230,6 +253,11 @@
 </head>
 <body>
   <div class="page-wrap">
+    <div class="update-banner" id="updateBanner">
+      <span>Versi PWA baru tersedia untuk Helwa Group.</span>
+      <button type="button" class="update-btn" id="reloadSwBtn">Muat Ulang</button>
+    </div>
+
     <header class="portal-hero">
       <div class="portal-hero-copy">
         <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
@@ -243,18 +271,13 @@
       </div>
 
       <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a
-          id="loginLink"
-          class="primary"
-          href="https://monoarfadam-bmi.github.io/Helwa_Group/Loginpwa.html"
-          target="_top">
-          Login
-        </a>
+        <a id="primaryPortalLink" class="primary" href="./Loginpwa.html" target="_top">Login</a>
+        <a id="secondaryPortalLink" href="./Loginpwa.html" target="_top" hidden>Ganti Akun</a>
       </nav>
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v18</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v25</span></div>
       <div class="status-meta">
         <span id="sessionLabel" class="session-pill" hidden></span>
         <span id="netLabel">Mengecek koneksi...</span>
@@ -265,12 +288,15 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v18",
+      cachePrefix: "pos-helwa-v25",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogopwa.html",
-      loginUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/Loginpwa.html"
+      loginUrl: "./Loginpwa.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
     });
+
+    let waitingServiceWorker = null;
 
     async function mountBrandLogo() {
       const slot = document.getElementById("portalBrandLogo");
@@ -290,46 +316,111 @@
       el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
     }
 
-    function updateSessionLabel() {
-      const pill = document.getElementById("sessionLabel");
-      if (!pill) return;
+    function readSession_() {
       try {
-        const rawUser = sessionStorage.getItem("helwa_user");
-        const token = sessionStorage.getItem("helwa_token");
-        if (!rawUser || !token) {
-          pill.hidden = true;
-          return;
-        }
+        const rawUser = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
+        const token = sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token");
+        if (!rawUser || !token) return null;
         const user = JSON.parse(rawUser);
-        if (!user || !user.username) {
-          pill.hidden = true;
-          return;
+        if (!user || !user.username) return null;
+        return { user, token };
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function resolveWorkspaceUrl_(user, token) {
+      const roleKey = String((user && (user.roleKey || user.role)) || "").trim().toLowerCase();
+      const page = (roleKey === "admin" || roleKey === "spv") ? "dashboardpwa" : "mutasipwa";
+      const url = new URL(PWA_CONFIG.apiEndpoint);
+      url.searchParams.set("page", page);
+      if (token) url.searchParams.set("token", String(token));
+      return url.toString();
+    }
+
+    function updateSessionUi() {
+      const pill = document.getElementById("sessionLabel");
+      const primaryLink = document.getElementById("primaryPortalLink");
+      const secondaryLink = document.getElementById("secondaryPortalLink");
+      const session = readSession_();
+
+      if (!session) {
+        if (pill) pill.hidden = true;
+        if (primaryLink) {
+          primaryLink.textContent = "Login / Daftar Akses";
+          primaryLink.href = PWA_CONFIG.loginUrl;
         }
+        if (secondaryLink) secondaryLink.hidden = true;
+        return;
+      }
+
+      const { user, token } = session;
+      if (pill) {
         const roleText = user.role ? ` · ${user.role}` : "";
         pill.textContent = `Sesi: ${user.username}${roleText}`;
         pill.hidden = false;
-      } catch (_) {
-        pill.hidden = true;
       }
+      if (primaryLink) {
+        primaryLink.textContent = "Buka Workspace";
+        primaryLink.href = resolveWorkspaceUrl_(user, token);
+      }
+      if (secondaryLink) {
+        secondaryLink.textContent = "Login / Daftar Akses";
+        secondaryLink.href = PWA_CONFIG.loginUrl;
+        secondaryLink.hidden = false;
+      }
+    }
+
+    function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      const banner = document.getElementById("updateBanner");
+      const reloadBtn = document.getElementById("reloadSwBtn");
+
+      if (reloadBtn) {
+        reloadBtn.addEventListener("click", () => {
+          if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+          else window.location.reload();
+        });
+      }
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(PWA_CONFIG.swPath, { scope: PWA_CONFIG.swScope });
+          if (reg.waiting && banner) {
+            waitingServiceWorker = reg.waiting;
+            banner.classList.add("show");
+          }
+          reg.addEventListener("updatefound", () => {
+            const incoming = reg.installing;
+            if (!incoming) return;
+            incoming.addEventListener("statechange", () => {
+              if (incoming.state === "installed" && navigator.serviceWorker.controller && banner) {
+                waitingServiceWorker = incoming;
+                banner.classList.add("show");
+              }
+            });
+          });
+        } catch (_) {}
+      });
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       const cacheLabel = document.getElementById("cacheLabel");
-      const loginLink = document.getElementById("loginLink");
       if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
-      if (loginLink) loginLink.href = PWA_CONFIG.loginUrl;
       mountBrandLogo();
-      updateSessionLabel();
+      updateSessionUi();
       updateNetLabel();
     });
     window.addEventListener("online", updateNetLabel);
     window.addEventListener("offline", updateNetLabel);
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register(PWA_CONFIG.swPath, { scope: PWA_CONFIG.swScope }).catch(() => {});
-      });
-    }
+    initServiceWorker();
   </script>
 </body>
 </html>

@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Laporan Arus Kas — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --helwa-blue: #0b4fa2;
+      --helwa-blue-dark: #062f63;
+      --helwa-blue-mid: #1463bd;
+      --helwa-gold: #f2c400;
+      --bg: #eef4fb;
+      --card: #ffffff;
+      --text: #0f2238;
+      --muted: #526882;
+      --border: #d3e1f1;
+      --sidebar-width: 240px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    .app-shell { display: flex; min-height: 100dvh; }
+
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      background: linear-gradient(180deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+      color: #fff;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-logo-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap img,
+    .brand-logo-wrap svg {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-title,
+    .mobile-brand-name {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-sub { font-size: 10.5px; color: var(--helwa-gold); font-weight: 600; margin-top: 2px; }
+
+    .menu-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: rgba(255, 255, 255, 0.65);
+      padding: 10px 10px 6px;
+      text-transform: uppercase;
+    }
+
+    .menu-list { display: flex; flex-direction: column; gap: 4px; }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      color: rgba(255, 255, 255, 0.92);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .menu-item:hover { background: rgba(255, 255, 255, 0.14); }
+    .menu-item.active { background: #ffffff; color: var(--helwa-blue-dark); font-weight: 800; }
+
+    .sidebar-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .logout-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .mobile-header { display: none; }
+    .main-area { flex: 1; padding: 18px; min-width: 0; }
+
+    .card {
+      max-width: 960px;
+      margin: 0 auto;
+      background: var(--card);
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 8px 24px rgba(6, 47, 99, 0.08);
+    }
+
+    .update-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #fffbeb;
+      border: 1px solid #f2dc79;
+      color: #7c5800;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .update-banner.show { display: flex; }
+
+    .update-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 6px 12px;
+      background: #b45309;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h2 { margin: 0; font-size: 20px; color: var(--helwa-blue-dark); font-weight: 800; }
+    .nav-actions { display: inline-flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .role-badge {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #e6f0fc;
+      color: var(--helwa-blue-dark);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e6f4ea;
+      color: #137333;
+      border: 1px solid #cce3d5;
+    }
+    .net-pill.offline { background: #fef2f2; color: #b42318; border-color: #f3c6c2; }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
+
+    input, select {
+      width: 100%;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #f8fbff;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    button.primary {
+      padding: 8px 14px;
+      background: linear-gradient(135deg, var(--helwa-blue) 0%, var(--helwa-blue-dark) 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    button.primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .sec-hdr td { background: var(--helwa-blue-dark); color: #fff; font-weight: 700; padding: 8px 10px; }
+    td { padding: 8px 10px; border-bottom: 1px solid #e6eef8; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .subtotal td { background: #e8eef7; font-weight: 700; }
+    .grand td { background: #dce6f2; font-weight: 800; border-top: 2px solid var(--helwa-blue-dark); }
+    .meta { font-size: 12px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
+    .recon-ok { color: #188038; font-weight: 700; }
+    .recon-warn { color: #b06000; font-weight: 700; }
+    .recon-err { color: #b91c1c; font-weight: 700; }
+    .note { margin-top: 12px; font-size: 12px; color: var(--muted); font-style: italic; }
+
+    @media (max-width: 860px) {
+      .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
+      .main-area { padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); }
+      .mobile-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+        color: #fff;
+        padding: 10px 14px;
+        border-radius: 12px;
+        margin-bottom: 12px;
+        box-shadow: 0 6px 18px rgba(6, 47, 99, 0.16);
+      }
+      .mobile-brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+      .mobile-brand .brand-logo-wrap { width: 38px; height: 38px; border-radius: 8px; }
+      .mobile-logout-btn {
+        padding: 6px 11px;
+        border-radius: 8px;
+        background: rgba(255, 255, 255, 0.16);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .sidebar {
+        position: sticky;
+        bottom: 0;
+        top: auto;
+        height: auto;
+        z-index: 30;
+        width: 100%;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 6px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: linear-gradient(90deg, var(--helwa-blue-dark) 0%, var(--helwa-blue) 100%);
+        border-top: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 -6px 20px rgba(6, 47, 99, 0.18);
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .sidebar > div:first-child { display: flex; align-items: center; flex: 1 0 auto; }
+      .brand-box, .menu-label { display: none; }
+      .menu-list { flex-direction: row; align-items: center; gap: 6px; }
+      .menu-item { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+      .sidebar-footer { border-top: none; padding-top: 0; flex-shrink: 0; }
+      .logout-btn { padding: 7px 10px; font-size: 11.5px; border-radius: 8px; }
+    }
+
+    @media (max-width: 680px) {
+      .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-bar { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Menu Utama">
+      <div>
+        <div class="brand-box">
+          <div class="brand-logo-wrap" data-brand-slot="sidebar">
+            <span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>
+          </div>
+          <div>
+            <div class="brand-title">Helwa Group</div>
+            <div class="brand-sub">Finance &amp; Cash Flow</div>
+          </div>
+        </div>
+
+        <div class="menu-label">Menu Utama</div>
+        <nav class="menu-list" id="sideNav"></nav>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="logout-btn" type="button" onclick="doLogout()">↪ Logout</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="mobile-header" aria-label="Header Helwa Group">
+        <div class="mobile-brand">
+          <div class="brand-logo-wrap" data-brand-slot="mobile">
+            <span class="logo-fallback" style="font-size:12px;font-weight:800;color:#fff;">HG</span>
+          </div>
+          <span class="mobile-brand-name">Helwa Group</span>
+        </div>
+        <button class="mobile-logout-btn" type="button" onclick="doLogout()">Keluar</button>
+      </header>
+
+      <div class="card">
+        <div class="update-banner" id="updateBanner">
+          <span>Versi PWA baru tersedia.</span>
+          <button class="update-btn" id="reloadSwBtn" type="button">Muat Ulang</button>
+        </div>
+
+        <div class="top-bar">
+          <h2>LAPORAN ARUS KAS</h2>
+          <div class="nav-actions">
+            <span class="net-pill" id="netPill">● Online</span>
+            <span class="role-badge" id="roleBadge">Role: -</span>
+            <button type="button" class="primary" id="btnMuat">Muat Ulang</button>
+          </div>
+        </div>
+
+        <div class="filters">
+          <div><label for="tglAwal">Dari Tanggal</label><input type="date" id="tglAwal"></div>
+          <div><label for="tglAkhir">Sampai Tanggal</label><input type="date" id="tglAkhir"></div>
+          <div><label for="filterKat">Kategori</label><select id="filterKat"><option value="">Semua</option></select></div>
+          <div><label for="filterPic">PIC</label><select id="filterPic"><option value="">Semua</option></select></div>
+        </div>
+
+        <div class="meta" id="metaInfo">Memuat periode...</div>
+
+        <div class="table-wrap">
+          <table>
+            <tbody id="arusKasBody">
+              <tr><td colspan="2" style="text-align:center; padding: 20px;">Memuat data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note" id="filterNote">
+          Saat filter kategori/PIC aktif, arus kas hanya menampilkan transaksi kategori/PIC itu, sehingga saldo akhir tidak sama dengan saldo bank.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const PWA_ARUSKAS_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      brandLogoPath: "./BrandLogopwa.html",
+      homeUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/",
+      loginUrl: "./Loginpwa.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      requestTimeoutMs: 25000
+    });
+
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
+    const CACHE_PREFIX = "helwa_aruskas_cache_v1_";
+
+    const ALLOWED_PAGES_BY_ROLE = {
+      admin: ["home", "dashboardpwa", "aruskaspwa", "labarugipwa", "neracapwa", "mutasipwa", "useraddpwa"],
+      spv: ["mutasipwa", "dashboardpwa", "aruskaspwa"],
+      staff: ["mutasipwa"],
+      cashier: ["mutasipwa"]
+    };
+
+    let waitingServiceWorker = null;
+
+    function escapeHtml_(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function syncNetPill() {
+      const pill = document.getElementById("netPill");
+      if (!pill) return;
+      const online = navigator.onLine;
+      pill.classList.toggle("offline", !online);
+      pill.textContent = online ? "● Online" : "● Offline";
+    }
+
+    async function mountBrandLogoFromPwa() {
+      const slots = document.querySelectorAll(".brand-logo-wrap");
+      try {
+        const res = await fetch(PWA_ARUSKAS_CONFIG.brandLogoPath, { cache: "default" });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+        slots.forEach(wrap => { wrap.innerHTML = html; });
+      } catch (_) {}
+    }
+
+    function normalizeRoleKey_(role) {
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
+    }
+
+    function getSessionUser_() {
+      try {
+        const raw = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function getSessionRoleKey_() {
+      const u = getSessionUser_();
+      if (u && (u.roleKey || u.role)) return normalizeRoleKey_(u.roleKey || u.role);
+      return "admin";
+    }
+
+    function getSessionToken_() {
+      try {
+        const params = new URLSearchParams(window.location.search || "");
+        const qToken = (params.get("token") || "").trim();
+        if (qToken) {
+          sessionStorage.setItem("helwa_token", qToken);
+          localStorage.setItem("helwa_token", qToken);
+          return qToken;
+        }
+      } catch (_) {}
+      try {
+        const rawPos = sessionStorage.getItem(POS_SESSION_KEY);
+        if (rawPos) {
+          const parsed = JSON.parse(rawPos);
+          if (parsed && parsed.token) return String(parsed.token).trim();
+        }
+      } catch (_) {}
+      try {
+        return String(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function goPage(page) {
+      if (page === "home") {
+        window.top.location.href = PWA_ARUSKAS_CONFIG.homeUrl;
+        return;
+      }
+      const tok = getSessionToken_();
+      const url = new URL(PWA_ARUSKAS_CONFIG.apiEndpoint);
+      url.searchParams.set("page", page);
+      if (tok) url.searchParams.set("token", tok);
+      window.location.assign(url.toString());
+    }
+
+    function doLogout() {
+      const tok = getSessionToken_();
+      try {
+        ["helwa_token", "helwa_user", "helwa_allowed_pages", POS_SESSION_KEY].forEach(k => {
+          sessionStorage.removeItem(k);
+          localStorage.removeItem(k);
+        });
+      } catch (_) {}
+      const done = () => window.location.assign(PWA_ARUSKAS_CONFIG.loginUrl);
+      const runner = (typeof google !== "undefined" && google.script && google.script.run) ? google.script.run : null;
+      if (runner && typeof runner.logout === "function") runner.withSuccessHandler(done).withFailureHandler(done).logout(tok);
+      else done();
+    }
+
+    function buildNav() {
+      const roleKey = getSessionRoleKey_();
+      const pages = ALLOWED_PAGES_BY_ROLE[roleKey] || ALLOWED_PAGES_BY_ROLE.staff;
+      const items = [
+        { key: "home", label: "Home", icon: "⌂" },
+        { key: "dashboardpwa", label: "Dashboard", icon: "◔" },
+        { key: "aruskaspwa", label: "Arus Kas", icon: "▥" },
+        { key: "labarugipwa", label: "Laba Rugi", icon: "⚖" },
+        { key: "neracapwa", label: "Neraca", icon: "◫" },
+        { key: "mutasipwa", label: "Mutasi", icon: "▤" },
+        { key: "useraddpwa", label: "UserAdd", icon: "👤" }
+      ].filter(it => pages.includes(it.key));
+
+      document.getElementById("sideNav").innerHTML = items.map(it => `
+        <a href="#" onclick="goPage('${it.key}');return false;" class="menu-item ${it.key === "aruskaspwa" ? "active" : ""}">
+          <span>${it.icon}</span>${escapeHtml_(it.label)}
+        </a>
+      `).join("");
+    }
+
+    function enforceAccess_() {
+      const roleKey = getSessionRoleKey_();
+      const label = roleKey === "admin" ? "Admin" : roleKey === "spv" ? "Spv" : roleKey === "cashier" ? "Cashier" : "Staff";
+      const badge = document.getElementById("roleBadge");
+      if (badge) badge.textContent = "Role: " + label;
+
+      if (roleKey !== "admin" && roleKey !== "spv") {
+        renderError("Akses ditolak: Laporan Arus Kas hanya untuk Admin dan SPV. Mengalihkan...");
+        setTimeout(() => goPage("mutasipwa"), 1400);
+        return false;
+      }
+      return true;
+    }
+
+    function fmtDec(v) {
+      const n = Number(v) || 0;
+      return n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function isoToDmy(iso) {
+      const m = String(iso || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return m ? (m[3] + "/" + m[2] + "/" + m[1]) : "";
+    }
+
+    function setDefaultDates() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, "0");
+      const lastDay = new Date(year, now.getMonth() + 1, 0).getDate();
+      document.getElementById("tglAwal").value = year + "-" + month + "-01";
+      document.getElementById("tglAkhir").value = year + "-" + month + "-" + lastDay;
+    }
+
+    function populateSelect(id, options, currentValue) {
+      const el = document.getElementById(id);
+      if (!el || !Array.isArray(options)) return;
+      el.innerHTML = '<option value="">Semua</option>';
+      options.forEach(opt => {
+        const val = typeof opt === "string" ? opt : (opt && opt.nama ? opt.nama : "");
+        if (!val) return;
+        const o = document.createElement("option");
+        o.value = val;
+        o.textContent = val;
+        el.appendChild(o);
+      });
+      if (currentValue && Array.from(el.options).some(o => o.value === currentValue)) {
+        el.value = currentValue;
+      }
+    }
+
+    function appendRow(tbody, label, amountText, cls, isItalic) {
+      const tr = document.createElement("tr");
+      if (cls) tr.className = cls;
+
+      const tdLabel = document.createElement("td");
+      if (isItalic) {
+        const em = document.createElement("em");
+        em.textContent = label;
+        tdLabel.appendChild(em);
+      } else {
+        tdLabel.textContent = label;
+      }
+
+      const tdVal = document.createElement("td");
+      tdVal.className = "num";
+      tdVal.textContent = amountText;
+
+      tr.appendChild(tdLabel);
+      tr.appendChild(tdVal);
+      tbody.appendChild(tr);
+    }
+
+    function renderError(message) {
+      const tbody = document.getElementById("arusKasBody");
+      tbody.innerHTML = '<tr><td colspan="2" class="recon-err" style="text-align:center; padding: 20px;">⚠ ' +
+        escapeHtml_(message || "Gagal memuat data arus kas.") +
+        '</td></tr>';
+    }
+
+    function normalizeResponse_(res, filterPayload) {
+      const summary = (res && res.summary) ? res.summary : {};
+      const rows = Array.isArray(res && res.data) ? res.data : (Array.isArray(res && res.rows) ? res.rows : []);
+
+      const katOptions = Array.isArray(res && res.kategoriOptions) ? res.kategoriOptions : [];
+      const picOptions = Array.isArray(res && res.picOptions) ? res.picOptions : [];
+
+      const isFiltered = Boolean(
+        (filterPayload.kategori && filterPayload.kategori !== "") ||
+        (filterPayload.pic && filterPayload.pic !== "")
+      );
+
+      let operasi = Array.isArray(res && res.operasi) ? res.operasi : null;
+      let investasi = Array.isArray(res && res.investasi) ? res.investasi : null;
+      let pendanaan = Array.isArray(res && res.pendanaan) ? res.pendanaan : null;
+      let tanpaPosBersih = Number(res && res.tanpaPosBersih != null ? res.tanpaPosBersih : 0);
+
+      if (!operasi || !investasi || !pendanaan) {
+        const mapOp = {};
+        const mapInv = {};
+        const mapFin = {};
+        tanpaPosBersih = 0;
+
+        rows.forEach(r => {
+          const kat = String(r.kategori || "Tanpa Kategori").trim();
+          const net = (Number(r.masuk) || 0) - (Number(r.keluar) || 0);
+          const kUpper = kat.toUpperCase();
+          if (kUpper.includes("MODAL") || kUpper.includes("PENARIKAN") || kUpper.includes("PINJAMAN")) {
+            mapFin[kat] = (mapFin[kat] || 0) + net;
+          } else if (kUpper.includes("ASET") || kUpper.includes("INVESTASI")) {
+            mapInv[kat] = (mapInv[kat] || 0) + net;
+          } else if (kat && kat !== "Tanpa Kategori") {
+            mapOp[kat] = (mapOp[kat] || 0) + net;
+          } else {
+            tanpaPosBersih += net;
+          }
+        });
+
+        const toItems = m => Object.keys(m).sort().map(k => ({ label: k, amount: m[k] }));
+        operasi = operasi || toItems(mapOp);
+        investasi = investasi || toItems(mapInv);
+        pendanaan = pendanaan || toItems(mapFin);
+      }
+
+      const sumItems = arr => arr.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+
+      const totalOperasi = (res && res.totalOperasi != null) ? Number(res.totalOperasi) : sumItems(operasi);
+      const totalInvestasi = (res && res.totalInvestasi != null) ? Number(res.totalInvestasi) : sumItems(investasi);
+      const totalPendanaan = (res && res.totalPendanaan != null) ? Number(res.totalPendanaan) : sumItems(pendanaan);
+
+      const totalMasuk = Number(summary.totalMasuk != null ? summary.totalMasuk : 0);
+      const totalKeluar = Number(summary.totalKeluar != null ? summary.totalKeluar : 0);
+      const kenaikanKas = (res && res.kenaikanKas != null) ? Number(res.kenaikanKas) : (totalMasuk - totalKeluar);
+
+      const saldoAwalPeriode = Number(res && res.saldoAwalPeriode != null ? res.saldoAwalPeriode : 0);
+      const saldoKasAkhir = (res && res.saldoKasAkhir != null)
+        ? Number(res.saldoKasAkhir)
+        : (isFiltered ? (saldoAwalPeriode + kenaikanKas) : Number(summary.saldoAkhir != null ? summary.saldoAkhir : (saldoAwalPeriode + kenaikanKas)));
+
+      const selisihBank = (res && res.selisihBank != null) ? Number(res.selisihBank) : (saldoKasAkhir - Number(summary.saldoAkhir || 0));
+      const cocokBank = Math.abs(selisihBank) < 0.01;
+
+      const dmyAwal = isoToDmy(filterPayload.startDate) || "-";
+      const dmyAkhir = isoToDmy(filterPayload.endDate) || "-";
+
+      return {
+        kategoriOptions: katOptions,
+        picOptions: picOptions,
+        periode: dmyAwal + " s.d. " + dmyAkhir,
+        kategori: filterPayload.kategori || "Semua",
+        pic: filterPayload.pic || "Semua",
+        operasi,
+        investasi,
+        pendanaan,
+        totalOperasi,
+        totalInvestasi,
+        totalPendanaan,
+        tanpaPosBersih,
+        kenaikanKas,
+        saldoAwalPeriode,
+        saldoKasAkhir,
+        selisihBank,
+        cocokBank,
+        isFiltered
+      };
+    }
+
+    function renderArusKas(rawRes, filterPayload, fromCache = false) {
+      const tbody = document.getElementById("arusKasBody");
+      tbody.textContent = "";
+      if (!rawRes || rawRes.ok === false) {
+        renderError((rawRes && rawRes.message) || "Data arus kas kosong atau akses ditolak.");
+        return;
+      }
+
+      const res = normalizeResponse_(rawRes, filterPayload || {});
+      const curKat = document.getElementById("filterKat").value;
+      const curPic = document.getElementById("filterPic").value;
+      populateSelect("filterKat", res.kategoriOptions, curKat);
+      populateSelect("filterPic", res.picOptions, curPic);
+
+      document.getElementById("metaInfo").textContent =
+        "Periode: " + res.periode +
+        " | Kategori: " + res.kategori +
+        " | PIC: " + res.pic +
+        (fromCache ? " | Mode: Cache Offline" : "");
+
+      const sections = [
+        { title: "ARUS KAS DARI AKTIVITAS OPERASI", items: res.operasi, subLabel: "Kas bersih dari operasi", subVal: res.totalOperasi },
+        { title: "ARUS KAS DARI AKTIVITAS INVESTASI", items: res.investasi, subLabel: "Kas bersih dari investasi", subVal: res.totalInvestasi },
+        { title: "ARUS KAS DARI AKTIVITAS PENDANAAN", items: res.pendanaan, subLabel: "Kas bersih dari pendanaan", subVal: res.totalPendanaan }
+      ];
+
+      sections.forEach(sec => {
+        const hdr = document.createElement("tr");
+        hdr.className = "sec-hdr";
+        const td = document.createElement("td");
+        td.colSpan = 2;
+        td.textContent = sec.title;
+        hdr.appendChild(td);
+        tbody.appendChild(hdr);
+
+        if (!sec.items.length) {
+          appendRow(tbody, "Tidak ada transaksi", fmtDec(0), "", true);
+        } else {
+          sec.items.forEach(row => appendRow(tbody, row.label, fmtDec(row.amount), "", false));
+        }
+        appendRow(tbody, sec.subLabel, fmtDec(sec.subVal), "subtotal", false);
+      });
+
+      appendRow(tbody, "Transaksi tanpa Pos Laporan (bersih)", fmtDec(res.tanpaPosBersih), "", false);
+      appendRow(tbody, "KENAIKAN (PENURUNAN) KAS BERSIH", fmtDec(res.kenaikanKas), "subtotal", false);
+      appendRow(tbody, "Saldo kas awal periode", fmtDec(res.saldoAwalPeriode), "", false);
+      appendRow(tbody, "SALDO KAS AKHIR PERIODE", fmtDec(res.saldoKasAkhir), "grand", false);
+
+      const cekLabel = res.isFiltered ? "Cek vs saldo bank (filter aktif)" : "Cek vs saldo bank (harus 0)";
+      appendRow(tbody, cekLabel, fmtDec(res.selisihBank), "", true);
+
+      const statusTr = document.createElement("tr");
+      const statusTd = document.createElement("td");
+      statusTd.colSpan = 2;
+      statusTd.style.textAlign = "center";
+      statusTd.style.padding = "12px";
+
+      if (res.isFiltered) {
+        statusTd.className = "recon-warn";
+        statusTd.textContent = "ℹ Filter kategori/PIC aktif — rekonsiliasi bank dinonaktifkan";
+      } else if (res.cocokBank) {
+        statusTd.className = "recon-ok";
+        statusTd.textContent = "✓ Cocok dengan saldo mutasi bank";
+      } else {
+        statusTd.className = "recon-warn";
+        statusTd.textContent = "⚠ Selisih vs saldo mutasi bank: " + fmtDec(res.selisihBank);
+      }
+      statusTr.appendChild(statusTd);
+      tbody.appendChild(statusTr);
+    }
+
+    function cacheKey_(payload) {
+      return CACHE_PREFIX + [payload.startDate || "", payload.endDate || "", payload.kategori || "", payload.pic || ""].join("|");
+    }
+
+    function saveCache_(payload, res) {
+      try { localStorage.setItem(cacheKey_(payload), JSON.stringify({ res, savedAt: Date.now() })); } catch (_) {}
+    }
+
+    function loadCache_(payload) {
+      try {
+        const raw = localStorage.getItem(cacheKey_(payload));
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function fetchArusKasJsonp_(payload) {
+      return new Promise((resolve, reject) => {
+        const cb = "__helwaArusKasCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+        const script = document.createElement("script");
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { cleanup(); reject(new Error("Timeout memuat arus kas.")); }, PWA_ARUSKAS_CONFIG.requestTimeoutMs);
+
+        window[cb] = data => { cleanup(); resolve(data); };
+        const url = new URL(PWA_ARUSKAS_CONFIG.apiEndpoint);
+        url.searchParams.set("action", "getArusKasData");
+        url.searchParams.set("outlet_id", PWA_ARUSKAS_CONFIG.outlet_id);
+        Object.entries(payload).forEach(([k, v]) => { if (v) url.searchParams.set(k, String(v)); });
+        url.searchParams.set("callback", cb);
+        url.searchParams.set("_ts", String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { cleanup(); reject(new Error("Gagal terhubung ke API arus kas.")); };
+        document.head.appendChild(script);
+      });
+    }
+
+    async function fetchArusKasApi_(payload) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), PWA_ARUSKAS_CONFIG.requestTimeoutMs);
+      try {
+        const res = await fetch(PWA_ARUSKAS_CONFIG.apiEndpoint, {
+          method: "POST",
+          redirect: "follow",
+          cache: "no-store",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          signal: ctrl.signal,
+          body: JSON.stringify({ action: "getArusKasData", outlet_id: PWA_ARUSKAS_CONFIG.outlet_id, ...payload })
+        });
+        return JSON.parse(await res.text());
+      } catch (_) {
+        return fetchArusKasJsonp_(payload);
+      } finally {
+        clearTimeout(t);
+      }
+    }
+
+    function loadArusKas() {
+      syncNetPill();
+      if (!enforceAccess_()) return;
+
+      const btn = document.getElementById("btnMuat");
+      const payload = {
+        startDate: document.getElementById("tglAwal").value,
+        endDate: document.getElementById("tglAkhir").value,
+        kategori: document.getElementById("filterKat").value,
+        pic: document.getElementById("filterPic").value,
+        token: getSessionToken_()
+      };
+
+      const cached = loadCache_(payload);
+      if (cached && cached.res) {
+        renderArusKas(cached.res, payload, !navigator.onLine);
+      }
+
+      if (!navigator.onLine) {
+        if (!cached || !cached.res) renderError("Mode offline aktif dan belum ada cache untuk filter ini.");
+        return;
+      }
+
+      if (btn) { btn.disabled = true; btn.textContent = "Memuat..."; }
+
+      const onSuccess = res => {
+        if (btn) { btn.disabled = false; btn.textContent = "Muat Ulang"; }
+        if (res && res.ok !== false) saveCache_(payload, res);
+        renderArusKas(res, payload, false);
+      };
+
+      const onFailure = err => {
+        if (btn) { btn.disabled = false; btn.textContent = "Muat Ulang"; }
+        if (!cached || !cached.res) {
+          renderError(err && err.message ? err.message : "Terjadi kesalahan jaringan saat memuat arus kas.");
+        }
+      };
+
+      const runner = (window.google && google.script && google.script.run && window.location.hostname.includes("script.google.com"))
+        ? google.script.run
+        : null;
+
+      if (runner && typeof runner.getArusKasData === "function") {
+        runner.withSuccessHandler(onSuccess).withFailureHandler(onFailure).getArusKasData(payload);
+        return;
+      }
+
+      fetchArusKasApi_(payload).then(onSuccess).catch(onFailure);
+    }
+
+    function initServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      const banner = document.getElementById("updateBanner");
+      const btn = document.getElementById("reloadSwBtn");
+
+      if (btn) {
+        btn.addEventListener("click", () => {
+          if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+          else window.location.reload();
+        });
+      }
+
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+
+      window.addEventListener("load", async () => {
+        try {
+          const reg = await navigator.serviceWorker.register(PWA_ARUSKAS_CONFIG.swPath, { scope: PWA_ARUSKAS_CONFIG.swScope });
+          if (reg.waiting && banner) { waitingServiceWorker = reg.waiting; banner.classList.add("show"); }
+          reg.addEventListener("updatefound", () => {
+            const incoming = reg.installing;
+            if (!incoming) return;
+            incoming.addEventListener("statechange", () => {
+              if (incoming.state === "installed" && navigator.serviceWorker.controller && banner) {
+                waitingServiceWorker = incoming;
+                banner.classList.add("show");
+              }
+            });
+          });
+        } catch (_) {}
+      });
+    }
+
+    document.getElementById("btnMuat").addEventListener("click", loadArusKas);
+    document.getElementById("tglAwal").addEventListener("change", loadArusKas);
+    document.getElementById("tglAkhir").addEventListener("change", loadArusKas);
+    document.getElementById("filterKat").addEventListener("change", loadArusKas);
+    document.getElementById("filterPic").addEventListener("change", loadArusKas);
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncNetPill();
+      mountBrandLogoFromPwa();
+      buildNav();
+      setDefaultDates();
+      loadArusKas();
+    });
+
+    window.addEventListener("online", loadArusKas);
+    window.addEventListener("offline", syncNetPill);
+    initServiceWorker();
+  </script>
+</body>
+</html>

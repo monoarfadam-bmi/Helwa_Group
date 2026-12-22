@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v21";
+const CACHE_NAME = "pos-helwa-v22";
 const ASSETS = [
   "./",
   "./index.html",
@@ -10,17 +10,21 @@ const OPTIONAL_ASSETS = [
   "./Loginpwa.html"
 ];
 
+function baseOriginUrl_(relPath) {
+  return new URL(relPath, self.location.origin).href;
+}
+
 function normalizeAssetKey_(pathOrUrl) {
   const raw = String(pathOrUrl || "").trim();
-  if (!raw) return new URL("./index.html", self.location.origin).href;
+  if (!raw) return baseOriginUrl_("./index.html");
   try {
     const url = new URL(raw, self.location.origin);
     const pathname = url.pathname.toLowerCase();
-    if (pathname.endsWith("/")) return new URL("./index.html", self.location.origin).href;
-    if (pathname.endsWith("/login.html")) return new URL("./Login.html", self.location.origin).href;
-    if (pathname.endsWith("/loginpwa.html")) return new URL("./Loginpwa.html", self.location.origin).href;
-    if (pathname.endsWith("/index.html")) return new URL("./index.html", self.location.origin).href;
-    if (pathname.endsWith("/brandlogo.html")) return new URL("./BrandLogo.html", self.location.origin).href;
+    if (pathname.endsWith("/")) return baseOriginUrl_("./index.html");
+    if (pathname.endsWith("/login.html")) return baseOriginUrl_("./Login.html");
+    if (pathname.endsWith("/loginpwa.html")) return baseOriginUrl_("./Loginpwa.html");
+    if (pathname.endsWith("/index.html")) return baseOriginUrl_("./index.html");
+    if (pathname.endsWith("/brandlogo.html")) return baseOriginUrl_("./BrandLogo.html");
     return url.href;
   } catch (_) {
     return raw;
@@ -74,7 +78,21 @@ self.addEventListener("activate", (event) => {
   );
 });
 
-function offlineResponse_() {
+function offlineResponse_(isHtml = false) {
+  if (isHtml) {
+    return new Response(
+      "<!doctype html><html lang='id'><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Offline — Helwa Group</title><body style='font-family:system-ui,sans-serif;padding:32px;text-align:center;color:#0f2238'><h2>Koneksi Terputus</h2><p>Halaman belum tersedia di cache. Periksa jaringan lalu muat ulang.</p><button onclick='location.reload()' style='padding:10px 16px;border-radius:8px;border:0;background:#0b4fa2;color:#fff;font-weight:700'>Muat Ulang</button></body></html>",
+      {
+        status: 503,
+        statusText: "Offline",
+        headers: {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store"
+        }
+      }
+    );
+  }
+
   return new Response("Offline", {
     status: 503,
     statusText: "Offline",
@@ -99,10 +117,10 @@ async function putCacheSafe_(request, cacheKey = request) {
 
 function resolveNavCacheKey_(url) {
   const pathname = (url.pathname || "/").toLowerCase();
-  if (pathname.endsWith("/")) return new URL("./index.html", self.location.origin).href;
-  if (pathname.endsWith("/login.html")) return new URL("./Login.html", self.location.origin).href;
-  if (pathname.endsWith("/loginpwa.html")) return new URL("./Loginpwa.html", self.location.origin).href;
-  if (pathname.endsWith("/index.html")) return new URL("./index.html", self.location.origin).href;
+  if (pathname.endsWith("/")) return baseOriginUrl_("./index.html");
+  if (pathname.endsWith("/login.html")) return baseOriginUrl_("./Login.html");
+  if (pathname.endsWith("/loginpwa.html")) return baseOriginUrl_("./Loginpwa.html");
+  if (pathname.endsWith("/index.html")) return baseOriginUrl_("./index.html");
   return new URL(pathname, self.location.origin).href;
 }
 
@@ -113,7 +131,6 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Jangan intersep request ke sw-helwa.js agar update SW selalu segar
   if (url.pathname.toLowerCase().endsWith("/sw-helwa.js")) return;
 
   if (request.mode === "navigate") {
@@ -139,18 +156,8 @@ self.addEventListener("fetch", (event) => {
         const cachedKey = await cache.match(navKey);
         if (cachedKey) return cachedKey;
 
-        const pathname = url.pathname.toLowerCase();
-        if (pathname.endsWith("/loginpwa.html")) {
-          const cachedLoginPwa = await cache.match(normalizeAssetKey_("./Loginpwa.html"));
-          if (cachedLoginPwa) return cachedLoginPwa;
-        }
-        if (pathname.endsWith("/login.html")) {
-          const cachedLogin = await cache.match(normalizeAssetKey_("./Login.html"));
-          if (cachedLogin) return cachedLogin;
-        }
-
-        const fallbackIndex = await cache.match(normalizeAssetKey_("./index.html"));
-        return fallbackIndex || offlineResponse_();
+        const fallbackIndex = await cache.match(baseOriginUrl_("./index.html"));
+        return fallbackIndex || offlineResponse_(true);
       })()
     );
     return;
@@ -169,7 +176,7 @@ self.addEventListener("fetch", (event) => {
       }
 
       const networkRes = await revalidate;
-      return networkRes || offlineResponse_();
+      return networkRes || offlineResponse_(false);
     })()
   );
 });

@@ -173,6 +173,43 @@
       border-color: #0b5ed7;
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
     }
+    .captcha-box {
+      margin: 10px 0 12px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      background: #f8fafc;
+    }
+    .captcha-label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+    .captcha-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .captcha-row input {
+      flex: 1;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .captcha-refresh {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #0f172a;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .btn-login {
       width: 100%;
       padding: 8px 12px;
@@ -281,6 +318,21 @@
           <label for="regPassword">Password (min. 6 karakter)</label>
           <input type="password" id="regPassword" name="regPassword" autocomplete="new-password" required>
         </div>
+
+        <!-- Honeypot tersembunyi untuk bot -->
+        <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" style="display:none;">
+
+        <!-- Cek manusia / anti-robot -->
+        <div class="captcha-box">
+          <label for="captchaAnswer" class="captcha-label">
+            Verifikasi Manusia: <span id="captchaQuestion">3 + 4 = ?</span>
+          </label>
+          <div class="captcha-row">
+            <input type="number" id="captchaAnswer" inputmode="numeric" placeholder="Jawaban" required>
+            <button type="button" class="captcha-refresh" id="btnRefreshCaptcha" aria-label="Ganti soal">↻</button>
+          </div>
+        </div>
+
         <button type="submit" class="btn-login" id="btnRegister">Ajukan Akses (Menunggu Admin)</button>
         <div class="msg-error" id="regStatusBox" role="status" aria-live="polite"></div>
       </form>
@@ -333,6 +385,36 @@
     let isRegistering = false;
     let deferredInstallPrompt = null;
     let waitingServiceWorker = null;
+    let currentCaptcha = { a: 0, b: 0, expected: 0, nonce: "" };
+
+    function generateCaptcha() {
+      const a = Math.floor(Math.random() * 8) + 2; // 2..9
+      const b = Math.floor(Math.random() * 8) + 1; // 1..8
+      const useSub = Math.random() > 0.65 && a > b;
+      const expected = useSub ? a - b : a + b;
+      const nonce = btoa(String(Date.now()) + ":" + String(expected));
+
+      currentCaptcha = { a, b, expected, nonce };
+      const qEl = document.getElementById("captchaQuestion");
+      const ansEl = document.getElementById("captchaAnswer");
+      if (qEl) qEl.textContent = `${a} ${useSub ? "-" : "+"} ${b} = ?`;
+      if (ansEl) ansEl.value = "";
+    }
+
+    function validateHumanCheck() {
+      const hp = document.getElementById("hpWebsite");
+      if (hp && hp.value.trim() !== "") {
+        return { ok: false, message: "Aktivitas otomatis terdeteksi." };
+      }
+      const ansEl = document.getElementById("captchaAnswer");
+      const raw = (ansEl && ansEl.value || "").trim();
+      const val = Number(raw);
+      if (!raw || !Number.isFinite(val) || val !== currentCaptcha.expected) {
+        generateCaptcha();
+        return { ok: false, message: "Jawaban verifikasi manusia salah. Coba soal baru." };
+      }
+      return { ok: true, captchaToken: currentCaptcha.nonce, captchaAnswer: val };
+    }
 
     function showMessage(text, type = "err") {
       const box = document.getElementById("errorBox");
@@ -365,6 +447,7 @@
       document.getElementById("cardSubtitle").textContent = isReg
         ? "Setelah daftar, akun berstatus menunggu validasi Admin."
         : "Gunakan akun resmi yang terdaftar.";
+      if (isReg) generateCaptcha();
       showMessage("");
       showRegMessage("");
     }
@@ -636,6 +719,12 @@
         return;
       }
 
+      const human = validateHumanCheck();
+      if (!human.ok) {
+        showRegMessage(human.message);
+        return;
+      }
+
       const btn = document.getElementById("btnRegister");
       isRegistering = true;
       showRegMessage("");
@@ -651,9 +740,12 @@
           roleKey: normalizeRoleKey(role),
           password,
           status: "pending",
-          storage: "PropertiesService"
+          storage: "PropertiesService",
+          captchaToken: human.captchaToken,
+          captchaAnswer: human.captchaAnswer
         });
         resetRegisterBtn();
+        generateCaptcha();
         if (!res || res.ok === false) {
           showRegMessage((res && res.message) || "Gagal mengajukan akses.");
           return;
@@ -662,6 +754,7 @@
         showRegMessage(res.message || "Pendaftaran terkirim. Menunggu validasi dari Admin.", "ok");
       } catch (err) {
         resetRegisterBtn();
+        generateCaptcha();
         showRegMessage((err && err.message) || "Gagal mengirim pendaftaran.");
       }
     }
@@ -722,12 +815,15 @@
       });
     }
 
+    document.getElementById("btnRefreshCaptcha")?.addEventListener("click", generateCaptcha);
+
     window.addEventListener("DOMContentLoaded", () => {
       try {
         const savedUser = localStorage.getItem(LAST_USER_KEY);
         const uEl = document.getElementById("username");
         if (savedUser && uEl && !uEl.value) uEl.value = savedUser;
       } catch (_) {}
+      generateCaptcha();
       syncNetBadge();
       mountBrandLogos();
     });

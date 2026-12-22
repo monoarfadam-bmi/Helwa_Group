@@ -202,6 +202,24 @@
       color: var(--helwa-blue-dark);
     }
 
+    .status-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: #e8f1fc;
+      color: var(--helwa-blue-dark);
+    }
+
     @media (max-width: 900px) {
       .portal-hero {
         padding: 24px 22px;
@@ -228,28 +246,30 @@
         <a
           id="loginLink"
           class="primary"
-          href="https://monoarfadam-bmi.github.io/Helwa_Group/Login.html"
-          target="_top"
-          rel="noopener noreferrer">
+          href="./Login.html"
+          target="_top">
           Login
         </a>
       </nav>
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v17</span></div>
-      <div id="netLabel">Mengecek koneksi...</div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v18</span></div>
+      <div class="status-meta">
+        <span id="sessionLabel" class="session-pill" hidden></span>
+        <span id="netLabel">Mengecek koneksi...</span>
+      </div>
     </div>
   </div>
 
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v17",
+      cachePrefix: "pos-helwa-v18",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogo.html",
-      loginUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/Login.html"
+      loginUrl: "./Login.html"
     });
 
     async function mountBrandLogo() {
@@ -270,12 +290,36 @@
       el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
     }
 
+    function updateSessionLabel() {
+      const pill = document.getElementById("sessionLabel");
+      if (!pill) return;
+      try {
+        const rawUser = sessionStorage.getItem("helwa_user");
+        const token = sessionStorage.getItem("helwa_token");
+        if (!rawUser || !token) {
+          pill.hidden = true;
+          return;
+        }
+        const user = JSON.parse(rawUser);
+        if (!user || !user.username) {
+          pill.hidden = true;
+          return;
+        }
+        const roleText = user.role ? ` · ${user.role}` : "";
+        pill.textContent = `Sesi: ${user.username}${roleText}`;
+        pill.hidden = false;
+      } catch (_) {
+        pill.hidden = true;
+      }
+    }
+
     window.addEventListener("DOMContentLoaded", () => {
       const cacheLabel = document.getElementById("cacheLabel");
       const loginLink = document.getElementById("loginLink");
       if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
       if (loginLink) loginLink.href = PWA_CONFIG.loginUrl;
       mountBrandLogo();
+      updateSessionLabel();
       updateNetLabel();
     });
     window.addEventListener("online", updateNetLabel);

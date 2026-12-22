@@ -93,7 +93,8 @@
       width: auto;
       height: auto;
       display: block;
-      opacity: 0.94;
+      opacity: 0.96;
+      border-radius: 50%;
     }
 
     .auth-art-copy {
@@ -187,9 +188,12 @@
 
     .brand-logo-slot img,
     .brand-logo-slot svg {
-      max-height: 40px;
-      width: auto;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
       display: block;
+      border: 2px solid var(--helwa-gold);
     }
 
     .brand-mark {
@@ -205,7 +209,7 @@
       color: var(--helwa-gold);
       font-size: 13px;
       font-weight: 800;
-      border: 1px solid var(--helwa-border);
+      border: 2px solid var(--helwa-gold);
     }
 
     .auth-card .eyebrow {
@@ -230,9 +234,7 @@
       color: var(--helwa-muted);
     }
 
-    .field {
-      margin-bottom: 14px;
-    }
+    .field { margin-bottom: 14px; }
 
     .field label {
       display: block;
@@ -265,9 +267,7 @@
       align-items: center;
     }
 
-    .password-wrap input {
-      padding-right: 68px;
-    }
+    .password-wrap input { padding-right: 68px; }
 
     .toggle-pass-btn {
       position: absolute;
@@ -403,6 +403,8 @@
   </div>
 
   <script>
+    const SERVER_LOGO_URL = "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400";
+
     const PWA_AUTH_CONFIG = Object.freeze({
       outlet_id: "helwa",
       brandLogoPath: "./BrandLogo.html",
@@ -458,7 +460,19 @@
       toggleBtn.textContent = isHidden ? "Sembunyi" : "Lihat";
     }
 
+    function renderFallbackLogos() {
+      const art = document.getElementById("artBrandLogo");
+      const card = document.getElementById("cardBrandLogo");
+      if (art && !art.innerHTML.trim()) {
+        art.innerHTML = `<img src="${SERVER_LOGO_URL}" alt="Helwa Group" referrerpolicy="no-referrer" onerror="this.style.display='none'">`;
+      }
+      if (card) {
+        card.innerHTML = `<img src="${SERVER_LOGO_URL}" alt="Helwa Group" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=\\'brand-mark\\'>HG</div>'">`;
+      }
+    }
+
     async function mountBrandLogos() {
+      renderFallbackLogos();
       try {
         const res = await fetch(PWA_AUTH_CONFIG.brandLogoPath, { cache: "default" });
         if (!res.ok) return;
@@ -522,22 +536,29 @@
       window.location.assign(url);
     }
 
-    function buildPageUrl(pageName) {
+    function buildPageUrl(pageName, token) {
       const safePage = sanitizePageName(pageName);
       if (safePage === "home") return PWA_AUTH_CONFIG.homeUrl;
       const baseUrl = new URL(PWA_AUTH_CONFIG.apiEndpoint);
       baseUrl.searchParams.set("page", safePage);
+      if (token) baseUrl.searchParams.set("token", token);
       return baseUrl.toString();
     }
 
     function resolveRedirectUrl(res, userObj) {
+      const token = res && res.token ? String(res.token) : "";
       const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
       const pageMatch = rawUrl.match(/[?&]page=([a-zA-Z0-9_-]+)/i);
       const requestedPage = pageMatch ? pageMatch[1] : (res && res.redirect ? String(res.redirect).trim() : "");
       const finalPage = resolveDefaultPageForUser(userObj, requestedPage);
 
-      if (/^https?:\/\//i.test(rawUrl) && !pageMatch) return rawUrl;
-      return buildPageUrl(finalPage);
+      if (/^https?:\/\//i.test(rawUrl)) {
+        if (token && !/[?&]token=/.test(rawUrl)) {
+          return rawUrl + (rawUrl.indexOf("?") === -1 ? "?" : "&") + "token=" + encodeURIComponent(token);
+        }
+        return rawUrl;
+      }
+      return buildPageUrl(finalPage, token);
     }
 
     function clearStoredSession_() {
@@ -574,7 +595,7 @@
           data = JSON.parse(text);
         } catch (_) {
           throw new Error(
-            "Server mengembalikan bukan JSON (cek akses deployment Apps Script 'Anyone' dan handler doPost action=login)."
+            "Server mengembalikan bukan JSON (deploy ulang Apps Script dengan akses 'Anyone' dan pastikan doPost tersedia)."
           );
         }
 
@@ -605,6 +626,7 @@
       const roleKey = normalizeRoleKey(rawUser.roleKey || rawUser.role || res.role);
       const userObj = {
         username: rawUser.username || fallbackUsername || "",
+        name: rawUser.name || fallbackUsername || "",
         role: rawUser.role || res.role || "Staff",
         roleKey
       };
@@ -690,7 +712,7 @@
           const u = JSON.parse(rawUser);
           if (u && u.username) {
             const defaultPage = ROLE_DEFAULT_PAGE[normalizeRoleKey(u.roleKey || u.role)] || "mutasihelwamart";
-            navigateTop(buildPageUrl(defaultPage));
+            navigateTop(buildPageUrl(defaultPage, rawToken));
           }
         }
       } catch (_) {}

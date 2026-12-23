@@ -67,7 +67,6 @@
       cursor: pointer;
     }
 
-    /* Hero Banner Portal Internal */
     .portal-hero {
       position: relative;
       overflow: hidden;
@@ -277,7 +276,7 @@
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v25</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v26</span></div>
       <div class="status-meta">
         <span id="sessionLabel" class="session-pill" hidden></span>
         <span id="netLabel">Mengecek koneksi...</span>
@@ -288,15 +287,24 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v25",
+      cachePrefix: "pos-helwa-v26",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogopwa.html",
       loginUrl: "./Loginpwa.html",
-      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec"
+      dashboardPwaUrl: "./Dashboardpwa.html",
+      arusKasPwaUrl: "./aruslkaspwa.html",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
     });
 
     let waitingServiceWorker = null;
+
+    function persistExecUrl_() {
+      try {
+        localStorage.setItem("helwa_exec_url", PWA_CONFIG.apiEndpoint);
+        sessionStorage.setItem("helwa_exec_url", PWA_CONFIG.apiEndpoint);
+      } catch (_) {}
+    }
 
     async function mountBrandLogo() {
       const slot = document.getElementById("portalBrandLogo");
@@ -331,9 +339,10 @@
 
     function resolveWorkspaceUrl_(user, token) {
       const roleKey = String((user && (user.roleKey || user.role)) || "").trim().toLowerCase();
-      const page = (roleKey === "admin" || roleKey === "spv") ? "dashboardpwa" : "mutasipwa";
-      const url = new URL(PWA_CONFIG.apiEndpoint);
-      url.searchParams.set("page", page);
+      const target = (roleKey === "admin" || roleKey === "spv")
+        ? PWA_CONFIG.dashboardPwaUrl
+        : PWA_CONFIG.arusKasPwaUrl;
+      const url = new URL(target, window.location.href);
       if (token) url.searchParams.set("token", String(token));
       return url.toString();
     }
@@ -412,6 +421,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      persistExecUrl_();
       const cacheLabel = document.getElementById("cacheLabel");
       if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
       mountBrandLogo();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v26";
+const CACHE_NAME = "pos-helwa-v27";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,7 +8,6 @@ const OPTIONAL_ASSETS = [
   "./BrandLogo.html",
   "./BrandLogopwa.html",
   "./Login.html",
-  "./loginpwa.html",
   "./Loginpwa.html",
   "./Dashboardpwa.html",
   "./aruslkaspwa.html",
@@ -19,9 +18,10 @@ const OPTIONAL_ASSETS = [
   "./Mutasipwa.html"
 ];
 
+// Samakan dengan nama file aktual di GitHub Pages (case-sensitive)
 const ROUTE_ALIAS_MAP = Object.freeze({
   "login.html": "./Login.html",
-  "loginpwa.html": "./loginpwa.html",
+  "loginpwa.html": "./Loginpwa.html",
   "dashboardpwa.html": "./Dashboardpwa.html",
   "aruslkaspwa.html": "./aruslkaspwa.html",
   "aruskaspwa.html": "./ArusKaspwa.html",
@@ -44,7 +44,10 @@ function resolveScopeUrl_(relPath) {
 
 function resolveAliasUrl_(url) {
   const scopePath = new URL(scopeBaseUrl_()).pathname.toLowerCase();
-  const relPath = url.pathname.toLowerCase().replace(scopePath, "").replace(/^\/+/, "");
+  const reqPath = url.pathname.toLowerCase();
+  const relPath = reqPath.startsWith(scopePath)
+    ? reqPath.slice(scopePath.length).replace(/^\/+/, "")
+    : reqPath.replace(/^\/+/, "");
   const alias = ROUTE_ALIAS_MAP[relPath];
   return alias ? resolveScopeUrl_(alias) : url.href;
 }
@@ -102,19 +105,21 @@ self.addEventListener("fetch", (event) => {
   if (isHtmlNav) {
     event.respondWith(
       fetch(targetUrl, { cache: "no-store" })
-        .then((res) => {
+        .then(async (res) => {
           if (res && res.ok) {
             const copy = res.clone();
             caches.open(CACHE_NAME).then((c) => c.put(targetUrl, copy));
+            return res;
           }
-          return res;
+          const cached = await caches.match(targetUrl);
+          return cached || res;
         })
         .catch(() =>
           caches.match(targetUrl).then(
             (m) =>
               m ||
-              caches.match(resolveScopeUrl_("./loginpwa.html")) ||
-              caches.match(resolveScopeUrl_("./Loginpwa.html"))
+              caches.match(resolveScopeUrl_("./Loginpwa.html")) ||
+              caches.match(resolveScopeUrl_("./index.html"))
           )
         )
     );

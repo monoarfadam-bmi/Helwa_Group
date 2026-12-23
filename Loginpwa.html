@@ -81,57 +81,64 @@
     }
     .btn-pwa-chip.is-visible { display: inline-flex; align-items: center; }
 
-    /* Logo di atas dipindah ke background transparan frame login */
     .brand-lockup { display: none; }
 
-    /* Frame input login dengan background watermark logo (Masuk & Daftar Akses) */
-.login-card {
-  --helwa-logo-url: url("https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400");
-  position: relative;
-  overflow: hidden;
-  width: 100%;
-  max-width: 340px;
-  /* Turunkan putih kartu agar watermark 70% tidak tertutup */
-  background: rgba(255, 255, 255, 0.52);
-  backdrop-filter: blur(8px);
-  color: #0f172a;
-  border-radius: 16px;
-  padding: 16px 16px 14px;
-  box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
-  border: 1px solid rgba(255, 255, 255, 0.38);
-  z-index: 1;
-}
+    .login-card {
+      --helwa-logo-url: url("https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400");
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      max-width: 340px;
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(8px);
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      z-index: 1;
+    }
 
-.login-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image: var(--helwa-logo-url);
-  background-repeat: no-repeat;
-  background-position: center 55%;
-  background-size: 76% auto;
-  opacity: 0.7;
-  mix-blend-mode: normal;
-  pointer-events: none;
-  z-index: 0;
-}
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--helwa-logo-url);
+      background-repeat: no-repeat;
+      background-position: center 55%;
+      background-size: 76% auto;
+      opacity: 0.7;
+      mix-blend-mode: normal;
+      pointer-events: none;
+      z-index: 0;
+    }
 
-.login-card > * {
-  position: relative;
-  z-index: 1;
-}
+    .login-card > * {
+      position: relative;
+      z-index: 1;
+    }
 
-/* Jaga kontras input & tombol agar tetap jelas di atas logo 70% */
-.form-group input {
-  background: rgba(255, 255, 255, 0.92);
-}
-.mode-tabs {
-  background: rgba(241, 245, 249, 0.92);
-}
-.captcha-box {
-  background: rgba(248, 250, 252, 0.92);
-}
-    
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      background: rgba(241, 245, 249, 0.92);
+    }
+
+    .form-group input {
+      background: rgba(255, 255, 255, 0.92);
+    }
+    .captcha-box {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
+    }
+
     .mode-tab {
       border: none;
       background: transparent;
@@ -168,7 +175,7 @@
       background: rgba(255, 255, 255, 0.97);
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
     }
-   
+
     .captcha-label {
       display: block;
       font-size: 0.76rem;
@@ -355,12 +362,26 @@
       cashier: "mutasipwa"
     };
 
+    const PWA_PAGE_FILES = {
+      home: "./index.html",
+      dashboardpwa: "./Dashboardpwa.html",
+      aruskaspwa: "./ArusKaspwa.html",
+      labarugipwa: "./LabaRugipwa.html",
+      neracapwa: "./Neracapwa.html",
+      useraddpwa: "./Userpwa.html",
+      mutasipwa: "./index.html"
+    };
+
     let currentMode = "login";
     let isSubmitting = false;
     let isRegistering = false;
     let deferredInstallPrompt = null;
     let waitingServiceWorker = null;
     let currentCaptcha = { a: 0, b: 0, expected: 0, nonce: "" };
+
+    function isAppsScriptHost() {
+      return /script\.google\.com|script\.googleusercontent\.com/i.test(window.location.hostname || "");
+    }
 
     function extractLogoUrlFromHtml(html) {
       if (!html) return "";
@@ -505,10 +526,16 @@
     function sanitizePageName(pageName) {
       const cleaned = String(pageName || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "");
       const aliases = {
-        mutasi: "mutasipwa", mutasihelwamart: "mutasipwa", dashboard: "dashboardpwa",
-        "laba-rugi": "labarugipwa", labarugi: "labarugipwa", "arus-kas": "aruskaspwa",
-        aruskas: "aruskaspwa", neraca: "neracapwa", neracaowa: "neracapwa",
-        users: "useraddpwa", useradd: "useraddpwa"
+        mutasi: "mutasipwa",
+        mutasihelwamart: "mutasipwa",
+        dashboard: "dashboardpwa",
+        "laba-rugi": "labarugipwa",
+        labarugi: "labarugipwa",
+        "arus-kas": "aruskaspwa",
+        aruskas: "aruskaspwa",
+        neraca: "neracapwa",
+        users: "useraddpwa",
+        useradd: "useraddpwa"
       };
       const resolved = aliases[cleaned] || cleaned;
       const allowed = ["loginpwa", "home", "dashboardpwa", "aruskaspwa", "labarugipwa", "neracapwa", "mutasipwa", "useraddpwa"];
@@ -517,6 +544,16 @@
 
     function resolveRedirectUrl(res, userObj) {
       const token = res && res.token ? String(res.token) : "";
+      const roleKey = normalizeRoleKey(userObj && (userObj.roleKey || userObj.role));
+      const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "mutasipwa"));
+
+      if (!isAppsScriptHost()) {
+        const file = PWA_PAGE_FILES[page] || "./Dashboardpwa.html";
+        const url = new URL(file, window.location.href);
+        if (token) url.searchParams.set("token", token);
+        return url.toString();
+      }
+
       const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
       if (/^https?:\/\//i.test(rawUrl)) {
         if (token && !/[?&]token=/.test(rawUrl)) {
@@ -524,10 +561,9 @@
         }
         return rawUrl;
       }
-      const roleKey = normalizeRoleKey(userObj && (userObj.roleKey || userObj.role));
-      const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "mutasipwa"));
-      const url = new URL(PWA_LOGIN_CONFIG.navBaseUrl);
-      url.searchParams.set("page", page);
+
+      const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
+      url.searchParams.set("page", page === "dashboardpwa" ? "dashboard" : page);
       if (token) url.searchParams.set("token", token);
       return url.toString();
     }
@@ -615,6 +651,8 @@
 
       try {
         localStorage.setItem(LAST_USER_KEY, userObj.username);
+        localStorage.setItem("helwa_exec_url", PWA_LOGIN_CONFIG.apiEndpoint);
+        sessionStorage.setItem("helwa_exec_url", PWA_LOGIN_CONFIG.apiEndpoint);
         sessionStorage.setItem("helwa_user", JSON.stringify(userObj));
         localStorage.setItem("helwa_user", JSON.stringify(userObj));
         sessionStorage.setItem("helwa_allowed_pages", JSON.stringify(allowedPages));
@@ -658,7 +696,7 @@
       btn.disabled = true;
       btn.textContent = "Memproses...";
 
-      const runner = (typeof google !== "undefined" && google.script && google.script.run && window.location.hostname.includes("script.google.com"))
+      const runner = (typeof google !== "undefined" && google.script && google.script.run && isAppsScriptHost())
         ? google.script.run
         : null;
 

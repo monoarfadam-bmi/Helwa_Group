@@ -655,6 +655,46 @@
       okt: 9, oktober: 9, nov: 10, november: 10, des: 11, desember: 11
     };
 
+    const API_EXEC_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID_UTAMA/exec';
+
+function getActiveToken() {
+  const url = new URL(window.location.href);
+  const urlToken = url.searchParams.get('token');
+  if (urlToken) {
+    sessionStorage.setItem('helwa_token', urlToken);
+    url.searchParams.delete('token');
+    window.history.replaceState({}, '', url.toString());
+  }
+  return sessionStorage.getItem('helwa_token') || '';
+}
+
+async function fetchDashboard(range = '7d') {
+  const token = getActiveToken();
+  if (!token) {
+    window.location.replace('./login.html');
+    return;
+  }
+
+  const res = await fetch(API_EXEC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'getDashboard', token, range })
+  });
+
+  const data = await res.json();
+  if (data.code === 'UNAUTHORIZED') {
+    sessionStorage.removeItem('helwa_token');
+    window.location.replace('./login.html');
+    return;
+  }
+  if (!data.ok) {
+    throw new Error(data.message || 'Gagal memuat dashboard.');
+  }
+
+  renderDashboardKPI(data);
+  renderCharts(data);
+  renderTables(data);
+}
     const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     let selectedDays = 7;
     let cachedRows = null;

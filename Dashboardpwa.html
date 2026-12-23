@@ -625,7 +625,7 @@
     const BRAND_LOGO_PATH = './BrandLogopwa.html';
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
-    const LOGIN_PWA_FILE = './loginpwa.html';
+    const LOGIN_PWA_FILE = './Loginpwa.html';
 
     const MUTASI_CACHE_KEY = 'helwa_mutasi_cache_v1';
     const SUMMARY_CACHE_KEY = 'helwa_summary_cache_v1';
@@ -844,29 +844,30 @@
     }
 
     function apiCall_(action, payload, token) {
-      const runner = getRunner_();
-      if (runner && isAppsScriptHost_() && typeof runner[action] === 'function') {
-        return new Promise((resolve, reject) => {
-          runner
-            .withSuccessHandler(resolve)
-            .withFailureHandler(reject)
-            [action](token);
-        });
-      }
+  const runner = getRunner_();
+  if (runner && isAppsScriptHost_() && typeof runner[action] === 'function') {
+    return new Promise((resolve, reject) => {
+      const h = runner.withSuccessHandler(resolve).withFailureHandler(reject);
+      if (action === 'getMutasiData') h.getMutasiData(payload || {}, token);
+      else if (action === 'getDashboardSummary') h.getDashboardSummary(token);
+      else if (action === 'getSessionInfo') h.getSessionInfo(token);
+      else h[action](token);
+    });
+  }
 
-      const base = getExecBaseUrl_();
-      const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
-      return fetch(base, {
-        method: 'POST',
-        redirect: 'follow',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(body)
-      })
-        .then(res => res.text())
-        .then(txt => JSON.parse(txt))
-        .catch(() => callApiJsonp_(action, payload, token));
-    }
+  const base = getExecBaseUrl_();
+  const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
+  return fetch(base, {
+    method: 'POST',
+    redirect: 'follow',
+    cache: 'no-store',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(body)
+  })
+    .then(res => res.text())
+    .then(txt => JSON.parse(txt))
+    .catch(() => callApiJsonp_(action, payload, token));
+}
 
     function doLogout() {
       const tok = getToken_();

@@ -634,19 +634,19 @@
     const PWA_PAGE_MAP = {
       home: './index.html',
       dashboard: './Dashboardpwa.html',
-      aruskas: './aruslkaspwa.html',
+      aruskas: './ArusKaspwa.html',
       labarugi: './LabaRugipwa.html',
       neraca: './Neracapwa.html',
       useradd: './Userpwa.html',
-      mutasihelwamart: './Mutasipwa.html',
+      Mutasi: './Mutasipwa.html',
       login: LOGIN_PWA_FILE
     };
 
     const ALLOWED_PAGES_BY_ROLE = {
-      admin: ['home', 'dashboard', 'mutasihelwamart', 'useradd', 'aruskas', 'labarugi', 'neraca'],
-      spv: ['mutasihelwamart', 'dashboard', 'aruskas'],
-      staff: ['mutasihelwamart'],
-      cashier: ['mutasihelwamart']
+      admin: ['home', 'dashboard', 'Mutasi', 'useradd', 'aruskas', 'labarugi', 'neraca'],
+      spv: ['Mutasi', 'dashboard', 'aruskas'],
+      staff: ['Mutasi'],
+      cashier: ['Mutasi']
     };
 
     const ID_MONTHS = {
@@ -803,7 +803,7 @@
           try { delete window[cb]; } catch (_) { window[cb] = undefined; }
           if (script.parentNode) script.parentNode.removeChild(script);
         };
-        const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('Koneksi ke sheet mutasi timeout.')); } }, 25000);
+        const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('Koneksi ke sheet Data Mutasi timeout.')); } }, 25000);
 
         window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
         const url = new URL(getExecBaseUrl_());
@@ -857,7 +857,7 @@
         { key: 'aruskas', label: 'Arus Kas', icon: '▥' },
         { key: 'labarugi', label: 'Laba Rugi', icon: '⚖' },
         { key: 'neraca', label: 'Neraca', icon: '◫' },
-        { key: 'mutasihelwamart', label: 'Mutasi', icon: '▤' },
+        { key: 'Mutasi', label: 'Mutasi', icon: '▤' },
         { key: 'useradd', label: 'UserAdd', icon: '👤' }
       ].filter(it => pages.includes(it.key));
 

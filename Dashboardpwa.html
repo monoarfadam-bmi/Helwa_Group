@@ -638,7 +638,7 @@
       labarugi: './LabaRugipwa.html',
       neraca: './Neracapwa.html',
       useradd: './Userpwa.html',
-      mutasihelwamart: './index.html',
+      mutasihelwamart: './Mutasipwa.html',
       login: LOGIN_PWA_FILE
     };
 
@@ -1114,7 +1114,7 @@
       }
 
       try {
-        const res = await apiCall_('getMutasiData', { sheet: 'mutasi' }, token);
+        const res = await apiCall_('getMutasiData', { sheet: 'Data Mutasi' }, token);
         if (res && typeof res === 'object' && !Array.isArray(res) && res.ok === false) {
           showBanner(res.message || 'Gagal memuat data mutasi.');
         }

@@ -594,7 +594,7 @@
               <div class="eyebrow">Catalog</div>
               <h3>Ringkasan Pos / Produk Terbaru</h3>
             </div>
-            <button class="btn btn-small" type="button" onclick="goPage('home')">Halaman Home →</button>
+            <a class="btn btn-small" href="#" onclick="goPage('home');return false;">Halaman Home →</a>
           </div>
           <div class="table-wrap">
             <table>
@@ -626,6 +626,7 @@
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const LOGIN_PWA_FILE = './Loginpwa.html';
+    const LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
 
     const MUTASI_CACHE_KEY = 'helwa_mutasi_cache_v1';
     const SUMMARY_CACHE_KEY = 'helwa_summary_cache_v1';
@@ -655,65 +656,13 @@
       okt: 9, oktober: 9, nov: 10, november: 10, des: 11, desember: 11
     };
 
-    const API_EXEC_URL = 'https://script.google.com/macros/s/DEPLOYMENT_ID_UTAMA/exec';
-
-function getActiveToken() {
-  const url = new URL(window.location.href);
-  const urlToken = url.searchParams.get('token');
-  if (urlToken) {
-    sessionStorage.setItem('helwa_token', urlToken);
-    url.searchParams.delete('token');
-    window.history.replaceState({}, '', url.toString());
-  }
-  return sessionStorage.getItem('helwa_token') || '';
-}
-
-async function fetchDashboard(range = '7d') {
-  const token = getActiveToken();
-  if (!token) {
-    window.location.replace('./login.html');
-    return;
-  }
-
-  const res = await fetch(API_EXEC_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'getDashboard', token, range })
-  });
-
-  const data = await res.json();
-  if (data.code === 'UNAUTHORIZED') {
-    sessionStorage.removeItem('helwa_token');
-    window.location.replace('./login.html');
-    return;
-  }
-  if (!data.ok) {
-    throw new Error(data.message || 'Gagal memuat dashboard.');
-  }
-
-  renderDashboardKPI(data);
-  renderCharts(data);
-  renderTables(data);
-}
     const money = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
     let selectedDays = 7;
     let cachedRows = null;
 
-    function getRunner_() {
-      return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
-    }
-
     function getExecBaseUrl_() {
-      const m = String(window.location.href || '').match(
-        /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
-      );
-      if (m && m[1]) return m[1];
       const saved = (localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || '').trim();
       return /^https?:\/\//i.test(saved) ? saved : DEFAULT_EXEC_URL;
-    }
-
-    function isAppsScriptHost_() {
-      return /script\.google\.com|script\.googleusercontent\.com/i.test(window.location.hostname || '');
     }
 
     function redirectTop_(url) {
@@ -767,7 +716,7 @@ async function fetchDashboard(range = '7d') {
     }
 
     async function syncBrandLogoFromFile_() {
-      if (!navigator.onLine || isAppsScriptHost_()) return;
+      if (!navigator.onLine) return;
       try {
         const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
         if (!res.ok) return;
@@ -837,20 +786,10 @@ async function fetchDashboard(range = '7d') {
       return { roleKey: rk, pages: ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff };
     }
 
-    function buildPageUrl_(page) {
-      const tok = getToken_();
-      if (isAppsScriptHost_()) {
-        const base = getExecBaseUrl_();
-        const sep = base.indexOf('?') === -1 ? '?' : '&';
-        return `${base}${sep}page=${encodeURIComponent(page)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
-      }
-      const file = PWA_PAGE_MAP[page] || LOGIN_PWA_FILE;
-      return `${file}${tok ? '?token=' + encodeURIComponent(tok) : ''}`;
-    }
-
     function goPage(page) {
-      const url = buildPageUrl_(page);
-      if (url) redirectTop_(url);
+      const tok = getToken_();
+      const file = PWA_PAGE_MAP[page] || LOGIN_PWA_FILE;
+      redirectTop_(`${file}${tok ? '?token=' + encodeURIComponent(tok) : ''}`);
     }
 
     function callApiJsonp_(action, payload, token) {
@@ -884,30 +823,19 @@ async function fetchDashboard(range = '7d') {
     }
 
     function apiCall_(action, payload, token) {
-  const runner = getRunner_();
-  if (runner && isAppsScriptHost_() && typeof runner[action] === 'function') {
-    return new Promise((resolve, reject) => {
-      const h = runner.withSuccessHandler(resolve).withFailureHandler(reject);
-      if (action === 'getMutasiData') h.getMutasiData(payload || {}, token);
-      else if (action === 'getDashboardSummary') h.getDashboardSummary(token);
-      else if (action === 'getSessionInfo') h.getSessionInfo(token);
-      else h[action](token);
-    });
-  }
-
-  const base = getExecBaseUrl_();
-  const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
-  return fetch(base, {
-    method: 'POST',
-    redirect: 'follow',
-    cache: 'no-store',
-    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify(body)
-  })
-    .then(res => res.text())
-    .then(txt => JSON.parse(txt))
-    .catch(() => callApiJsonp_(action, payload, token));
-}
+      const base = getExecBaseUrl_();
+      const body = Object.assign({}, payload || {}, { action, outlet_id: OUTLET_ID, token: token || '' });
+      return fetch(base, {
+        method: 'POST',
+        redirect: 'follow',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(body)
+      })
+        .then(res => res.text())
+        .then(txt => JSON.parse(txt))
+        .catch(() => callApiJsonp_(action, payload, token));
+    }
 
     function doLogout() {
       const tok = getToken_();
@@ -917,7 +845,7 @@ async function fetchDashboard(range = '7d') {
           localStorage.removeItem(k);
         });
       } catch (e) {}
-      const done = () => redirectTop_(isAppsScriptHost_() ? getExecBaseUrl_() : LOGIN_PWA_FILE);
+      const done = () => redirectTop_(LOGOUT_URL || LOGIN_PWA_FILE);
       apiCall_('logout', {}, tok).then(done).catch(done);
     }
 
@@ -1228,7 +1156,7 @@ async function fetchDashboard(range = '7d') {
       initLogos();
       buildNav();
       refreshAllDashboard(false);
-      if ('serviceWorker' in navigator && !isAppsScriptHost_()) {
+      if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).catch(() => {});
       }
     });

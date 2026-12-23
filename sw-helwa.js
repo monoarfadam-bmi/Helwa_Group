@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v25";
+const CACHE_NAME = "pos-helwa-v26";
 const ASSETS = [
   "./",
   "./index.html",
@@ -8,8 +8,10 @@ const OPTIONAL_ASSETS = [
   "./BrandLogo.html",
   "./BrandLogopwa.html",
   "./Login.html",
+  "./loginpwa.html",
   "./Loginpwa.html",
   "./Dashboardpwa.html",
+  "./aruslkaspwa.html",
   "./ArusKaspwa.html",
   "./LabaRugipwa.html",
   "./Neracapwa.html",
@@ -18,29 +20,41 @@ const OPTIONAL_ASSETS = [
 ];
 
 const ROUTE_ALIAS_MAP = Object.freeze({
-  "/login.html": "./Login.html",
-  "/loginpwa.html": "./Loginpwa.html",
-  "/dashboardpwa.html": "./Dashboardpwa.html",
-  "/aruskaspwa.html": "./ArusKaspwa.html",
-  "/labarugipwa.html": "./LabaRugipwa.html",
-  "/neracapwa.html": "./Neracapwa.html",
-  "/userpwa.html": "./Userpwa.html",
-  "/mutasipwa.html": "./Mutasipwa.html",
-  "/index.html": "./index.html",
-  "/brandlogo.html": "./BrandLogo.html",
-  "/brandlogopwa.html": "./BrandLogopwa.html"
+  "login.html": "./Login.html",
+  "loginpwa.html": "./loginpwa.html",
+  "dashboardpwa.html": "./Dashboardpwa.html",
+  "aruslkaspwa.html": "./aruslkaspwa.html",
+  "aruskaspwa.html": "./ArusKaspwa.html",
+  "labarugipwa.html": "./LabaRugipwa.html",
+  "neracapwa.html": "./Neracapwa.html",
+  "userpwa.html": "./Userpwa.html",
+  "mutasipwa.html": "./Mutasipwa.html",
+  "index.html": "./index.html",
+  "brandlogo.html": "./BrandLogo.html",
+  "brandlogopwa.html": "./BrandLogopwa.html"
 });
 
-function baseOriginUrl_(relPath) {
-  return new URL(relPath, self.location.origin).href;
+function scopeBaseUrl_() {
+  return (self.registration && self.registration.scope) || self.location.href;
+}
+
+function resolveScopeUrl_(relPath) {
+  return new URL(relPath, scopeBaseUrl_()).href;
+}
+
+function resolveAliasUrl_(url) {
+  const scopePath = new URL(scopeBaseUrl_()).pathname.toLowerCase();
+  const relPath = url.pathname.toLowerCase().replace(scopePath, "").replace(/^\/+/, "");
+  const alias = ROUTE_ALIAS_MAP[relPath];
+  return alias ? resolveScopeUrl_(alias) : url.href;
 }
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(ASSETS.map(baseOriginUrl_));
+      await cache.addAll(ASSETS.map(resolveScopeUrl_));
       await Promise.allSettled(
-        OPTIONAL_ASSETS.map((p) => cache.add(baseOriginUrl_(p)))
+        OPTIONAL_ASSETS.map((p) => cache.add(resolveScopeUrl_(p)))
       );
     })
   );
@@ -79,8 +93,7 @@ self.addEventListener("fetch", (event) => {
 
   if (url.origin !== self.location.origin) return;
 
-  const alias = ROUTE_ALIAS_MAP[url.pathname.toLowerCase()];
-  const targetUrl = alias ? baseOriginUrl_(alias) : req.url;
+  const targetUrl = resolveAliasUrl_(url);
 
   const isHtmlNav =
     req.mode === "navigate" ||
@@ -96,7 +109,14 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(() => caches.match(targetUrl).then((m) => m || caches.match(baseOriginUrl_("./Loginpwa.html"))))
+        .catch(() =>
+          caches.match(targetUrl).then(
+            (m) =>
+              m ||
+              caches.match(resolveScopeUrl_("./loginpwa.html")) ||
+              caches.match(resolveScopeUrl_("./Loginpwa.html"))
+          )
+        )
     );
     return;
   }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0b4fa2">
   <title>Dashboard — Helwa Group</title>
-  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="manifest" href="./manifest.webmanifest">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -715,18 +715,19 @@
   <script>
     const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
     const STORE_NAME = (localStorage.getItem('helwa_store_name') || 'Helwa Group');
+    const BRAND_LOGO_PATH = './BrandLogopwa.html';
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const LOGOUT_URL = (localStorage.getItem('helwa_logout_url') || 'https://monoarfadam-bmi.github.io/Helwa_Group/');
 
     const PWA_PAGE_MAP = {
-      home: 'index.html',
-      dashboard: 'Dashboardpwa.html',
-      aruskas: 'ArusKaspwa',
-      labarugi: 'LabaRugipwa.html',
-      neraca: 'Neracapwa.html',
-      useradd: 'Userpwa.html',
-      mutasihelwamart: 'index.html'
+      home: './index.html',
+      dashboard: './Dashboardpwa.html',
+      aruskas: './ArusKaspwa.html',
+      labarugi: './LabaRugipwa.html',
+      neraca: './Neracapwa.html',
+      useradd: './Userpwa.html',
+      mutasihelwamart: './index.html'
     };
 
     const ALLOWED_PAGES_BY_ROLE = {
@@ -801,6 +802,33 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    function applyLogoSrc_(url) {
+      if (!url) return;
+      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+        const img = wrap.querySelector('img.brand-img');
+        const fb = wrap.querySelector('.logo-fallback');
+        if (!img) return;
+        img.style.display = '';
+        if (fb) fb.style.display = 'none';
+        img.dataset.retried = '';
+        img.src = url;
+      });
+    }
+
+    async function syncBrandLogoFromFile_() {
+      if (!navigator.onLine || isAppsScriptHost_()) return;
+      try {
+        const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
+        if (!res.ok) return;
+        const html = (await res.text()).trim();
+        const match = html.match(/<img[^>]+src=["']([^"']+)["']/i);
+        const url = match && match[1] ? match[1].trim() : '';
+        if (url && !/<\?!=?[\s\S]*?\?>/.test(url)) {
+          applyLogoSrc_(url);
+        }
+      } catch (_) {}
+    }
+
     function initLogos() {
       document.querySelectorAll('.brand-title-text').forEach(el => {
         el.textContent = STORE_NAME;
@@ -821,6 +849,8 @@
         };
         img.src = PRIMARY_LOGO_URL;
       });
+
+      syncBrandLogoFromFile_();
     }
 
     function normalizeRoleKey(role) {
@@ -869,7 +899,7 @@
         const sep = base.indexOf('?') === -1 ? '?' : '&';
         return `${base}${sep}page=${encodeURIComponent(page)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
       }
-      const file = PWA_PAGE_MAP[page] || 'Loginpwa.html';
+      const file = PWA_PAGE_MAP[page] || './Loginpwa.html';
       return `${file}${tok ? '?token=' + encodeURIComponent(tok) : ''}`;
     }
 
@@ -906,7 +936,7 @@
           localStorage.removeItem(k);
         });
       } catch (e) {}
-      const done = () => redirectTop_(isAppsScriptHost_() ? getExecBaseUrl_() : 'Loginpwa.html');
+      const done = () => redirectTop_(isAppsScriptHost_() ? getExecBaseUrl_() : './Loginpwa.html');
       apiCall_('logout', {}, tok).then(done).catch(done);
     }
 
@@ -1197,7 +1227,7 @@
       buildNav();
       refreshAllDashboard(false);
       if ('serviceWorker' in navigator && !isAppsScriptHost_()) {
-        navigator.serviceWorker.register('sw-helwa.js').catch(() => {});
+        navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).catch(() => {});
       }
     });
   </script>

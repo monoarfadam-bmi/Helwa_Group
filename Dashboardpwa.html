@@ -439,6 +439,7 @@
           </div>
           <div class="nav-actions">
             <button class="btn btn-small" type="button" onclick="refreshAllDashboard(true)">↻ Refresh</button>
+            <button class="btn btn-small" type="button" onclick="resetExecUrlCache()">Reset URL</button>
             <div class="user-chip">
               <div class="avatar" id="userAvatar">A</div>
               <span><b id="userName">Admin</b><br><small style="color:var(--muted)" id="userRole">Finance</small></span>
@@ -630,7 +631,7 @@
 
     const MUTASI_CACHE_PREFIX = 'helwa_mutasi_cache_v2_';
     const SUMMARY_CACHE_KEY = 'helwa_summary_cache_v1';
-    const SHEET_CANDIDATES = ['mutasi', 'mutasihelwamart', 'Data Mutasi'];
+    const SHEET_CANDIDATES = ['Data Mutasi', 'mutasi', 'mutasihelwamart'];
 
     const PWA_PAGE_MAP = {
       home: './index.html',
@@ -665,6 +666,15 @@
     function getExecBaseUrl_() {
       const saved = (localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || '').trim();
       return /^https?:\/\//i.test(saved) ? saved : DEFAULT_EXEC_URL;
+    }
+
+    function resetExecUrlCache() {
+      try {
+        localStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
+        sessionStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
+      } catch (_) {}
+      showToast('URL Apps Script direset ke DEFAULT_EXEC_URL.');
+      refreshAllDashboard(true);
     }
 
     function redirectTop_(url) {
@@ -908,6 +918,7 @@
       const row = r || {};
       const masuk = toNum(row.masuk);
       const keluar = toNum(row.keluar);
+      const nominal = toNum(row.Total ?? row.total ?? row.nominal);
       return {
         OrderID: row.OrderID || row.id || row.no || row.rowNumber || '-',
         Date: row.Date || row.date || row.tanggal || '-',
@@ -917,7 +928,7 @@
         CustomerName: row.CustomerName || row.customer || row.PIC || row.pic || 'Internal',
         masuk,
         keluar,
-        Total: row.Total ?? row.total ?? row.nominal ?? (masuk || keluar),
+        Total: nominal || masuk || keluar,
         Status: row.Status || row.status || 'Selesai',
         Channel: row.Channel || row.channel || 'Offline'
       };
@@ -1156,7 +1167,7 @@
             }
           } catch (_) {}
         }
-        showBanner((usedCache ? 'Menampilkan cache offline. ' : '') + 'Gagal memuat data mutasi: ' + (err?.message || String(err)));
+        showBanner((usedCache ? 'Menampilkan cache offline. ' : '') + 'Gagal memuat data mutasi: ' + (err?.message || String(err)) + ' (URL: ' + getExecBaseUrl_() + ')');
         document.getElementById('lastSyncLabel').textContent = usedCache ? 'Cache Offline' : 'Gagal sinkron';
       }
 
@@ -1175,6 +1186,10 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      try {
+        localStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
+        sessionStorage.setItem('helwa_exec_url', DEFAULT_EXEC_URL);
+      } catch (_) {}
       initLogos();
       buildNav();
       refreshAllDashboard(false);

@@ -181,47 +181,31 @@
       z-index: 1;
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
-    .portal-nav a,
-    .portal-nav button {
+    .portal-nav a {
       text-decoration: none;
       font-family: inherit;
-      font-size: 13px;
-      font-weight: 700;
-      padding: 10px 18px;
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 11px 20px;
       border-radius: 11px;
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      background: var(--helwa-gold);
+      color: var(--helwa-blue-dark);
+      border: 1px solid var(--helwa-gold);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .portal-nav a:hover,
-    .portal-nav button:hover {
-      background: rgba(255, 255, 255, 0.22);
+    .portal-nav a:hover {
+      background: #ffd21a;
+      border-color: #ffd21a;
       transform: translateY(-1px);
     }
 
-    .portal-nav a:focus-visible,
-    .portal-nav button:focus-visible {
+    .portal-nav a:focus-visible {
       outline: 3px solid rgba(242, 196, 0, 0.75);
       outline-offset: 2px;
-    }
-
-    .portal-nav a.primary {
-      background: var(--helwa-gold);
-      color: var(--helwa-blue-dark);
-      border-color: var(--helwa-gold);
-      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
-    }
-
-    .portal-nav a.primary:hover {
-      background: #ffd21a;
-      border-color: #ffd21a;
     }
 
     .status-strip {
@@ -286,8 +270,7 @@
       </div>
 
       <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a id="primaryPortalLink" class="primary" href="./Loginpwa.html" target="_top">Login / Daftar Akses</a>
-        <button type="button" id="logoutPortalBtn" hidden>Keluar Sesi</button>
+        <a id="primaryPortalLink" href="./Loginpwa.html" target="_top">Sign In/Sign Up</a>
       </nav>
     </header>
 
@@ -398,15 +381,14 @@
       const session = readSession_();
       const pill = document.getElementById("sessionLabel");
       const primaryLink = document.getElementById("primaryPortalLink");
-      const logoutBtn = document.getElementById("logoutPortalBtn");
+
+      if (primaryLink) {
+        primaryLink.textContent = "Sign In/Sign Up";
+        primaryLink.href = PWA_CONFIG.loginUrl;
+      }
 
       if (!session) {
         if (pill) pill.hidden = true;
-        if (logoutBtn) logoutBtn.hidden = true;
-        if (primaryLink) {
-          primaryLink.textContent = "Login / Daftar Akses";
-          primaryLink.href = PWA_CONFIG.loginUrl;
-        }
         return;
       }
 
@@ -415,13 +397,6 @@
         const roleText = user.role ? ` · ${user.role}` : "";
         pill.textContent = `Sesi: ${user.username}${roleText}`;
         pill.hidden = false;
-      }
-      if (primaryLink) {
-        primaryLink.textContent = "Login Akun Lain";
-        primaryLink.href = PWA_CONFIG.loginUrl;
-      }
-      if (logoutBtn) {
-        logoutBtn.hidden = false;
       }
     }
 
@@ -487,11 +462,6 @@
       }
       const cacheLabel = document.getElementById("cacheLabel");
       if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
-
-      document.getElementById("logoutPortalBtn")?.addEventListener("click", () => {
-        clearSession_();
-        window.location.assign(PWA_CONFIG.loginUrl);
-      });
 
       lockAllInternalLinks_();
       mountBrandLogo();

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v28";
+const CACHE_NAME = "pos-helwa-v29";
 const ASSETS = [
   "./",
   "./index.html",
@@ -19,6 +19,13 @@ const OPTIONAL_ASSETS = [
 
 // Samakan dengan nama file aktual di GitHub Pages (case-sensitive)
 const ROUTE_ALIAS_MAP = Object.freeze({
+  "home": "./index.html",
+  "dashboard": "./Dashboardpwa.html",
+  "aruskas": "./aruslkaspwa.html",
+  "labarugi": "./LabaRugipwa.html",
+  "neraca": "./Neracapwa.html",
+  "useradd": "./Userpwa.html",
+  "mutasi": "./Mutasipwa.html",
   "login.html": "./Login.html",
   "loginpwa.html": "./Loginpwa.html",
   "dashboardpwa.html": "./Dashboardpwa.html",

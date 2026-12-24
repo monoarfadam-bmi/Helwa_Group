@@ -1,156 +1,127 @@
+/* sw-helwa.js — Template aman untuk PWA POS + GAS bypass */
 const CACHE_NAME = 'pos-helwa-v28';
-const CORE_ASSETS = [
+const OFFLINE_FALLBACK_URL = './index.html';
+
+const PRECACHE_ASSETS = [
   './',
   './index.html',
+  './manifest.webmanifest',
   './Loginpwa.html',
-  './manifest.webmanifest'
-];
-const OPTIONAL_ASSETS = [
-  './BrandLogo.html',
-  './BrandLogopwa.html',
-  './Login.html',
   './Dashboardpwa.html',
   './ArusKaspwa.html',
   './LabaRugipwa.html',
+  './Mutasipwa.html',
   './Neracapwa.html',
   './Userpwa.html',
-  './Mutasipwa.html'
+  './BrandLogopwa.html'
 ];
 
-const ROUTE_ALIAS_MAP = Object.freeze({
-  'home': './index.html',
-  'flow': './index.html',
-  'flowproject': './index.html',
-  'dashboard': './Dashboardpwa.html',
-  'dashboardpwa': './Dashboardpwa.html',
-  'aruskas': './ArusKaspwa.html',
-  'aruskaspwa': './ArusKaspwa.html',
-  'aruslkaspwa': './ArusKaspwa.html',
-  'labarugi': './LabaRugipwa.html',
-  'labarugipwa': './LabaRugipwa.html',
-  'neraca': './Neracapwa.html',
-  'neracapwa': './Neracapwa.html',
-  'useradd': './Userpwa.html',
-  'useraddpwa': './Userpwa.html',
-  'userpwa': './Userpwa.html',
-  'mutasi': './Mutasipwa.html',
-  'mutasipwa': './Mutasipwa.html',
-  'mutasihelwamart': './Mutasipwa.html',
-  'login': './Loginpwa.html',
-  'loginpwa': './Loginpwa.html'
-});
+// Bypass endpoint Google Apps Script dan request non-GET
+function isGasRequest(url) {
+  return (
+    url.hostname === 'script.google.com' ||
+    url.hostname.endsWith('.googleusercontent.com') ||
+    url.pathname.includes('/macros/s/')
+  );
+}
 
+// 1. INSTALL: Pre-cache aman (tidak menggagalkan instalasi jika 1 file gagal)
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(CORE_ASSETS);
-      await Promise.allSettled(OPTIONAL_ASSETS.map((url) => cache.add(url)));
-    })
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      await Promise.all(
+        PRECACHE_ASSETS.map(async (asset) => {
+          try {
+            const req = new Request(asset, { cache: 'reload' });
+            const res = await fetch(req);
+            if (res.ok) {
+              await cache.put(asset, res);
+            }
+          } catch (err) {
+            console.warn('[SW] Gagal pre-cache:', asset, err);
+          }
+        })
+      );
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
+// 2. ACTIVATE: Hapus cache lama yang tidak cocok dengan CACHE_NAME aktif
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+    (async () => {
+      const keys = await caches.keys();
+      await Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      );
+      await self.clients.claim();
+    })()
   );
 });
 
-self.addEventListener('message', (event) => {
-  if (event.data && event.data.type === 'SKIP_WAITING') {
-    self.skipWaiting();
-  }
-});
-
-function resolveRouteRequest(request) {
-  const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return request;
-
-  const pageParam = (url.searchParams.get('page') || '').trim().toLowerCase();
-  if (pageParam && ROUTE_ALIAS_MAP[pageParam]) {
-    return new Request(new URL(ROUTE_ALIAS_MAP[pageParam], self.location.origin).toString(), {
-      headers: request.headers,
-      mode: 'same-origin',
-      credentials: request.credentials
-    });
-  }
-
-  const lastSeg = (url.pathname.split('/').pop() || '').toLowerCase().replace(/\.html$/, '');
-  if (lastSeg && ROUTE_ALIAS_MAP[lastSeg]) {
-    const targetUrl = new URL(ROUTE_ALIAS_MAP[lastSeg], self.location.origin);
-    if (targetUrl.pathname !== url.pathname) {
-      return new Request(targetUrl.toString(), {
-        headers: request.headers,
-        mode: 'same-origin',
-        credentials: request.credentials
-      });
-    }
-  }
-  return request;
-}
-
-function stripQueryKey(request) {
-  const url = new URL(request.url);
-  url.search = '';
-  return new Request(url.toString(), { method: 'GET' });
-}
-
+// 3. FETCH: Bypass GAS & POST, Network-First untuk HTML, Cache-First untuk aset lokal
 self.addEventListener('fetch', (event) => {
-  const req = event.request;
-  if (req.method !== 'GET') return;
+  const { request } = event;
+  const url = new URL(request.url);
 
-  const url = new URL(req.url);
-
-  // Jangan pernah cache Google Apps Script (POST/GET/JSONP)
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
+  // Jangan pernah intercept POST/PUT/DELETE atau endpoint GAS
+  if (request.method !== 'GET' || isGasRequest(url)) {
     return;
   }
 
-  const isSameOrigin = url.origin === self.location.origin;
-  if (!isSameOrigin) return;
-
-  const targetReq = resolveRouteRequest(req);
-  const cacheKey = stripQueryKey(targetReq);
-  const targetPathname = new URL(targetReq.url).pathname;
-  const isHtml = req.mode === 'navigate' || targetPathname.endsWith('.html');
-
-  // HTML / navigasi: network-first agar perubahan auth/UI cepat masuk
-  if (isHtml) {
+  // Navigasi halaman (HTML): Network-First -> Cache -> Fallback Offline
+  if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(new Request(targetReq.url, { cache: 'no-store' }))
-        .then((res) => {
-          if (res && res.ok && res.type !== 'opaqueredirect') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
+      (async () => {
+        try {
+          const networkRes = await fetch(request);
+          if (networkRes && networkRes.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(request, networkRes.clone());
           }
-          return res;
-        })
-        .catch(async () =>
-          (await caches.match(cacheKey, { ignoreSearch: true })) ||
-          (await caches.match('./Loginpwa.html', { ignoreSearch: true })) ||
-          (await caches.match('./index.html', { ignoreSearch: true }))
-        )
+          return networkRes;
+        } catch (err) {
+          const cachedPage = await caches.match(request);
+          if (cachedPage) return cachedPage;
+
+          const fallback = await caches.match(OFFLINE_FALLBACK_URL);
+          return fallback || new Response('Offline — halaman belum tersedia di cache.', {
+            status: 503,
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+          });
+        }
+      })()
     );
     return;
   }
 
-  // Aset statis same-origin: Stale-While-Revalidate
-  event.respondWith(
-    caches.match(cacheKey, { ignoreSearch: true }).then((cached) => {
-      const networkFetch = fetch(targetReq)
-        .then((res) => {
-          if (res && res.ok && res.type !== 'opaqueredirect') {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
-  );
+  // Aset statis same-origin: Cache-First dengan update latar belakang
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      (async () => {
+        const cache = await caches.open(CACHE_NAME);
+        const cachedRes = await cache.match(request);
+
+        const networkFetch = fetch(request)
+          .then((networkRes) => {
+            if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
+              cache.put(request, networkRes.clone());
+            }
+            return networkRes;
+          })
+          .catch(() => null);
+
+        if (cachedRes) {
+          return cachedRes;
+        }
+
+        const freshRes = await networkFetch;
+        return freshRes || new Response('', { status: 504, statusText: 'Gateway Timeout' });
+      })()
+    );
+  }
 });

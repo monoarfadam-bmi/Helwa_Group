@@ -106,10 +106,10 @@
         <nav class="menu-list">
           <a class="menu-item" id="linkHome" href="./index.html">⌂ Home</a>
           <a class="menu-item" id="linkDashboard" href="./Dashboardpwa.html">◔ Dashboard</a>
-          <a class="menu-item active" id="linkArusKas" href="./ArusKaspwa.html">▥ Arus Kas</a>
+          <a class="menu-item active" id="linkArusKas" href="./aruslkaspwa.html">▥ Arus Kas</a>
           <a class="menu-item" id="linkLabaRugi" href="./LabaRugipwa.html" style="display:none;">⚖ Laba Rugi</a>
           <a class="menu-item" id="linkNeraca" href="./Neracapwa.html" style="display:none;">◫ Neraca</a>
-          <a class="menu-item" id="linkMutasi" href="./index.html">▤ Mutasi</a>
+          <a class="menu-item" id="linkMutasi" href="./Mutasipwa.html">▤ Mutasi</a>
           <a class="menu-item" id="linkUserAdd" href="./Userpwa.html" style="display:none;">👤 UserAdd</a>
         </nav>
       </div>
@@ -171,32 +171,28 @@
       primaryLogoUrl: 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK',
       backupLogoUrl: 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400',
       defaultExecUrl: 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec',
-      logoutUrl: 'https://monoarfadam-bmi.github.io/Helwa_Group/',
+      loginPage: './Loginpwa.html',
       swPath: './sw-helwa.js',
       swScope: './',
       requestTimeoutMs: 25000
     });
 
-    const CACHE_KEY = 'helwa_aruskas_cache_v1';
+    const CACHE_PREFIX = 'helwa_aruskas_cache_v2_';
 
     const PWA_PAGE_MAP = {
       home: './index.html',
       dashboard: './Dashboardpwa.html',
-      aruskas: './ArusKaspwa.html',
+      aruskas: './aruslkaspwa.html',
       labarugi: './LabaRugipwa.html',
       neraca: './Neracapwa.html',
       useradd: './Userpwa.html',
-      mutasi: './index.html'
+      mutasi: './Mutasipwa.html'
     };
 
     const moneyDec = v => (Number(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     function esc(v) {
       return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-    }
-
-    function isAppsScriptHost_() {
-      return /script\.google\.com|script\.googleusercontent\.com/i.test(window.location.hostname || '');
     }
 
     function getExecUrl_() {
@@ -257,14 +253,7 @@
       };
       Object.entries(map).forEach(([id, file]) => {
         const el = document.getElementById(id);
-        if (!el) return;
-        if (isAppsScriptHost_()) {
-          const pageParam = id.replace('link', '').toLowerCase();
-          const sep = getExecUrl_().includes('?') ? '&' : '?';
-          el.href = `${getExecUrl_()}${sep}page=${encodeURIComponent(pageParam)}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
-        } else {
-          el.href = `${file}${qs}`;
-        }
+        if (el) el.href = `${file}${qs}`;
       });
     }
 
@@ -300,7 +289,7 @@
         img.src = PWA_ARUSKAS_CONFIG.primaryLogoUrl;
       });
 
-      if (!navigator.onLine || isAppsScriptHost_()) return;
+      if (!navigator.onLine) return;
       try {
         const res = await fetch(PWA_ARUSKAS_CONFIG.brandLogoPath, { cache: 'default' });
         if (!res.ok) return;
@@ -343,6 +332,27 @@
       const last = new Date(y, now.getMonth() + 1, 0).getDate();
       document.getElementById('tglAwal').value = `${y}-${m}-01`;
       document.getElementById('tglAkhir').value = `${y}-${m}-${last}`;
+    }
+
+    function cacheKeyFor_(payload) {
+      return `${CACHE_PREFIX}${PWA_ARUSKAS_CONFIG.outlet_id}_${payload.startDate || ''}_${payload.endDate || ''}_${payload.kategori || ''}_${payload.pic || ''}`;
+    }
+
+    function saveFilterCache_(payload, res) {
+      try {
+        localStorage.setItem(cacheKeyFor_(payload), JSON.stringify({ ts: Date.now(), res }));
+      } catch (_) {}
+    }
+
+    function readFilterCache_(payload) {
+      try {
+        const raw = localStorage.getItem(cacheKeyFor_(payload));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.res ? parsed.res : null;
+      } catch (_) {
+        return null;
+      }
     }
 
     function populateSelect(id, list, current) {
@@ -441,6 +451,35 @@
       tbody.appendChild(st);
     }
 
+    function fetchArusKasJsonp_(payload) {
+      return new Promise((resolve, reject) => {
+        const cb = '__helwaArusCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+        const script = document.createElement('script');
+        let done = false;
+        const cleanup = () => {
+          done = true;
+          clearTimeout(timer);
+          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+          if (script.parentNode) script.parentNode.removeChild(script);
+        };
+        const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('Koneksi arus kas timeout.')); } }, PWA_ARUSKAS_CONFIG.requestTimeoutMs);
+
+        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
+        const url = new URL(getExecUrl_());
+        url.searchParams.set('action', 'getArusKasData');
+        url.searchParams.set('outlet_id', PWA_ARUSKAS_CONFIG.outlet_id);
+        Object.entries(payload || {}).forEach(([k, v]) => {
+          if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, String(v));
+        });
+        url.searchParams.set('callback', cb);
+        url.searchParams.set('_ts', String(Date.now()));
+        script.src = url.toString();
+        script.async = true;
+        script.onerror = () => { if (!done) { cleanup(); reject(new Error('Gagal terhubung ke endpoint arus kas.')); } };
+        document.head.appendChild(script);
+      });
+    }
+
     async function fetchArusKasApi(payload) {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), PWA_ARUSKAS_CONFIG.requestTimeoutMs);
@@ -458,6 +497,8 @@
           })
         });
         return JSON.parse(await res.text());
+      } catch (_) {
+        return fetchArusKasJsonp_(payload);
       } finally {
         clearTimeout(timer);
       }
@@ -481,35 +522,21 @@
         token: getToken()
       };
 
-      const runner = (typeof google !== 'undefined' && google.script && google.script.run && isAppsScriptHost_())
-        ? google.script.run
-        : null;
+      const cachedImmediate = readFilterCache_(payload);
+      if (cachedImmediate) {
+        renderArusKas(cachedImmediate, payload, true);
+      }
 
       btn.disabled = true; btn.textContent = 'Memuat...';
 
-      if (runner && typeof runner.getArusKasData === 'function') {
-        runner
-          .withSuccessHandler(res => { btn.disabled = false; btn.textContent = 'Muat Ulang'; renderArusKas(res, payload, false); })
-          .withFailureHandler(err => { btn.disabled = false; btn.textContent = 'Muat Ulang'; renderError(err && err.message ? err.message : String(err)); })
-          .getArusKasData(payload, payload.token);
-        return;
-      }
-
       try {
         const res = await fetchArusKasApi(payload);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), res })); } catch (_) {}
+        if (res && res.ok !== false) saveFilterCache_(payload, res);
         btn.disabled = false; btn.textContent = 'Muat Ulang';
         renderArusKas(res, payload, false);
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Muat Ulang';
-        try {
-          const raw = localStorage.getItem(CACHE_KEY);
-          const cached = raw ? JSON.parse(raw) : null;
-          if (cached && cached.res) {
-            renderArusKas(cached.res, payload, true);
-            return;
-          }
-        } catch (_) {}
+        if (cachedImmediate) return;
         renderError(err && err.message ? err.message : String(err));
       }
     }
@@ -523,14 +550,14 @@
         });
       } catch (_) {}
       const finish = () => {
-        const target = isAppsScriptHost_() ? getExecUrl_() : './Loginpwa.html';
-        try { window.top.location.href = target; } catch (_) { window.location.href = target; }
+        try { window.top.location.href = PWA_ARUSKAS_CONFIG.loginPage; }
+        catch (_) { window.location.href = PWA_ARUSKAS_CONFIG.loginPage; }
       };
       if (navigator.onLine) {
         fetch(getExecUrl_(), {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'logout', token: tok })
+          body: JSON.stringify({ action: 'logout', outlet_id: PWA_ARUSKAS_CONFIG.outlet_id, token: tok })
         }).then(finish).catch(finish);
       } else {
         finish();
@@ -545,7 +572,7 @@
       document.getElementById('btnMuat').addEventListener('click', loadArusKas);
       ['tglAwal', 'tglAkhir', 'filterKat', 'filterPic'].forEach(id => document.getElementById(id).addEventListener('change', loadArusKas));
       loadArusKas();
-      if ('serviceWorker' in navigator && !isAppsScriptHost_()) {
+      if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register(PWA_ARUSKAS_CONFIG.swPath, { scope: PWA_ARUSKAS_CONFIG.swScope }).catch(() => {});
       }
     });

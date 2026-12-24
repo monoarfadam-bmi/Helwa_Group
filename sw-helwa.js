@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v31";
+const CACHE_NAME = "pos-helwa-v32";
 const ASSETS = [
   "./",
   "./index.html",
@@ -20,6 +20,8 @@ const OPTIONAL_ASSETS = [
 // Samakan dengan nama file aktual di GitHub Pages (case-sensitive)
 const ROUTE_ALIAS_MAP = Object.freeze({
   "home": "./index.html",
+  "flow": "./index.html",
+  "flowproject": "./index.html",
   "dashboard": "./Dashboardpwa.html",
   "dashboardpwa": "./Dashboardpwa.html",
   "aruskas": "./ArusKaspwa.html",
@@ -109,6 +111,12 @@ function resolveRouteRequest(request) {
   return request;
 }
 
+function getCacheKeyWithoutQuery(request) {
+  const url = new URL(request.url);
+  url.search = "";
+  return new Request(url.toString(), { method: "GET" });
+}
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   const url = new URL(req.url);
@@ -119,23 +127,24 @@ self.addEventListener("fetch", (event) => {
   }
 
   const targetReq = resolveRouteRequest(req);
-  const isHtml = req.mode === "navigate" || (targetReq.url || "").endsWith(".html");
+  const cacheKey = getCacheKeyWithoutQuery(targetReq);
+  const isHtml = req.mode === "navigate" || (new URL(targetReq.url).pathname || "").endsWith(".html");
 
   if (isHtml) {
     event.respondWith(
       fetch(targetReq)
         .then((res) => {
-          if (res && res.ok) {
+          if (res && res.ok && res.type !== "opaqueredirect") {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(targetReq, copy)).catch(() => {});
+            caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
           }
           return res;
         })
         .catch(async () => {
           return (
-            (await caches.match(targetReq)) ||
-            (await caches.match("./Loginpwa.html")) ||
-            (await caches.match("./index.html"))
+            (await caches.match(cacheKey, { ignoreSearch: true })) ||
+            (await caches.match("./Loginpwa.html", { ignoreSearch: true })) ||
+            (await caches.match("./index.html", { ignoreSearch: true }))
           );
         })
     );
@@ -143,15 +152,18 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(targetReq).then((cached) => {
+    caches.match(cacheKey, { ignoreSearch: true }).then(async (cached) => {
       if (cached) return cached;
-      return fetch(targetReq).then((res) => {
-        if (res && res.ok) {
+      try {
+        const res = await fetch(targetReq);
+        if (res && res.ok && res.type !== "opaqueredirect") {
           const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(targetReq, copy)).catch(() => {});
+          caches.open(CACHE_NAME).then((cache) => cache.put(cacheKey, copy)).catch(() => {});
         }
         return res;
-      });
+      } catch (_) {
+        return Response.error();
+      }
     })
   );
 });

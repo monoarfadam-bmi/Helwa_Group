@@ -250,6 +250,8 @@
     }
     .btn-secondary:hover { background: #e3effc; }
 
+    .action-group { display: inline-flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+
     .btn-approve {
       padding: 5px 10px;
       border: 1px solid #86efac;
@@ -262,6 +264,19 @@
     }
     .btn-approve:hover { background: #bbf7d0; }
     .btn-approve:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-reject {
+      padding: 5px 10px;
+      border: 1px solid #fca5a5;
+      border-radius: 6px;
+      background: #fef2f2;
+      color: var(--helwa-danger);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-reject:hover { background: #fee2e2; }
+    .btn-reject:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-edit {
       padding: 5px 10px;
@@ -349,7 +364,7 @@
       <div class="header-row">
         <div>
           <h3>Manajemen User (Admin Only)</h3>
-          <div class="hint">Verifikasi pengajuan pending, edit &amp; verifikasi ulang, tambah, dan hapus akun.</div>
+          <div class="hint">Verifikasi atau tolak pengajuan pending, edit &amp; verifikasi ulang, tambah, dan hapus akun.</div>
         </div>
         <div class="toolbar-actions">
           <span class="verify-pill" id="verifyPill">Belum terverifikasi</span>
@@ -423,7 +438,7 @@
               Antrean Verifikasi User Pending
               <span class="pending-count-pill" id="pendingCountPill">0</span>
             </h4>
-            <div class="hint">Pengajuan dari halaman Login yang menunggu persetujuan Admin.</div>
+            <div class="hint">Pengajuan dari halaman Login yang menunggu persetujuan atau penolakan Admin.</div>
           </div>
           <button type="button" class="btn-secondary" id="btnRefreshPending">↻ Refresh Pending</button>
         </div>
@@ -594,6 +609,7 @@
     let isSubmittingUser = false;
     let isDeletingUser = false;
     let isApprovingUser = false;
+    let isRejectingUser = false;
     let isSavingEdit = false;
     let pendingAdminCallback = null;
 
@@ -722,6 +738,24 @@
         .then(r => r.text())
         .then(t => JSON.parse(t))
         .catch(() => callApiJsonp_(action, payload, token));
+    }
+
+    function isUnknownActionMessage_(msg) {
+      const s = String(msg || '').toLowerCase();
+      return s.includes('tidak dikenali') || s.includes('tidak dikenal') || s.includes('unknown action');
+    }
+
+    function removePendingCacheEmail_(email) {
+      const target = String(email || '').trim().toLowerCase();
+      if (!target) return;
+      try {
+        const raw = localStorage.getItem(PENDING_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.rows)) return;
+        parsed.rows = parsed.rows.filter(r => String((r && r.email) || '').trim().toLowerCase() !== target);
+        localStorage.setItem(PENDING_CACHE_KEY, JSON.stringify(parsed));
+      } catch (_) {}
     }
 
     function goPage(page) {
@@ -939,12 +973,25 @@
         tr.appendChild(tdFinalRole);
 
         const tdAksi = document.createElement('td');
+        const group = document.createElement('div');
+        group.className = 'action-group';
+
         const btnApprove = document.createElement('button');
         btnApprove.type = 'button';
         btnApprove.className = 'btn-approve';
         btnApprove.textContent = 'Verifikasi';
-        btnApprove.addEventListener('click', () => handleApprovePending(item.email, select.value, btnApprove));
-        tdAksi.appendChild(btnApprove);
+
+        const btnReject = document.createElement('button');
+        btnReject.type = 'button';
+        btnReject.className = 'btn-reject';
+        btnReject.textContent = 'Tolak';
+
+        btnApprove.addEventListener('click', () => handleApprovePending(item.email, select.value, btnApprove, btnReject));
+        btnReject.addEventListener('click', () => handleRejectPending(item.email, btnApprove, btnReject));
+
+        group.appendChild(btnApprove);
+        group.appendChild(btnReject);
+        tdAksi.appendChild(group);
         tr.appendChild(tdAksi);
 
         frag.appendChild(tr);
@@ -969,14 +1016,15 @@
       }
     }
 
-    function handleApprovePending(email, selectedRole, btnEl) {
-      if (isApprovingUser) return;
+    function handleApprovePending(email, selectedRole, btnApprove, btnReject) {
+      if (isApprovingUser || isRejectingUser) return;
       const roleLabel = roleLabelFromKey_(normalizeRoleKey_(selectedRole));
       if (!window.confirm(`Aktifkan akun '${email}' dengan role ${roleLabel}?`)) return;
 
       const runApprove = async () => {
         isApprovingUser = true;
-        if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Memproses...'; }
+        if (btnApprove) { btnApprove.disabled = true; btnApprove.textContent = 'Memproses...'; }
+        if (btnReject) btnReject.disabled = true;
         try {
           const res = await apiCall_('approvePendingUserByAdmin', { email, role: roleLabel }, getAuthToken_());
           if (!res || res.ok === false) throw new Error(res?.message || 'Gagal memverifikasi user pending.');
@@ -984,11 +1032,13 @@
             username: email, role: roleLabel, verified: true, verifiedCount: 1, verifiedAt: new Date().toISOString()
           }, getAuthToken_()).catch(() => {});
           recordVerifyIncrement_(email, getSessionObj_().username || 'admin');
+          removePendingCacheEmail_(email);
           setStatus(res.message || 'Akun berhasil diaktifkan.', false);
           loadPendingUsers();
           loadUsers();
         } catch (err) {
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
+          if (btnApprove) { btnApprove.disabled = false; btnApprove.textContent = 'Verifikasi'; }
+          if (btnReject) btnReject.disabled = false;
           setStatus(err?.message || 'Gagal memverifikasi user pending.', true);
         } finally {
           isApprovingUser = false;
@@ -997,6 +1047,38 @@
 
       if (isAdminVerified && getAuthToken_()) runApprove();
       else openAdminAuthModal(runApprove);
+    }
+
+    function handleRejectPending(email, btnApprove, btnReject) {
+      if (isRejectingUser || isApprovingUser) return;
+      if (!window.confirm(`Tolak dan hapus pengajuan akun '${email}'?`)) return;
+
+      const runReject = async () => {
+        isRejectingUser = true;
+        if (btnReject) { btnReject.disabled = true; btnReject.textContent = 'Menolak...'; }
+        if (btnApprove) btnApprove.disabled = true;
+        try {
+          const actions = ['rejectPendingUserByAdmin', 'deletePendingUserByAdmin', 'declinePendingUserByAdmin'];
+          let res = null;
+          for (const act of actions) {
+            res = await apiCall_(act, { email }, getAuthToken_());
+            if (!res || res.ok !== false || !isUnknownActionMessage_(res?.message || res?.error)) break;
+          }
+          if (!res || res.ok === false) throw new Error(res?.message || 'Gagal menolak pengajuan user.');
+          removePendingCacheEmail_(email);
+          setStatus(res.message || `Pengajuan '${email}' ditolak.`, false);
+          loadPendingUsers();
+        } catch (err) {
+          if (btnReject) { btnReject.disabled = false; btnReject.textContent = 'Tolak'; }
+          if (btnApprove) btnApprove.disabled = false;
+          setStatus(err?.message || 'Gagal menolak pengajuan user.', true);
+        } finally {
+          isRejectingUser = false;
+        }
+      };
+
+      if (isAdminVerified && getAuthToken_()) runReject();
+      else openAdminAuthModal(runReject);
     }
 
     function renderUsersTable(users) {

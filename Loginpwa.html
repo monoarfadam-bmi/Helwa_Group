@@ -338,7 +338,7 @@
         "https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK"
       ],
       navBaseUrl: "https://monoarfadam-bmi.github.io/Helwa_Group/",
-      apiEndpoint: "https://script.google.com/macros/s/AKfycbxdW8uPiuAw6WrztqfQh6A11IYTec-TlrGXEWD--o35IPFUnZr0Mr6kQ8QtaMfaL06g/exec",
+      apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec",
       swPath: "./sw-helwa.js",
       swScope: "./",
       requestTimeoutMs: 25000,
@@ -349,7 +349,7 @@
     const LAST_USER_KEY = "helwa_last_username_v1";
 
     const ROLE_ALLOWED_PAGES = {
-      admin: ["home", "dashboardpwa", "mutasipwa", "useraddpwa", "aruskaspwa", "labarugipwa", "neracapwa"],
+      admin: ["home", "dashboardpwa", "mutasipwa", "useraddpwa", "aruskaspwa", "labarugipwa", "neracapwa", "flow"],
       spv: ["mutasipwa", "dashboardpwa", "aruskaspwa"],
       staff: ["mutasipwa"],
       cashier: ["mutasipwa"]
@@ -369,7 +369,8 @@
       labarugipwa: "./LabaRugipwa.html",
       neracapwa: "./Neracapwa.html",
       useraddpwa: "./Userpwa.html",
-      mutasipwa: "./index.html"
+      mutasipwa: "./index.html",
+      flow: "./index.html"
     };
 
     let currentMode = "login";
@@ -535,10 +536,12 @@
         aruskas: "aruskaspwa",
         neraca: "neracapwa",
         users: "useraddpwa",
-        useradd: "useraddpwa"
+        useradd: "useraddpwa",
+        "flow-project": "flow",
+        flowproject: "flow"
       };
       const resolved = aliases[cleaned] || cleaned;
-      const allowed = ["loginpwa", "home", "dashboardpwa", "aruskaspwa", "labarugipwa", "neracapwa", "mutasipwa", "useraddpwa"];
+      const allowed = ["loginpwa", "home", "dashboardpwa", "aruskaspwa", "labarugipwa", "neracapwa", "mutasipwa", "useraddpwa", "flow"];
       return allowed.includes(resolved) ? resolved : "dashboardpwa";
     }
 
@@ -550,7 +553,6 @@
       if (!isAppsScriptHost()) {
         const file = PWA_PAGE_FILES[page] || "./Dashboardpwa.html";
         const url = new URL(file, window.location.href);
-        if (token) url.searchParams.set("token", token);
         return url.toString();
       }
 
@@ -704,7 +706,7 @@
         runner
           .withSuccessHandler(res => applyLoginResult(res, username))
           .withFailureHandler(err => { showMessage((err && err.message) || "Terjadi kesalahan koneksi."); resetSubmitBtn(); })
-          .verifyLogin({ username, password });
+          .verifyLogin({ username, password, outlet_id: PWA_LOGIN_CONFIG.outlet_id });
         return;
       }
 
@@ -761,6 +763,7 @@
         nama: name,
         name,
         password,
+        outlet_id: PWA_LOGIN_CONFIG.outlet_id,
         status: "pending",
         storage: "PropertiesService",
         website,

@@ -50,7 +50,7 @@
     }
     .pwa-bar {
       width: 100%;
-      max-width: 340px;
+      max-width: 360px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -81,15 +81,13 @@
     }
     .btn-pwa-chip.is-visible { display: inline-flex; align-items: center; }
 
-    .brand-lockup { display: none; }
-
     .login-card {
       --helwa-logo-url: url("https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400");
       position: relative;
       overflow: hidden;
       width: 100%;
-      max-width: 340px;
-      background: rgba(255, 255, 255, 0.52);
+      max-width: 360px;
+      background: rgba(255, 255, 255, 0.56);
       backdrop-filter: blur(8px);
       color: #0f172a;
       border-radius: 16px;
@@ -98,7 +96,6 @@
       border: 1px solid rgba(255, 255, 255, 0.38);
       z-index: 1;
     }
-
     .login-card::before {
       content: "";
       position: absolute;
@@ -107,16 +104,11 @@
       background-repeat: no-repeat;
       background-position: center 55%;
       background-size: 76% auto;
-      opacity: 0.7;
-      mix-blend-mode: normal;
+      opacity: 0.65;
       pointer-events: none;
       z-index: 0;
     }
-
-    .login-card > * {
-      position: relative;
-      z-index: 1;
-    }
+    .login-card > * { position: relative; z-index: 1; }
 
     .mode-tabs {
       display: grid;
@@ -125,20 +117,8 @@
       padding: 3px;
       border-radius: 10px;
       margin-bottom: 10px;
-      background: rgba(241, 245, 249, 0.92);
+      background: rgba(241, 245, 249, 0.94);
     }
-
-    .form-group input {
-      background: rgba(255, 255, 255, 0.92);
-    }
-    .captcha-box {
-      background: rgba(248, 250, 252, 0.92);
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 9px;
-    }
-
     .mode-tab {
       border: none;
       background: transparent;
@@ -149,63 +129,61 @@
       border-radius: 7px;
       cursor: pointer;
     }
-    .mode-tab.active {
-      background: #0b5ed7;
-      color: #ffffff;
-    }
+    .mode-tab.active { background: #0b5ed7; color: #ffffff; }
+
     .login-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
     .login-subtitle { font-size: 0.76rem; color: #475569; margin-bottom: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-group { margin-bottom: 9px; }
-    .form-group label { display: block; font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
-    .form-group input {
+    .form-group label { display: block; font-size: 0.73rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
+    .form-group input,
+    .form-group select {
       width: 100%;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-family: inherit;
       color: #0f172a;
-      background: rgba(255, 255, 255, 0.84);
-      backdrop-filter: blur(2px);
-      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      background: rgba(255, 255, 255, 0.94);
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .form-group input:focus {
+    .form-group input:focus,
+    .form-group select:focus {
       outline: none;
       border-color: #0b5ed7;
-      background: rgba(255, 255, 255, 0.97);
       box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
     }
 
-    .captcha-label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 6px;
+    .captcha-box {
+      background: rgba(248, 250, 252, 0.94);
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 9px;
     }
-    .captcha-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .captcha-label { display: block; font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
+    .captcha-row { display: flex; gap: 8px; align-items: center; }
     .captcha-row input {
       flex: 1;
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #0f172a;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
     }
     .captcha-refresh {
       padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       color: #0f172a;
       font-weight: 700;
       cursor: pointer;
     }
+
     .btn-login {
       width: 100%;
       padding: 8px 12px;
@@ -221,6 +199,7 @@
     }
     .btn-login:hover { background: #0945a8; }
     .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+
     .msg-error {
       display: none;
       margin-top: 8px;
@@ -235,7 +214,7 @@
     .msg-error.is-ok { background: rgba(236, 253, 245, 0.96); color: #065f46; border-color: #a7f3d0; }
     .footer-note { margin-top: 9px; text-align: center; font-size: 0.7rem; color: #475569; }
 
-    .brand-copy { width: 100%; max-width: 340px; text-align: left; padding: 0 2px; }
+    .brand-copy { width: 100%; max-width: 360px; text-align: left; padding: 0 2px; }
     .eyebrow {
       font-size: 0.68rem;
       font-weight: 700;
@@ -247,11 +226,8 @@
     .brand-copy h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
     .brand-copy p { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
 
-    @media (max-height: 760px) {
-      .brand-stack { gap: 10px; }
-      .login-card { padding: 13px 14px 11px; }
-      .brand-copy h1 { font-size: 1.2rem; }
-      .brand-copy p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    @media (max-width: 420px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -265,8 +241,6 @@
       </div>
     </div>
 
-    <div class="brand-lockup" id="brandLockup" aria-hidden="true"></div>
-
     <section class="login-card" id="loginCard" aria-label="Form Login dan Daftar Akses">
       <div class="mode-tabs" role="tablist">
         <button type="button" class="mode-tab active" id="tabLogin" role="tab" aria-selected="true" onclick="switchMode('login')">Masuk</button>
@@ -279,11 +253,11 @@
       <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off" novalidate>
         <div class="form-group">
           <label for="username">Username / Email</label>
-          <input type="text" id="username" name="username" value="" placeholder="Masukkan username atau email" autocomplete="off" required>
+          <input type="text" id="username" name="username" placeholder="Masukkan username atau email" autocomplete="off" required>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" value="" placeholder="Masukkan password" autocomplete="new-password" required>
+          <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="new-password" required>
         </div>
         <button type="submit" class="btn-login" id="btnSubmit">Masuk</button>
         <div class="msg-error" id="errorBox" role="status" aria-live="polite"></div>
@@ -292,15 +266,40 @@
       <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;" autocomplete="off" novalidate>
         <div class="form-group">
           <label for="regEmail">Email Akun</label>
-          <input type="email" id="regEmail" name="regEmail" value="" placeholder="nama@helwagroup.id" autocomplete="off" required>
+          <input type="email" id="regEmail" name="regEmail" placeholder="nama@helwagroup.id" autocomplete="off" required>
         </div>
-        <div class="form-group">
-          <label for="regName">Nama Lengkap</label>
-          <input type="text" id="regName" name="regName" value="" placeholder="Nama lengkap" autocomplete="off" required>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="regName">Nama Lengkap</label>
+            <input type="text" id="regName" name="regName" placeholder="Nama lengkap" autocomplete="off" required>
+          </div>
+          <div class="form-group">
+            <label for="regWhatsapp">No. WhatsApp</label>
+            <input type="tel" id="regWhatsapp" name="regWhatsapp" inputmode="tel" placeholder="081234567890" required>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="regRole">Usulan Role</label>
+            <select id="regRole" name="regRole">
+              <option value="Staff">Staff</option>
+              <option value="Cashier">Cashier</option>
+              <option value="Spv">Spv</option>
+              <option value="Admin">Admin</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="regNotifyChannel">Info Keputusan</label>
+            <select id="regNotifyChannel" name="regNotifyChannel">
+              <option value="both">WA &amp; Email</option>
+              <option value="whatsapp">WhatsApp</option>
+              <option value="email">Email</option>
+            </select>
+          </div>
         </div>
         <div class="form-group">
           <label for="regPassword">Password (min. 6 karakter)</label>
-          <input type="password" id="regPassword" name="regPassword" value="" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+          <input type="password" id="regPassword" name="regPassword" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
         </div>
 
         <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" style="display:none;">
@@ -369,7 +368,7 @@
       labarugipwa: "./LabaRugipwa.html",
       neracapwa: "./Neracapwa.html",
       useraddpwa: "./Userpwa.html",
-      mutasipwa: "./index.html",
+      mutasipwa: "./Mutasipwa.html",
       flow: "./index.html"
     };
 
@@ -382,6 +381,14 @@
 
     function isAppsScriptHost() {
       return /script\.google\.com|script\.googleusercontent\.com/i.test(window.location.hostname || "");
+    }
+
+    function normalizeWaNumber(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits;
     }
 
     function extractLogoUrlFromHtml(html) {
@@ -399,16 +406,12 @@
     async function syncCardWatermarkLogo() {
       const fallbackUrl = window.HELWA_LOGO_URL || PWA_LOGIN_CONFIG.logoUrls[0];
       applyCardWatermarkUrl(fallbackUrl);
-
       if (!navigator.onLine) return;
       try {
         const res = await fetch(PWA_LOGIN_CONFIG.brandLogoPath, { cache: "default" });
         if (!res.ok) return;
-        const html = (await res.text()).trim();
-        const extracted = extractLogoUrlFromHtml(html);
-        if (extracted && !/<\?!=?[\s\S]*?\?>/.test(extracted)) {
-          applyCardWatermarkUrl(extracted);
-        }
+        const extracted = extractLogoUrlFromHtml((await res.text()).trim());
+        if (extracted && !/<\?!=?[\s\S]*?\?>/.test(extracted)) applyCardWatermarkUrl(extracted);
       } catch (_) {}
     }
 
@@ -418,7 +421,6 @@
       const useSub = Math.random() > 0.65 && a > b;
       const expected = useSub ? a - b : a + b;
       const nonce = btoa(String(Date.now()) + ":" + String(expected));
-
       currentCaptcha = { a, b, expected, nonce };
       const qEl = document.getElementById("captchaQuestion");
       const ansEl = document.getElementById("captchaAnswer");
@@ -428,11 +430,8 @@
 
     function validateHumanCheck() {
       const hp = document.getElementById("hpWebsite");
-      if (hp && hp.value.trim() !== "") {
-        return { ok: false, message: "Aktivitas otomatis terdeteksi." };
-      }
-      const ansEl = document.getElementById("captchaAnswer");
-      const raw = (ansEl && ansEl.value || "").trim();
+      if (hp && hp.value.trim() !== "") return { ok: false, message: "Aktivitas otomatis terdeteksi." };
+      const raw = (document.getElementById("captchaAnswer")?.value || "").trim();
       const val = Number(raw);
       if (!raw || !Number.isFinite(val) || val !== currentCaptcha.expected) {
         generateCaptcha();
@@ -508,12 +507,8 @@
         const rbtn = document.getElementById("btnRegister");
         if (rbtn) { rbtn.disabled = !online; rbtn.textContent = online ? "Ajukan Akses (Menunggu Admin)" : "Offline"; }
       }
-      if (!online) {
-        showMessage("Perangkat sedang offline. Hubungkan internet untuk masuk.", "info");
-      } else {
-        const box = document.getElementById("errorBox");
-        if (box && box.classList.contains("is-info")) showMessage("");
-      }
+      if (!online) showMessage("Perangkat sedang offline. Hubungkan internet untuk masuk.", "info");
+      else if (document.getElementById("errorBox")?.classList.contains("is-info")) showMessage("");
     }
 
     function normalizeRoleKey(role) {
@@ -553,6 +548,7 @@
       if (!isAppsScriptHost()) {
         const file = PWA_PAGE_FILES[page] || "./Dashboardpwa.html";
         const url = new URL(file, window.location.href);
+        if (token) url.searchParams.set("token", token);
         return url.toString();
       }
 
@@ -582,7 +578,6 @@
           if (script.parentNode) script.parentNode.removeChild(script);
         };
         const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error("Koneksi ke server timeout.")); } }, PWA_LOGIN_CONFIG.requestTimeoutMs);
-
         window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
         const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
         url.searchParams.set("action", action);
@@ -645,7 +640,10 @@
         username: rawUser.username || username,
         name: rawUser.name || username,
         role: rawUser.role || res.role || "Staff",
-        roleKey
+        roleKey,
+        pic: rawUser.pic || "",
+        outlet_id: res.outlet_id || rawUser.outlet_id || PWA_LOGIN_CONFIG.outlet_id,
+        redirect: res.redirect || rawUser.redirect || ""
       };
       const allowedPages = Array.isArray(res.allowedPages) && res.allowedPages.length
         ? res.allowedPages.map(sanitizePageName)
@@ -657,13 +655,15 @@
         sessionStorage.setItem("helwa_exec_url", PWA_LOGIN_CONFIG.apiEndpoint);
         sessionStorage.setItem("helwa_user", JSON.stringify(userObj));
         localStorage.setItem("helwa_user", JSON.stringify(userObj));
+        sessionStorage.setItem("helwa_role", roleKey);
+        localStorage.setItem("helwa_role", roleKey);
         sessionStorage.setItem("helwa_allowed_pages", JSON.stringify(allowedPages));
         if (res.token) {
           const now = Date.now();
           sessionStorage.setItem("helwa_token", String(res.token));
           localStorage.setItem("helwa_token", String(res.token));
           sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({
-            outlet_id: res.outlet_id || PWA_LOGIN_CONFIG.outlet_id,
+            outlet_id: userObj.outlet_id,
             cashier: userObj.username,
             role: userObj.role,
             roleKey,
@@ -688,10 +688,7 @@
       const username = document.getElementById("username").value.trim();
       const password = document.getElementById("password").value;
 
-      if (!username || !password) {
-        showMessage("Username dan password wajib diisi.");
-        return;
-      }
+      if (!username || !password) { showMessage("Username dan password wajib diisi."); return; }
 
       isSubmitting = true;
       showMessage("");
@@ -706,14 +703,14 @@
         runner
           .withSuccessHandler(res => applyLoginResult(res, username))
           .withFailureHandler(err => { showMessage((err && err.message) || "Terjadi kesalahan koneksi."); resetSubmitBtn(); })
-          .verifyLogin({ username, password, outlet_id: PWA_LOGIN_CONFIG.outlet_id });
+          .verifyLogin(username, password, PWA_LOGIN_CONFIG.outlet_id);
         return;
       }
 
       try {
-        let res = await callApi("login", { username, password });
+        let res = await callApi("verifyLogin", { username, password });
         if (res && res.ok === false && isUnknownActionMessage(res.message || res.error)) {
-          res = await callApi("verifyLogin", { username, password });
+          res = await callApi("login", { username, password });
         }
         applyLoginResult(res, username);
       } catch (err) {
@@ -729,27 +726,18 @@
 
       const email = document.getElementById("regEmail").value.trim().toLowerCase();
       const name = document.getElementById("regName").value.trim();
+      const wa = normalizeWaNumber(document.getElementById("regWhatsapp")?.value || "");
+      const role = document.getElementById("regRole")?.value || "Staff";
+      const notifyChannel = document.getElementById("regNotifyChannel")?.value || "both";
       const password = document.getElementById("regPassword").value;
       const website = (document.getElementById("hpWebsite")?.value || "").trim();
 
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
-        showRegMessage("Masukkan alamat email yang valid.");
-        return;
-      }
-      if (!name) {
-        showRegMessage("Nama lengkap wajib diisi.");
-        return;
-      }
-      if (password.length < 6) {
-        showRegMessage("Password minimal 6 karakter.");
-        return;
-      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showRegMessage("Masukkan alamat email yang valid."); return; }
+      if (!name) { showRegMessage("Nama lengkap wajib diisi."); return; }
+      if (password.length < 6) { showRegMessage("Password minimal 6 karakter."); return; }
 
       const human = validateHumanCheck();
-      if (!human.ok) {
-        showRegMessage(human.message);
-        return;
-      }
+      if (!human.ok) { showRegMessage(human.message); return; }
 
       const btn = document.getElementById("btnRegister");
       isRegistering = true;
@@ -762,6 +750,10 @@
         username: email,
         nama: name,
         name,
+        whatsapp: wa,
+        wa,
+        role,
+        notifyChannel,
         password,
         outlet_id: PWA_LOGIN_CONFIG.outlet_id,
         status: "pending",
@@ -772,24 +764,19 @@
       };
 
       try {
-        const actions = ["request_access", "register", "ajukan_akses"];
+        const actions = ["requestAccess", "request_access", "register", "ajukan_akses"];
         let res = null;
         for (const act of actions) {
           res = await callApi(act, regPayload);
-          if (!res || res.ok !== false || !isUnknownActionMessage(res.message || res.error)) {
-            break;
-          }
+          if (!res || res.ok !== false || !isUnknownActionMessage(res.message || res.error)) break;
         }
-
         resetRegisterBtn();
         generateCaptcha();
         if (!res || res.ok === false) {
           showRegMessage((res && res.message) || "Gagal mengajukan akses.");
           return;
         }
-        document.getElementById("regEmail").value = "";
-        document.getElementById("regName").value = "";
-        document.getElementById("regPassword").value = "";
+        document.getElementById("registerForm").reset();
         showRegMessage(res.message || "Pendaftaran terkirim. Menunggu penetapan akses oleh Admin.", "ok");
       } catch (err) {
         resetRegisterBtn();
@@ -808,25 +795,21 @@
         if (installBtn) installBtn.classList.add("is-visible");
       });
 
-      if (installBtn) {
-        installBtn.addEventListener("click", async () => {
-          if (!deferredInstallPrompt) return;
-          installBtn.disabled = true;
-          deferredInstallPrompt.prompt();
-          try { await deferredInstallPrompt.userChoice; } finally {
-            deferredInstallPrompt = null;
-            installBtn.disabled = false;
-            installBtn.classList.remove("is-visible");
-          }
-        });
-      }
+      installBtn?.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        installBtn.disabled = true;
+        deferredInstallPrompt.prompt();
+        try { await deferredInstallPrompt.userChoice; } finally {
+          deferredInstallPrompt = null;
+          installBtn.disabled = false;
+          installBtn.classList.remove("is-visible");
+        }
+      });
 
-      if (updateBtn) {
-        updateBtn.addEventListener("click", () => {
-          if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
-          else window.location.reload();
-        });
-      }
+      updateBtn?.addEventListener("click", () => {
+        if (waitingServiceWorker) waitingServiceWorker.postMessage({ type: "SKIP_WAITING" });
+        else window.location.reload();
+      });
 
       if (!("serviceWorker" in navigator)) return;
       let refreshing = false;
@@ -842,8 +825,7 @@
           if (reg.waiting && updateBtn) { waitingServiceWorker = reg.waiting; updateBtn.classList.add("is-visible"); }
           reg.addEventListener("updatefound", () => {
             const incoming = reg.installing;
-            if (!incoming) return;
-            incoming.addEventListener("statechange", () => {
+            incoming?.addEventListener("statechange", () => {
               if (incoming.state === "installed" && navigator.serviceWorker.controller && updateBtn) {
                 waitingServiceWorker = incoming;
                 updateBtn.classList.add("is-visible");

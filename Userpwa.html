@@ -405,6 +405,7 @@
                 <option value="">Otomatis sesuai role</option>
                 <option value="mutasihelwamart">Mutasi Helwa Mart</option>
                 <option value="dashboard">Dashboard</option>
+                <option value="flow">Flow Project</option>
               </select>
             </div>
           </div>
@@ -512,6 +513,7 @@
               <option value="">Otomatis sesuai role</option>
               <option value="mutasihelwamart">Mutasi Helwa Mart</option>
               <option value="dashboard">Dashboard</option>
+              <option value="flow">Flow Project</option>
             </select>
           </div>
         </div>
@@ -571,6 +573,8 @@
     const VERIFY_LOG_KEY = 'helwa_user_verify_log_v1';
     const USERS_CACHE_KEY = 'helwa_users_cache_v1';
     const PENDING_CACHE_KEY = 'helwa_pending_users_cache_v1';
+    const POS_SESSION_KEY = 'helwa_pos_session_v1';
+    const LAST_USER_KEY = 'helwa_last_username_v1';
 
     const PWA_PAGE_MAP = {
       home: './index.html',
@@ -581,6 +585,8 @@
       useradd: './Userpwa.html',
       mutasi: './Mutasipwa.html',
       mutasihelwamart: './Mutasipwa.html',
+      flow: './index.html',
+      'flow-project': './index.html',
       login: LOGIN_PWA_FILE
     };
 
@@ -730,7 +736,7 @@
       const tok = getAuthToken_();
       isAdminVerified = false;
       try {
-        ['helwa_user', 'helwa_token', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
+        ['helwa_user', 'helwa_token', 'helwa_role', 'helwa_allowed_pages', POS_SESSION_KEY, LAST_USER_KEY, USERS_CACHE_KEY, PENDING_CACHE_KEY].forEach(k => {
           sessionStorage.removeItem(k);
           localStorage.removeItem(k);
         });
@@ -1218,6 +1224,8 @@
           role: 'Admin', roleKey: 'admin',
           pic: user.pic || '', redirect: user.redirect || ''
         };
+        sessionStorage.setItem('helwa_exec_url', getExecBaseUrl_());
+        localStorage.setItem('helwa_exec_url', getExecBaseUrl_());
         sessionStorage.setItem('helwa_user', JSON.stringify(sessionUser));
         localStorage.setItem('helwa_user', JSON.stringify(sessionUser));
         sessionStorage.setItem('helwa_role', 'admin');

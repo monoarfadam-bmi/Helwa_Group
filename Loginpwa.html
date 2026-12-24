@@ -15,7 +15,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    :root {
+      --ui-scale: 1.4;
+    }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      font-size: calc(16px * var(--ui-scale));
+    }
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100dvh;
@@ -24,7 +31,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: max(16px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
       position: relative;
       overflow-x: hidden;
     }
@@ -41,16 +48,16 @@
     }
     .brand-stack {
       width: 100%;
-      max-width: 420px;
+      max-width: calc(420px * var(--ui-scale));
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: calc(12px * var(--ui-scale));
       z-index: 1;
     }
     .pwa-bar {
       width: 100%;
-      max-width: 360px;
+      max-width: calc(360px * var(--ui-scale));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -86,12 +93,12 @@
       position: relative;
       overflow: hidden;
       width: 100%;
-      max-width: 360px;
+      max-width: calc(360px * var(--ui-scale));
       background: rgba(255, 255, 255, 0.56);
       backdrop-filter: blur(8px);
       color: #0f172a;
-      border-radius: 16px;
-      padding: 16px 16px 14px;
+      border-radius: calc(16px * var(--ui-scale));
+      padding: calc(16px * var(--ui-scale)) calc(16px * var(--ui-scale)) calc(14px * var(--ui-scale));
       box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
       border: 1px solid rgba(255, 255, 255, 0.38);
       z-index: 1;
@@ -150,7 +157,7 @@
       background: rgba(255, 255, 255, 0.94);
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .input-wrap input { padding-right: 36px; }
+    .input-wrap input { padding-right: 48px; }
     .btn-eye {
       position: absolute;
       right: 6px;
@@ -227,7 +234,12 @@
     .msg-error.is-ok { background: rgba(236, 253, 245, 0.96); color: #065f46; border-color: #a7f3d0; }
     .footer-note { margin-top: 9px; text-align: center; font-size: 0.7rem; color: #475569; }
 
-    .brand-copy { width: 100%; max-width: 360px; text-align: left; padding: 0 2px; }
+    .brand-copy {
+      width: 100%;
+      max-width: calc(360px * var(--ui-scale));
+      text-align: left;
+      padding: 0 2px;
+    }
     .eyebrow {
       font-size: 0.68rem;
       font-weight: 700;
@@ -239,8 +251,33 @@
     .brand-copy h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
     .brand-copy p { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
 
-    @media (max-width: 420px) {
+    /* Responsif otomatis: HP (<= 639px) */
+    @media (max-width: 639px) {
+      :root { --ui-scale: 1.4; }
       .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* Responsif otomatis: Laptop / Desktop (>= 1024px) */
+    @media (min-width: 1024px) {
+      :root { --ui-scale: 1.4; }
+      body { padding: 32px; }
+      .brand-stack {
+        max-width: 1080px;
+        display: grid;
+        grid-template-columns: minmax(420px, 504px) minmax(300px, 1fr);
+        align-items: center;
+        gap: 32px;
+      }
+      .pwa-bar {
+        grid-column: 1 / -1;
+        max-width: 100%;
+      }
+      .login-card {
+        max-width: 504px;
+      }
+      .brand-copy {
+        max-width: 100%;
+      }
     }
   </style>
 </head>

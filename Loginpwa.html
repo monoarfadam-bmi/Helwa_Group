@@ -16,13 +16,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ui-scale: 1.4;
+      --helwa-blue: #0b5ed7;
+      --helwa-blue-dark: #062b6e;
+      --helwa-gold: #facc15;
+      --text-dark: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     html {
-      font-size: calc(16px * var(--ui-scale));
+      font-size: 16px;
     }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       min-height: 100dvh;
@@ -35,248 +42,346 @@
       position: relative;
       overflow-x: hidden;
     }
+
     body::after {
       content: "";
       position: fixed;
-      width: 360px;
-      height: 360px;
+      width: 380px;
+      height: 380px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.06);
       right: -140px;
       bottom: -150px;
       pointer-events: none;
     }
+
     .brand-stack {
       width: 100%;
-      max-width: calc(420px * var(--ui-scale));
+      max-width: 520px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: calc(12px * var(--ui-scale));
+      align-items: stretch;
+      gap: 14px;
       z-index: 1;
     }
+
     .pwa-bar {
       width: 100%;
-      max-width: calc(360px * var(--ui-scale));
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 0.72rem;
+      font-size: 12px;
     }
+
     .net-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       font-weight: 600;
     }
-    .net-badge.is-offline { background: rgba(185, 28, 28, 0.35); border-color: rgba(254, 202, 202, 0.6); }
+
+    .net-badge.is-offline {
+      background: rgba(185, 28, 28, 0.4);
+      border-color: rgba(254, 202, 202, 0.65);
+    }
+
+    .pwa-actions {
+      display: inline-flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .btn-pwa-chip {
       display: none;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       border: none;
-      background: #facc15;
-      color: #062b6e;
-      font-size: 0.72rem;
+      background: var(--helwa-gold);
+      color: var(--helwa-blue-dark);
+      font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
-    .btn-pwa-chip.is-visible { display: inline-flex; align-items: center; }
+
+    .btn-pwa-chip.is-visible {
+      display: inline-flex;
+      align-items: center;
+    }
 
     .login-card {
       --helwa-logo-url: url("https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400");
       position: relative;
       overflow: hidden;
       width: 100%;
-      max-width: calc(360px * var(--ui-scale));
-      background: rgba(255, 255, 255, 0.56);
-      backdrop-filter: blur(8px);
-      color: #0f172a;
-      border-radius: calc(16px * var(--ui-scale));
-      padding: calc(16px * var(--ui-scale)) calc(16px * var(--ui-scale)) calc(14px * var(--ui-scale));
-      box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: rgba(255, 255, 255, 0.96);
+      color: var(--text-dark);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 18px 40px rgba(4, 24, 62, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.55);
       z-index: 1;
     }
+
+    /* Watermark di belakang form agar tidak menabrak teks input */
     .login-card::before {
       content: "";
       position: absolute;
       inset: 0;
       background-image: var(--helwa-logo-url);
       background-repeat: no-repeat;
-      background-position: center 55%;
-      background-size: 76% auto;
-      opacity: 0.65;
+      background-position: center 62%;
+      background-size: 240px auto;
+      opacity: 0.08;
       pointer-events: none;
       z-index: 0;
     }
-    .login-card > * { position: relative; z-index: 1; }
+
+    .login-card > * {
+      position: relative;
+      z-index: 1;
+    }
 
     .mode-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 4px;
-      padding: 3px;
-      border-radius: 10px;
-      margin-bottom: 10px;
-      background: rgba(241, 245, 249, 0.94);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+      background: #eef2f7;
     }
+
     .mode-tab {
       border: none;
       background: transparent;
-      color: #475569;
-      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-size: 13px;
       font-weight: 700;
-      padding: 6px 8px;
-      border-radius: 7px;
+      padding: 8px 10px;
+      border-radius: 9px;
       cursor: pointer;
     }
-    .mode-tab.active { background: #0b5ed7; color: #ffffff; }
 
-    .login-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
-    .login-subtitle { font-size: 0.76rem; color: #475569; margin-bottom: 10px; }
+    .mode-tab.active {
+      background: var(--helwa-blue);
+      color: #ffffff;
+    }
 
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .form-group { margin-bottom: 9px; }
-    .form-group label { display: block; font-size: 0.73rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
-    .input-wrap { position: relative; display: flex; align-items: center; }
+    .login-title {
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 3px;
+    }
+
+    .login-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
     .form-group input,
     .form-group select {
       width: 100%;
-      padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
       font-family: inherit;
-      color: #0f172a;
-      background: rgba(255, 255, 255, 0.94);
+      color: var(--text-dark);
+      background: #ffffff;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .input-wrap input { padding-right: 48px; }
+
+    .input-wrap input {
+      padding-right: 76px;
+    }
+
     .btn-eye {
       position: absolute;
-      right: 6px;
+      right: 8px;
       border: none;
       background: transparent;
-      color: #475569;
-      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-size: 12.5px;
       font-weight: 700;
-      padding: 4px 6px;
+      padding: 4px 8px;
       cursor: pointer;
     }
+
     .form-group input:focus,
     .form-group select:focus {
       outline: none;
-      border-color: #0b5ed7;
-      box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.18);
+      border-color: var(--helwa-blue);
+      box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.16);
     }
 
     .captcha-box {
-      background: rgba(248, 250, 252, 0.94);
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-bottom: 9px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
     }
-    .captcha-label { display: block; font-size: 0.75rem; font-weight: 600; color: #334155; margin-bottom: 6px; }
-    .captcha-row { display: flex; gap: 8px; align-items: center; }
+
+    .captcha-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    .captcha-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
     .captcha-row input {
       flex: 1;
-      padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      color: #0f172a;
-      background: rgba(255, 255, 255, 0.96);
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--text-dark);
+      background: #ffffff;
     }
+
     .captcha-refresh {
-      padding: 7px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.96);
-      color: #0f172a;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      color: var(--text-dark);
       font-weight: 700;
       cursor: pointer;
     }
 
     .btn-login {
       width: 100%;
-      padding: 8px 12px;
+      padding: 11px 14px;
       border: none;
-      border-radius: 8px;
-      background: #0b5ed7;
+      border-radius: 10px;
+      background: var(--helwa-blue);
       color: #ffffff;
-      font-size: 0.86rem;
-      font-weight: 600;
+      font-size: 14px;
+      font-weight: 700;
       cursor: pointer;
       touch-action: manipulation;
       transition: background 0.15s;
     }
+
     .btn-login:hover { background: #0945a8; }
     .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
 
     .msg-error {
       display: none;
-      margin-top: 8px;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(254, 242, 242, 0.96);
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 9px;
+      background: #fef2f2;
       color: #b91c1c;
-      font-size: 0.76rem;
+      font-size: 12.5px;
       border: 1px solid #fecaca;
     }
-    .msg-error.is-info { background: rgba(255, 251, 235, 0.96); color: #92400e; border-color: #fde68a; }
-    .msg-error.is-ok { background: rgba(236, 253, 245, 0.96); color: #065f46; border-color: #a7f3d0; }
-    .footer-note { margin-top: 9px; text-align: center; font-size: 0.7rem; color: #475569; }
+
+    .msg-error.is-info {
+      background: #fffbeb;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+
+    .msg-error.is-ok {
+      background: #ecfdf5;
+      color: #065f46;
+      border-color: #a7f3d0;
+    }
+
+    .footer-note {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
 
     .brand-copy {
       width: 100%;
-      max-width: calc(360px * var(--ui-scale));
       text-align: left;
-      padding: 0 2px;
+      padding: 4px;
     }
+
     .eyebrow {
-      font-size: 0.68rem;
+      font-size: 11.5px;
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: #facc15;
-      margin-bottom: 4px;
+      color: var(--helwa-gold);
+      margin-bottom: 6px;
     }
-    .brand-copy h1 { font-size: 1.35rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; margin-bottom: 6px; }
-    .brand-copy p { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
 
-    /* Responsif otomatis: HP (<= 639px) */
+    .brand-copy h1 {
+      font-size: 26px;
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+
+    .brand-copy p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
     @media (max-width: 639px) {
-      :root { --ui-scale: 1.4; }
       .grid-2 { grid-template-columns: 1fr; }
+      .brand-copy h1 { font-size: 22px; }
     }
 
-    /* Responsif otomatis: Laptop / Desktop (>= 1024px) */
-    @media (min-width: 1024px) {
-      :root { --ui-scale: 1.4; }
+    @media (min-width: 960px) {
       body { padding: 32px; }
       .brand-stack {
-        max-width: 1080px;
+        max-width: 1020px;
         display: grid;
-        grid-template-columns: minmax(420px, 504px) minmax(300px, 1fr);
+        grid-template-columns: 440px minmax(0, 1fr);
         align-items: center;
-        gap: 32px;
+        gap: 24px 40px;
       }
       .pwa-bar {
         grid-column: 1 / -1;
-        max-width: 100%;
-      }
-      .login-card {
-        max-width: 504px;
       }
       .brand-copy {
-        max-width: 100%;
+        padding: 0 8px;
       }
     }
   </style>
@@ -285,7 +390,7 @@
   <main class="brand-stack">
     <div class="pwa-bar">
       <span class="net-badge" id="netBadge">● Online</span>
-      <div>
+      <div class="pwa-actions">
         <button type="button" class="btn-pwa-chip" id="updateSwBtn">Update PWA</button>
         <button type="button" class="btn-pwa-chip" id="installPwaBtn">Instal App</button>
       </div>

@@ -1,4 +1,4 @@
-const CACHE_NAME = "pos-helwa-v30";
+const CACHE_NAME = "pos-helwa-v31";
 const ASSETS = [
   "./",
   "./index.html",
@@ -11,7 +11,6 @@ const OPTIONAL_ASSETS = [
   "./Loginpwa.html",
   "./Dashboardpwa.html",
   "./ArusKaspwa.html",
-  "./aruslkaspwa.html",
   "./LabaRugipwa.html",
   "./Neracapwa.html",
   "./Userpwa.html",
@@ -25,21 +24,24 @@ const ROUTE_ALIAS_MAP = Object.freeze({
   "dashboardpwa": "./Dashboardpwa.html",
   "aruskas": "./ArusKaspwa.html",
   "aruskaspwa": "./ArusKaspwa.html",
-  "aruslkaspwa": "./aruslkaspwa.html",
+  "aruslkaspwa": "./ArusKaspwa.html",
   "labarugi": "./LabaRugipwa.html",
   "labarugipwa": "./LabaRugipwa.html",
   "neraca": "./Neracapwa.html",
   "neracapwa": "./Neracapwa.html",
   "useradd": "./Userpwa.html",
+  "useraddpwa": "./Userpwa.html",
   "userpwa": "./Userpwa.html",
   "mutasi": "./Mutasipwa.html",
   "mutasipwa": "./Mutasipwa.html",
   "mutasihelwamart": "./Mutasipwa.html",
+  "login": "./Loginpwa.html",
+  "loginpwa": "./Loginpwa.html",
   "login.html": "./Login.html",
   "loginpwa.html": "./Loginpwa.html",
   "dashboardpwa.html": "./Dashboardpwa.html",
   "aruskaspwa.html": "./ArusKaspwa.html",
-  "aruslkaspwa.html": "./aruslkaspwa.html",
+  "aruslkaspwa.html": "./ArusKaspwa.html",
   "labarugipwa.html": "./LabaRugipwa.html",
   "neracapwa.html": "./Neracapwa.html",
   "userpwa.html": "./Userpwa.html",
@@ -47,4 +49,109 @@ const ROUTE_ALIAS_MAP = Object.freeze({
   "index.html": "./index.html",
   "brandlogo.html": "./BrandLogo.html",
   "brandlogopwa.html": "./BrandLogopwa.html"
+});
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await cache.addAll(ASSETS);
+      await Promise.allSettled(
+        OPTIONAL_ASSETS.map((url) => cache.add(url))
+      );
+    })
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
+function resolveRouteRequest(request) {
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return request;
+
+  const pageParam = (url.searchParams.get("page") || "").trim().toLowerCase();
+  if (pageParam && ROUTE_ALIAS_MAP[pageParam]) {
+    return new Request(new URL(ROUTE_ALIAS_MAP[pageParam], self.location.origin).toString(), {
+      headers: request.headers,
+      mode: "same-origin",
+      credentials: request.credentials
+    });
+  }
+
+  const lastSeg = (url.pathname.split("/").pop() || "").toLowerCase();
+  if (lastSeg && ROUTE_ALIAS_MAP[lastSeg]) {
+    const targetUrl = new URL(ROUTE_ALIAS_MAP[lastSeg], self.location.origin);
+    if (targetUrl.pathname !== url.pathname) {
+      return new Request(targetUrl.toString(), {
+        headers: request.headers,
+        mode: "same-origin",
+        credentials: request.credentials
+      });
+    }
+  }
+  return request;
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // Jangan intercept POST atau panggilan API Apps Script / lintas origin
+  if (req.method !== "GET" || url.origin !== self.location.origin) {
+    return;
+  }
+
+  const targetReq = resolveRouteRequest(req);
+  const isHtml = req.mode === "navigate" || (targetReq.url || "").endsWith(".html");
+
+  if (isHtml) {
+    event.respondWith(
+      fetch(targetReq)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(targetReq, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(async () => {
+          return (
+            (await caches.match(targetReq)) ||
+            (await caches.match("./Loginpwa.html")) ||
+            (await caches.match("./index.html"))
+          );
+        })
+    );
+    return;
+  }
+
+  event.respondWith(
+    caches.match(targetReq).then((cached) => {
+      if (cached) return cached;
+      return fetch(targetReq).then((res) => {
+        if (res && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(targetReq, copy)).catch(() => {});
+        }
+        return res;
+      });
+    })
+  );
 });

@@ -137,6 +137,7 @@
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .form-group { margin-bottom: 9px; }
     .form-group label { display: block; font-size: 0.73rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
+    .input-wrap { position: relative; display: flex; align-items: center; }
     .form-group input,
     .form-group select {
       width: 100%;
@@ -148,6 +149,18 @@
       color: #0f172a;
       background: rgba(255, 255, 255, 0.94);
       transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .input-wrap input { padding-right: 36px; }
+    .btn-eye {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 6px;
+      cursor: pointer;
     }
     .form-group input:focus,
     .form-group select:focus {
@@ -253,11 +266,14 @@
       <form id="loginForm" onsubmit="handleLogin(event)" autocomplete="off" novalidate>
         <div class="form-group">
           <label for="username">Username / Email</label>
-          <input type="text" id="username" name="username" placeholder="Masukkan username atau email" autocomplete="off" required>
+          <input type="text" id="username" name="username" placeholder="Masukkan username atau email" autocomplete="username" required>
         </div>
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="new-password" required>
+          <div class="input-wrap">
+            <input type="password" id="password" name="password" placeholder="Masukkan password" autocomplete="current-password" required>
+            <button type="button" class="btn-eye" data-target="password" aria-label="Tampilkan password">Lihat</button>
+          </div>
         </div>
         <button type="submit" class="btn-login" id="btnSubmit">Masuk</button>
         <div class="msg-error" id="errorBox" role="status" aria-live="polite"></div>
@@ -266,12 +282,12 @@
       <form id="registerForm" onsubmit="handleRegister(event)" style="display:none;" autocomplete="off" novalidate>
         <div class="form-group">
           <label for="regEmail">Email Akun</label>
-          <input type="email" id="regEmail" name="regEmail" placeholder="nama@helwagroup.id" autocomplete="off" required>
+          <input type="email" id="regEmail" name="regEmail" placeholder="nama@helwagroup.id" autocomplete="email" required>
         </div>
         <div class="grid-2">
           <div class="form-group">
             <label for="regName">Nama Lengkap</label>
-            <input type="text" id="regName" name="regName" placeholder="Nama lengkap" autocomplete="off" required>
+            <input type="text" id="regName" name="regName" placeholder="Nama lengkap" autocomplete="name" required>
           </div>
           <div class="form-group">
             <label for="regWhatsapp">No. WhatsApp</label>
@@ -299,7 +315,10 @@
         </div>
         <div class="form-group">
           <label for="regPassword">Password (min. 6 karakter)</label>
-          <input type="password" id="regPassword" name="regPassword" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+          <div class="input-wrap">
+            <input type="password" id="regPassword" name="regPassword" placeholder="Minimal 6 karakter" autocomplete="new-password" required>
+            <button type="button" class="btn-eye" data-target="regPassword" aria-label="Tampilkan password">Lihat</button>
+          </div>
         </div>
 
         <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off" style="display:none;">
@@ -377,7 +396,7 @@
     let isRegistering = false;
     let deferredInstallPrompt = null;
     let waitingServiceWorker = null;
-    let currentCaptcha = { a: 0, b: 0, expected: 0, nonce: "" };
+    let currentCaptcha = { a: 0, b: 0, expected: 0, challengeId: "" };
 
     function isAppsScriptHost() {
       return /script\.google\.com|script\.googleusercontent\.com/i.test(window.location.hostname || "");
@@ -420,8 +439,8 @@
       const b = Math.floor(Math.random() * 8) + 1;
       const useSub = Math.random() > 0.65 && a > b;
       const expected = useSub ? a - b : a + b;
-      const nonce = btoa(String(Date.now()) + ":" + String(expected));
-      currentCaptcha = { a, b, expected, nonce };
+      const challengeId = "cap_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+      currentCaptcha = { a, b, expected, challengeId };
       const qEl = document.getElementById("captchaQuestion");
       const ansEl = document.getElementById("captchaAnswer");
       if (qEl) qEl.textContent = `${a} ${useSub ? "-" : "+"} ${b} = ?`;
@@ -437,7 +456,7 @@
         generateCaptcha();
         return { ok: false, message: "Jawaban verifikasi manusia salah. Coba soal baru." };
       }
-      return { ok: true, captchaToken: currentCaptcha.nonce, captchaAnswer: val };
+      return { ok: true, captchaChallenge: currentCaptcha.challengeId, captchaAnswer: val };
     }
 
     function showMessage(text, type = "err") {
@@ -547,17 +566,19 @@
 
       if (!isAppsScriptHost()) {
         const file = PWA_PAGE_FILES[page] || "./Dashboardpwa.html";
-        const url = new URL(file, window.location.href);
-        if (token) url.searchParams.set("token", token);
-        return url.toString();
+        return new URL(file, window.location.href).toString();
       }
 
       const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
       if (/^https?:\/\//i.test(rawUrl)) {
-        if (token && !/[?&]token=/.test(rawUrl)) {
-          return rawUrl + (rawUrl.includes("?") ? "&" : "?") + "token=" + encodeURIComponent(token);
-        }
-        return rawUrl;
+        try {
+          const parsed = new URL(rawUrl);
+          const apiOrigin = new URL(PWA_LOGIN_CONFIG.apiEndpoint).origin;
+          if (parsed.origin === window.location.origin || parsed.origin === apiOrigin) {
+            if (token && !parsed.searchParams.has("token")) parsed.searchParams.set("token", token);
+            return parsed.toString();
+          }
+        } catch (_) {}
       }
 
       const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
@@ -759,7 +780,7 @@
         status: "pending",
         storage: "PropertiesService",
         website,
-        captchaToken: human.captchaToken,
+        captchaChallenge: human.captchaChallenge,
         captchaAnswer: human.captchaAnswer
       };
 
@@ -783,6 +804,18 @@
         generateCaptcha();
         showRegMessage((err && err.message) || "Gagal mengirim pendaftaran.");
       }
+    }
+
+    function initPasswordToggles() {
+      document.querySelectorAll(".btn-eye").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          const isPwd = input.type === "password";
+          input.type = isPwd ? "text" : "password";
+          btn.textContent = isPwd ? "Sembunyi" : "Lihat";
+        });
+      });
     }
 
     function initPwa() {
@@ -846,6 +879,7 @@
         if (uEl) uEl.value = "";
         if (pEl) pEl.value = "";
       } catch (_) {}
+      initPasswordToggles();
       syncCardWatermarkLogo();
       generateCaptcha();
       syncNetBadge();

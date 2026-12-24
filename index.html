@@ -287,7 +287,7 @@
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v27</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v31</span></div>
       <div class="status-meta">
         <span id="sessionLabel" class="session-pill" hidden></span>
         <span id="netLabel">Mengecek koneksi...</span>
@@ -298,16 +298,19 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v27",
+      cachePrefix: "pos-helwa-v31",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogopwa.html",
       loginUrl: "./Loginpwa.html",
       dashboardPwaUrl: "./Dashboardpwa.html",
-      arusKasPwaUrl: "./aruslkaspwa.html",
+      arusKasPwaUrl: "./ArusKaspwa.html",
+      mutasiPwaUrl: "./Mutasipwa.html",
+      userPwaUrl: "./Userpwa.html",
       apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
     });
 
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
     let waitingServiceWorker = null;
 
     function getStoreName_() {
@@ -327,6 +330,17 @@
       } catch (_) {}
     }
 
+    function sanitizeLogoFragment_(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      doc.querySelectorAll("script, iframe, object, embed").forEach((el) => el.remove());
+      doc.querySelectorAll("*").forEach((el) => {
+        [...el.attributes].forEach((attr) => {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return doc.body.innerHTML.trim();
+    }
+
     async function mountBrandLogo() {
       const slot = document.getElementById("portalBrandLogo");
       if (!slot) return;
@@ -335,7 +349,8 @@
         if (!res.ok) return;
         const html = (await res.text()).trim();
         if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
-        slot.innerHTML = html;
+        const safeHtml = sanitizeLogoFragment_(html);
+        if (safeHtml) slot.innerHTML = safeHtml;
       } catch (_) {}
     }
 
@@ -347,6 +362,11 @@
 
     function readSession_() {
       try {
+        const rawPos = sessionStorage.getItem(POS_SESSION_KEY);
+        if (rawPos) {
+          const pos = JSON.parse(rawPos);
+          if (pos && pos.expires_at && Date.now() > Number(pos.expires_at)) return null;
+        }
         const rawUser = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
         const token = sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token");
         if (!rawUser || !token) return null;
@@ -358,14 +378,18 @@
       }
     }
 
-    function resolveWorkspaceUrl_(user, token) {
-      const roleKey = String((user && (user.roleKey || user.role)) || "").trim().toLowerCase();
+    function resolveWorkspaceUrl_(user) {
+      const roleKey = String(
+        (user && (user.roleKey || user.role)) ||
+        sessionStorage.getItem("helwa_role") ||
+        localStorage.getItem("helwa_role") ||
+        ""
+      ).trim().toLowerCase();
+
       const target = (roleKey === "admin" || roleKey === "spv")
         ? PWA_CONFIG.dashboardPwaUrl
-        : PWA_CONFIG.arusKasPwaUrl;
-      const url = new URL(target, window.location.href);
-      if (token) url.searchParams.set("token", String(token));
-      return url.toString();
+        : PWA_CONFIG.mutasiPwaUrl;
+      return new URL(target, window.location.href).toString();
     }
 
     function updateSessionUi() {
@@ -384,7 +408,7 @@
         return;
       }
 
-      const { user, token } = session;
+      const { user } = session;
       if (pill) {
         const roleText = user.role ? ` · ${user.role}` : "";
         pill.textContent = `Sesi: ${user.username}${roleText}`;
@@ -392,7 +416,7 @@
       }
       if (primaryLink) {
         primaryLink.textContent = "Buka Workspace";
-        primaryLink.href = resolveWorkspaceUrl_(user, token);
+        primaryLink.href = resolveWorkspaceUrl_(user);
       }
       if (secondaryLink) {
         secondaryLink.textContent = "Login / Daftar Akses";

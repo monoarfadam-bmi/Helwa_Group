@@ -185,8 +185,10 @@
       flex-wrap: wrap;
     }
 
-    .portal-nav a {
+    .portal-nav a,
+    .portal-nav button {
       text-decoration: none;
+      font-family: inherit;
       font-size: 13px;
       font-weight: 700;
       padding: 10px 18px;
@@ -194,15 +196,18 @@
       color: #ffffff;
       background: rgba(255, 255, 255, 0.12);
       border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
       transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .portal-nav a:hover {
+    .portal-nav a:hover,
+    .portal-nav button:hover {
       background: rgba(255, 255, 255, 0.22);
       transform: translateY(-1px);
     }
 
-    .portal-nav a:focus-visible {
+    .portal-nav a:focus-visible,
+    .portal-nav button:focus-visible {
       outline: 3px solid rgba(242, 196, 0, 0.75);
       outline-offset: 2px;
     }
@@ -273,7 +278,7 @@
         <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
           <span class="logo-fallback">HELWA GROUP</span>
         </div>
-        <div class="portal-badge">PORTAL INTERNAL</div>
+        <div class="portal-badge">PORTAL INTERNAL · WAJIB LOGIN</div>
         <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
         <p class="portal-desc" id="portalDesc">
           Web internal Helwa Group untuk mencatat serta memantau mutasi rekening, kas masuk dan keluar, rekap per PIC Finance, serta ringkasan arus kas secara terpusat.
@@ -281,13 +286,13 @@
       </div>
 
       <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a id="primaryPortalLink" class="primary" href="./Loginpwa.html" target="_top">Login</a>
-        <a id="secondaryPortalLink" href="./Loginpwa.html" target="_top" hidden>Ganti Akun</a>
+        <a id="primaryPortalLink" class="primary" href="./Loginpwa.html" target="_top">Login / Daftar Akses</a>
+        <button type="button" id="logoutPortalBtn" hidden>Keluar Sesi</button>
       </nav>
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v31</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v32</span></div>
       <div class="status-meta">
         <span id="sessionLabel" class="session-pill" hidden></span>
         <span id="netLabel">Mengecek koneksi...</span>
@@ -298,15 +303,11 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v31",
+      cachePrefix: "pos-helwa-v32",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogopwa.html",
       loginUrl: "./Loginpwa.html",
-      dashboardPwaUrl: "./Dashboardpwa.html",
-      arusKasPwaUrl: "./ArusKaspwa.html",
-      mutasiPwaUrl: "./Mutasipwa.html",
-      userPwaUrl: "./Userpwa.html",
       apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
     });
 
@@ -327,6 +328,19 @@
         const url = /^https?:\/\//i.test(saved) ? saved : PWA_CONFIG.apiEndpoint;
         localStorage.setItem("helwa_exec_url", url);
         sessionStorage.setItem("helwa_exec_url", url);
+      } catch (_) {}
+    }
+
+    function clearSession_() {
+      try {
+        sessionStorage.removeItem(POS_SESSION_KEY);
+        sessionStorage.removeItem("helwa_user");
+        sessionStorage.removeItem("helwa_token");
+        sessionStorage.removeItem("helwa_role");
+        sessionStorage.removeItem("helwa_allowed_pages");
+        localStorage.removeItem("helwa_user");
+        localStorage.removeItem("helwa_token");
+        localStorage.removeItem("helwa_role");
       } catch (_) {}
     }
 
@@ -363,48 +377,36 @@
     function readSession_() {
       try {
         const rawPos = sessionStorage.getItem(POS_SESSION_KEY);
-        if (rawPos) {
-          const pos = JSON.parse(rawPos);
-          if (pos && pos.expires_at && Date.now() > Number(pos.expires_at)) return null;
+        if (!rawPos) return null;
+        const pos = JSON.parse(rawPos);
+        if (!pos || !pos.token || !pos.cashier) return null;
+        if (pos.expires_at && Date.now() > Number(pos.expires_at)) {
+          clearSession_();
+          return null;
         }
-        const rawUser = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
-        const token = sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token");
-        if (!rawUser || !token) return null;
+        const rawUser = sessionStorage.getItem("helwa_user");
+        if (!rawUser) return null;
         const user = JSON.parse(rawUser);
         if (!user || !user.username) return null;
-        return { user, token };
+        return { user, token: String(pos.token) };
       } catch (_) {
         return null;
       }
     }
 
-    function resolveWorkspaceUrl_(user) {
-      const roleKey = String(
-        (user && (user.roleKey || user.role)) ||
-        sessionStorage.getItem("helwa_role") ||
-        localStorage.getItem("helwa_role") ||
-        ""
-      ).trim().toLowerCase();
-
-      const target = (roleKey === "admin" || roleKey === "spv")
-        ? PWA_CONFIG.dashboardPwaUrl
-        : PWA_CONFIG.mutasiPwaUrl;
-      return new URL(target, window.location.href).toString();
-    }
-
-    function updateSessionUi() {
+    function enforceLoginGuard_() {
+      const session = readSession_();
       const pill = document.getElementById("sessionLabel");
       const primaryLink = document.getElementById("primaryPortalLink");
-      const secondaryLink = document.getElementById("secondaryPortalLink");
-      const session = readSession_();
+      const logoutBtn = document.getElementById("logoutPortalBtn");
 
       if (!session) {
         if (pill) pill.hidden = true;
+        if (logoutBtn) logoutBtn.hidden = true;
         if (primaryLink) {
           primaryLink.textContent = "Login / Daftar Akses";
           primaryLink.href = PWA_CONFIG.loginUrl;
         }
-        if (secondaryLink) secondaryLink.hidden = true;
         return;
       }
 
@@ -415,14 +417,25 @@
         pill.hidden = false;
       }
       if (primaryLink) {
-        primaryLink.textContent = "Buka Workspace";
-        primaryLink.href = resolveWorkspaceUrl_(user);
+        primaryLink.textContent = "Login Akun Lain";
+        primaryLink.href = PWA_CONFIG.loginUrl;
       }
-      if (secondaryLink) {
-        secondaryLink.textContent = "Login / Daftar Akses";
-        secondaryLink.href = PWA_CONFIG.loginUrl;
-        secondaryLink.hidden = false;
+      if (logoutBtn) {
+        logoutBtn.hidden = false;
       }
+    }
+
+    function lockAllInternalLinks_() {
+      document.addEventListener("click", (ev) => {
+        const anchor = ev.target.closest("a");
+        if (!anchor) return;
+        const href = (anchor.getAttribute("href") || "").trim();
+        const isLoginLink = href.includes("Loginpwa.html");
+        if (!isLoginLink && !readSession_()) {
+          ev.preventDefault();
+          window.location.assign(PWA_CONFIG.loginUrl);
+        }
+      });
     }
 
     function initServiceWorker() {
@@ -474,8 +487,15 @@
       }
       const cacheLabel = document.getElementById("cacheLabel");
       if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
+
+      document.getElementById("logoutPortalBtn")?.addEventListener("click", () => {
+        clearSession_();
+        window.location.assign(PWA_CONFIG.loginUrl);
+      });
+
+      lockAllInternalLinks_();
       mountBrandLogo();
-      updateSessionUi();
+      enforceLoginGuard_();
       updateNetLabel();
     });
     window.addEventListener("online", updateNetLabel);

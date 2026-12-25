@@ -198,10 +198,46 @@
     button.sm { padding: 5px 9px; font-size: 11.5px; }
     button:disabled { opacity: 0.65; cursor: not-allowed; }
 
-    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
-    .kpi { border: 1px solid var(--helwa-border); background: #f8fbff; border-radius: 10px; padding: 12px; min-width: 0; }
-    .kpi .k-label { font-size: 11.5px; color: var(--helwa-muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .kpi .k-val { font-size: 16px; font-weight: 800; color: var(--helwa-blue-dark); margin-top: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(5px, 1.4vw, 10px);
+      margin-top: 10px;
+      align-items: stretch;
+    }
+
+    .kpi {
+      border: 1px solid var(--helwa-border);
+      background: #f8fbff;
+      border-radius: 10px;
+      padding: clamp(6px, 1.5vw, 12px);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi .k-label {
+      font-size: clamp(8.5px, 2.2vw, 11.5px);
+      color: var(--helwa-muted);
+      font-weight: 600;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi .k-val {
+      font-size: clamp(8px, 2.7vw, 16px);
+      font-weight: 800;
+      color: var(--helwa-blue-dark);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+      white-space: nowrap;
+      letter-spacing: -0.02em;
+    }
+
     .kpi .k-val.masuk { color: var(--masuk); }
     .kpi .k-val.keluar { color: var(--keluar); }
 
@@ -313,6 +349,7 @@
     @media (max-width: 860px) {
       .app-shell { flex-direction: column-reverse; min-height: 100dvh; }
       .main-area { padding: 12px 12px 84px; }
+      .card { padding: 14px; }
       .mobile-header {
         display: flex;
         align-items: center;
@@ -365,8 +402,6 @@
     }
 
     @media (max-width: 980px) {
-      .kpi-grid { grid-template-columns: repeat(4, minmax(150px, 1fr)); overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; }
-      .kpi .k-val { font-size: 14px; }
       .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 600px) { .form-grid, .filter-bar, .modal-form { grid-template-columns: 1fr; } }
@@ -425,10 +460,10 @@
           </div>
 
           <div class="kpi-grid">
-            <div class="kpi"><div class="k-label">Total Kas Masuk</div><div class="k-val masuk" id="kpiMasuk">Rp 0</div></div>
-            <div class="kpi"><div class="k-label">Total Kas Keluar</div><div class="k-val keluar" id="kpiKeluar">Rp 0</div></div>
-            <div class="kpi"><div class="k-label">Saldo Bersih</div><div class="k-val" id="kpiSaldo">Rp 0</div></div>
-            <div class="kpi"><div class="k-label">Jumlah Transaksi</div><div class="k-val" id="kpiCount">0</div></div>
+            <div class="kpi"><div class="k-label" title="Total Kas Masuk">Total Kas Masuk</div><div class="k-val masuk" id="kpiMasuk" title="Rp 0">Rp 0</div></div>
+            <div class="kpi"><div class="k-label" title="Total Kas Keluar">Total Kas Keluar</div><div class="k-val keluar" id="kpiKeluar" title="Rp 0">Rp 0</div></div>
+            <div class="kpi"><div class="k-label" title="Saldo Bersih">Saldo Bersih</div><div class="k-val" id="kpiSaldo" title="Rp 0">Rp 0</div></div>
+            <div class="kpi"><div class="k-label" title="Jumlah Transaksi">Jumlah Transaksi</div><div class="k-val" id="kpiCount" title="0">0</div></div>
           </div>
         </div>
 
@@ -612,6 +647,35 @@
     }
 
     function moneyNoZero(n) { return 'Rp ' + formatDecimalNoZero(n); }
+
+    function fitKpiFonts_() {
+      const vals = document.querySelectorAll('.kpi .k-val');
+      vals.forEach(el => {
+        const parent = el.parentElement;
+        if (!parent) return;
+
+        el.style.fontSize = '';
+        const computed = parseFloat(getComputedStyle(el).fontSize) || 16;
+        const minSize = 6.5;
+        let size = computed;
+
+        const maxWidth = parent.clientWidth - 2;
+        if (maxWidth <= 0) return;
+
+        while (el.scrollWidth > maxWidth && size > minSize) {
+          size -= 0.5;
+          el.style.fontSize = size + 'px';
+        }
+      });
+    }
+
+    function setKpiText_(id, text) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.textContent = text;
+      el.title = text;
+      requestAnimationFrame(fitKpiFonts_);
+    }
 
     function getExecBaseUrl_() {
       try {
@@ -1056,10 +1120,10 @@
       let totMasuk = 0, totKeluar = 0;
       filtered.forEach(r => { totMasuk += r.masuk; totKeluar += r.keluar; });
 
-      document.getElementById('kpiMasuk').textContent = moneyNoZero(totMasuk);
-      document.getElementById('kpiKeluar').textContent = moneyNoZero(totKeluar);
-      document.getElementById('kpiSaldo').textContent = moneyNoZero(totMasuk - totKeluar);
-      document.getElementById('kpiCount').textContent = String(filtered.length);
+      setKpiText_('kpiMasuk', moneyNoZero(totMasuk));
+      setKpiText_('kpiKeluar', moneyNoZero(totKeluar));
+      setKpiText_('kpiSaldo', moneyNoZero(totMasuk - totKeluar));
+      setKpiText_('kpiCount', String(filtered.length));
 
       const tbody = document.getElementById('mutasiBody');
       if (!filtered.length) {
@@ -1206,6 +1270,13 @@
       rebuildDropdowns_();
       buildNav();
       syncNetBadge();
+      fitKpiFonts_();
+
+      window.addEventListener('resize', () => requestAnimationFrame(fitKpiFonts_));
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => requestAnimationFrame(fitKpiFonts_));
+        document.querySelectorAll('.kpi-grid, .kpi').forEach(node => ro.observe(node));
+      }
 
       const nomInput = document.getElementById('inpNominal');
       nomInput.addEventListener('blur', () => {

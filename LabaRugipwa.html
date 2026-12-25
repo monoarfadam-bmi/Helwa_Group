@@ -129,7 +129,7 @@
       border: 1px solid var(--helwa-border);
       background: #f8fbff;
       border-radius: 10px;
-      padding: clamp(7px, 1.8vw, 12px);
+      padding: clamp(6px, 1.5vw, 12px);
       min-width: 0;
       display: flex;
       flex-direction: column;
@@ -137,7 +137,7 @@
     }
 
     .kpi .k-label {
-      font-size: clamp(8.5px, 2.25vw, 11.5px);
+      font-size: clamp(8.5px, 2.2vw, 11.5px);
       color: var(--helwa-muted);
       font-weight: 600;
       line-height: 1.2;
@@ -147,15 +147,14 @@
     }
 
     .kpi .k-val {
-      font-size: clamp(9.5px, 2.85vw, 17px);
+      font-size: clamp(8px, 2.7vw, 17px);
       font-weight: 800;
       color: var(--helwa-blue-dark);
       margin-top: 4px;
       font-variant-numeric: tabular-nums;
       line-height: 1.2;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: -0.02em;
     }
 
     .table-wrap { width: 100%; overflow-x: auto; }
@@ -197,7 +196,7 @@
       .main-area { padding: 0; }
       .print-header { display: flex; justify-content: space-between; align-items: flex-end; }
       .card { box-shadow: none; border: none; padding: 0; }
-      .kpi .k-label, .kpi .k-val { white-space: normal; overflow: visible; text-overflow: clip; }
+      .kpi .k-label, .kpi .k-val { white-space: normal; overflow: visible; text-overflow: clip; letter-spacing: normal; }
     }
   </style>
 </head>
@@ -623,11 +622,33 @@
       if (curPic && pics.has(curPic)) picEl.value = curPic;
     }
 
+    function fitKpiFonts_() {
+      const vals = document.querySelectorAll('.kpi .k-val');
+      vals.forEach(el => {
+        const parent = el.parentElement;
+        if (!parent) return;
+
+        el.style.fontSize = '';
+        const computed = parseFloat(getComputedStyle(el).fontSize) || 16;
+        const minSize = 6.5;
+        let size = computed;
+
+        const maxWidth = parent.clientWidth - 2;
+        if (maxWidth <= 0) return;
+
+        while (el.scrollWidth > maxWidth && size > minSize) {
+          size -= 0.5;
+          el.style.fontSize = size + 'px';
+        }
+      });
+    }
+
     function setKpiText_(id, text) {
       const el = document.getElementById(id);
       if (!el) return;
       el.textContent = text;
       el.title = text;
+      requestAnimationFrame(fitKpiFonts_);
     }
 
     function renderLabaRugi_(res) {
@@ -813,6 +834,13 @@
       initLogos();
       initDefaultDates_();
       syncNetBadge();
+      fitKpiFonts_();
+
+      window.addEventListener('resize', () => requestAnimationFrame(fitKpiFonts_));
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => requestAnimationFrame(fitKpiFonts_));
+        document.querySelectorAll('.kpi-grid, .kpi').forEach(node => ro.observe(node));
+      }
 
       document.getElementById('btnLoad').addEventListener('click', loadLabaRugi);
       document.getElementById('btnPrint').addEventListener('click', () => window.print());

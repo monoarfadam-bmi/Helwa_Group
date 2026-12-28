@@ -1,4 +1,5 @@
-const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
+const PWA_OUTLET_ID = 'helwa';
+    const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
     const HOME_FALLBACK_URL = './index.html';
     const DASHBOARD_PWA_URL = './Dashboardpwa.html';
@@ -10,6 +11,10 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     let isRegistering = false;
     let syncedExecUrl = '';
 
+    function hasAppsScriptBridge_() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
     function extractExecBase_(rawUrl) {
       const re = /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i;
       const m = String(rawUrl || '').match(re);
@@ -17,8 +22,11 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     }
 
     function getSeedExecUrl_() {
-      const fromTemplate = extractExecBase_(APP_URL || '');
-      if (/^https?:\/\//i.test(fromTemplate)) return fromTemplate;
+      // Di mode PWA (luar Apps Script), abaikan scriptlet APP_URL yang belum ter-render
+      if (hasAppsScriptBridge_()) {
+        const fromTemplate = extractExecBase_(APP_URL || '');
+        if (/^https?:\/\//i.test(fromTemplate)) return fromTemplate;
+      }
       try {
         const savedExec = extractExecBase_(
           localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || ''
@@ -84,6 +92,10 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     async function syncConfigUrl_() {
       const candidate = getSeedExecUrl_();
       if (!/^https?:\/\//i.test(candidate)) return '';
+      if (navigator.onLine === false) {
+        syncedExecUrl = candidate;
+        return candidate;
+      }
       try {
         const cfg = await jsonpRequest_(candidate, { action: 'config' }, 6000);
         if (cfg && cfg.ok && /^https?:\/\//i.test(cfg.execUrl || '')) {
@@ -93,7 +105,7 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
             sessionStorage.setItem('helwa_exec_url', syncedExecUrl);
             localStorage.setItem(HELWA_CONFIG_CACHE_KEY, JSON.stringify({
               execUrl: syncedExecUrl,
-              outlet_id: cfg.outlet_id || 'helwa',
+              outlet_id: cfg.outlet_id || PWA_OUTLET_ID,
               syncedAt: Date.now()
             }));
           } catch (_) {}
@@ -102,10 +114,6 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
       } catch (_) {}
       syncedExecUrl = candidate;
       return candidate;
-    }
-
-    function hasAppsScriptBridge_() {
-      return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
     function callServer_(fnName, args, jsonpAction, jsonpParams) {
@@ -118,8 +126,11 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
         });
       }
       return (async function () {
+        if (navigator.onLine === false) {
+          throw new Error('Koneksi offline. Login & sinkronisasi server membutuhkan internet.');
+        }
         const execUrl = syncedExecUrl || await syncConfigUrl_();
-        if (!execUrl) throw new Error('Layanan Apps Script tidak tersedia di lingkungan ini.');
+        if (!execUrl) throw new Error('Endpoint Apps Script belum tersedia di PWA.');
         return jsonpRequest_(execUrl, Object.assign({ action: jsonpAction }, jsonpParams || {}), 12000);
       })();
     }
@@ -127,10 +138,11 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     function saveSession_(res, fallbackUsername) {
       const user = (res && res.user) ? res.user : {};
       const roleKey = normalizeRoleKey_(user.roleKey || user.role || res.role);
-      const outletId = user.outlet_id || res.outlet_id || getOutletParam_() || 'helwa';
+      const outletId = user.outlet_id || res.outlet_id || getOutletParam_() || PWA_OUTLET_ID;
       const username = user.username || fallbackUsername;
       const ttlMs = Number(res && res.expiresInMs) > 0 ? Number(res.expiresInMs) : (8 * 60 * 60 * 1000);
       const expiresAt = Number(res && res.expires_at) || (Date.now() + ttlMs);
+      const token = (res && res.token) || '';
 
       const userObj = {
         username: username,
@@ -149,7 +161,7 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
         username: username,
         role: roleKey,
         outlet_id: outletId,
-        token: (res && res.token) || '',
+        token: token,
         expires_at: expiresAt
       };
 
@@ -164,9 +176,9 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
         localStorage.setItem('helwa_role', roleKey);
         sessionStorage.setItem('helwa_outlet_id', outletId);
         localStorage.setItem('helwa_outlet_id', outletId);
-        if (res && res.token) {
-          sessionStorage.setItem('helwa_token', res.token);
-          localStorage.setItem('helwa_token', res.token);
+        if (token) {
+          sessionStorage.setItem('helwa_token', token);
+          localStorage.setItem('helwa_token', token);
         }
         if (res && Array.isArray(res.allowedPages)) {
           const serializedPages = JSON.stringify(res.allowedPages);
@@ -177,15 +189,25 @@ const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     }
 
     function redirectAfterLogin_(redirectUrl, token) {
+      const outletId = getOutletParam_() || PWA_OUTLET_ID;
+      const isSafePwaTarget =
+        redirectUrl &&
+        /^(\.\/|\/|https?:)/i.test(redirectUrl) &&
+        !/script\.google\.com/i.test(redirectUrl);
+
       let target = hasAppsScriptBridge_()
         ? (redirectUrl || window.location.href)
-        : (redirectUrl && /^(\.\/|\/|https?:)/i.test(redirectUrl) && !/script\.google\.com/i.test(redirectUrl)
-            ? redirectUrl
-            : DASHBOARD_PWA_URL);
-      if (token && !/[?&]token=/.test(target)) {
-        const sep = target.indexOf('?') === -1 ? '?' : '&';
-        target = `${target}${sep}token=${encodeURIComponent(token)}`;
+        : (isSafePwaTarget ? redirectUrl : DASHBOARD_PWA_URL);
+
+      const urlObj = (function () {
+        try { return new URL(target, window.location.href); } catch (_) { return null; }
+      })();
+      if (urlObj) {
+        if (token && !urlObj.searchParams.get('token')) urlObj.searchParams.set('token', token);
+        if (outletId && !urlObj.searchParams.get('outlet_id')) urlObj.searchParams.set('outlet_id', outletId);
+        target = hasAppsScriptBridge_() ? urlObj.toString() : (`./${urlObj.pathname.split('/').pop() || 'Dashboardpwa.html'}${urlObj.search}`);
       }
+
       try {
         if (window.top && window.top !== window.self) {
           window.top.location.href = target;

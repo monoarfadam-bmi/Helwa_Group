@@ -390,6 +390,8 @@
       apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
     });
 
+    const EXEC_URL_RE = /^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/exec(?:\?.*)?$/i;
+
     const PWA_BACKUP_FILES = Object.freeze([
       "index.html",
       "Loginpwa.html",
@@ -435,12 +437,25 @@
       }
     }
 
-    function persistExecUrl_() {
+    function getResolvedExecUrl_() {
       try {
+        const q = new URLSearchParams(window.location.search || "");
+        const fromQuery = (q.get("exec") || q.get("api") || "").trim();
+        if (EXEC_URL_RE.test(fromQuery)) return fromQuery;
         const saved = (localStorage.getItem("helwa_exec_url") || sessionStorage.getItem("helwa_exec_url") || "").trim();
-        const url = /^https?:\/\//i.test(saved) ? saved : PWA_CONFIG.apiEndpoint;
+        if (EXEC_URL_RE.test(saved)) return saved;
+      } catch (_) {}
+      return PWA_CONFIG.apiEndpoint;
+    }
+
+    function persistExecUrl_() {
+      const url = getResolvedExecUrl_();
+      try {
         localStorage.setItem("helwa_exec_url", url);
         sessionStorage.setItem("helwa_exec_url", url);
+        const outletId = getOutletId_();
+        sessionStorage.setItem("helwa_outlet_id", outletId);
+        localStorage.setItem("helwa_outlet_id", outletId);
       } catch (_) {}
     }
 
@@ -535,9 +550,13 @@
 
     function buildLoginUrl_() {
       const outletId = getOutletId_();
-      if (!outletId || outletId === PWA_CONFIG.outlet_id) return PWA_CONFIG.loginUrl;
-      const sep = PWA_CONFIG.loginUrl.indexOf("?") === -1 ? "?" : "&";
-      return `${PWA_CONFIG.loginUrl}${sep}outlet_id=${encodeURIComponent(outletId)}`;
+      const url = new URL(PWA_CONFIG.loginUrl, window.location.href);
+      if (outletId) url.searchParams.set("outlet_id", outletId);
+      const execUrl = getResolvedExecUrl_();
+      if (EXEC_URL_RE.test(execUrl) && execUrl !== PWA_CONFIG.apiEndpoint) {
+        url.searchParams.set("exec", execUrl);
+      }
+      return url.toString();
     }
 
     function enforceLoginGuard_() {
@@ -659,7 +678,7 @@
     }
 
     function lockAllInternalLinks_() {
-      document.addEventListener("click", (ev) => {
+      document.addEventListener("click", async (ev) => {
         if (ev.target.closest("[data-backup-btn]")) return;
         const anchor = ev.target.closest("a");
         if (!anchor) return;
@@ -668,6 +687,16 @@
         if (!isLoginLink && !readSession_()) {
           ev.preventDefault();
           window.location.assign(buildLoginUrl_());
+          return;
+        }
+        if (isLoginLink && navigator.onLine) {
+          try {
+            const probe = await fetch(anchor.href, { method: "HEAD", cache: "no-store" });
+            if (probe.status === 404) {
+              ev.preventDefault();
+              showToast_("Loginpwa.html belum tersedia (404). Cek deployment GitHub Pages.");
+            }
+          } catch (_) {}
         }
       });
     }
@@ -713,6 +742,11 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        if (q.get("logout") === "1") clearSession_();
+      } catch (_) {}
+
       persistExecUrl_();
       const storeName = getStoreName_();
       const desc = document.getElementById("portalDesc");

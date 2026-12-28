@@ -285,6 +285,8 @@
       color: #b91c1c;
       font-size: 13px;
       border: 1px solid #fecaca;
+      white-space: pre-line;
+      word-break: break-word;
     }
 
     .msg-error.is-info { background: #fffbeb; color: #92400e; border-color: #fde68a; }
@@ -457,9 +459,9 @@
 
     const ROLE_ALLOWED_PAGES = {
       admin: ["home", "dashboardpwa", "mutasipwa", "useraddpwa", "aruskaspwa", "labarugipwa", "neracapwa", "flow"],
-      spv: ["dashboardpwa","mutasipwa", "dashboardpwa", "aruskaspwa"],
-      staff: ["dashboardpwa","mutasipwa"],
-      cashier: ["dashboardpwa","mutasipwa"]
+      spv: ["dashboardpwa", "mutasipwa", "aruskaspwa"],
+      staff: ["dashboardpwa", "mutasipwa"],
+      cashier: ["dashboardpwa", "mutasipwa"]
     };
 
     const ROLE_DEFAULT_PAGE = {
@@ -486,6 +488,16 @@
     let deferredInstallPrompt = null;
     let waitingServiceWorker = null;
     let currentCaptcha = { a: 0, b: 0, expected: 0, challengeId: "" };
+
+    function getApiEndpoint_() {
+      try {
+        const saved = (localStorage.getItem("helwa_exec_url") || sessionStorage.getItem("helwa_exec_url") || "").trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/i.test(saved)) {
+          return saved;
+        }
+      } catch (_) {}
+      return PWA_LOGIN_CONFIG.apiEndpoint;
+    }
 
     function isAppsScriptHost() {
       return /script\.google\.com|script\.googleusercontent\.com/i.test(window.location.hostname || "");
@@ -627,18 +639,20 @@
     function resolveRedirectUrl(res, userObj) {
       const token = res && res.token ? String(res.token) : "";
       const roleKey = normalizeRoleKey(userObj && (userObj.roleKey || userObj.role));
-      const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "mutasipwa"));
+      const page = sanitizePageName(res && res.redirect ? res.redirect : (ROLE_DEFAULT_PAGE[roleKey] || "dashboardpwa"));
 
       if (!isAppsScriptHost()) {
         const file = PWA_PAGE_FILES[page] || "./Dashboardpwa.html";
-        return new URL(file, window.location.href).toString();
+        const target = new URL(file, window.location.href);
+        if (token) target.searchParams.set("token", token);
+        return target.toString();
       }
 
       const rawUrl = res && res.redirectUrl ? String(res.redirectUrl).trim() : "";
       if (/^https?:\/\//i.test(rawUrl)) {
         try {
           const parsed = new URL(rawUrl);
-          const apiOrigin = new URL(PWA_LOGIN_CONFIG.apiEndpoint).origin;
+          const apiOrigin = new URL(getApiEndpoint_()).origin;
           if (parsed.origin === window.location.origin || parsed.origin === apiOrigin) {
             if (token && !parsed.searchParams.has("token")) parsed.searchParams.set("token", token);
             return parsed.toString();
@@ -646,13 +660,14 @@
         } catch (_) {}
       }
 
-      const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
+      const url = new URL(getApiEndpoint_());
       url.searchParams.set("page", page === "dashboardpwa" ? "dashboard" : page);
       if (token) url.searchParams.set("token", token);
       return url.toString();
     }
 
     function callApiJsonp(action, params) {
+      const endpoint = getApiEndpoint_();
       return new Promise((resolve, reject) => {
         const cb = "__helwaAuthCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
         const script = document.createElement("script");
@@ -663,9 +678,12 @@
           try { delete window[cb]; } catch (_) { window[cb] = undefined; }
           if (script.parentNode) script.parentNode.removeChild(script);
         };
-        const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error("Koneksi ke server timeout.")); } }, PWA_LOGIN_CONFIG.requestTimeoutMs);
+        const timer = setTimeout(() => {
+          if (!done) { cleanup(); reject(new Error("JSONP timeout saat menghubungi server.")); }
+        }, PWA_LOGIN_CONFIG.requestTimeoutMs);
+
         window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
-        const url = new URL(PWA_LOGIN_CONFIG.apiEndpoint);
+        const url = new URL(endpoint);
         url.searchParams.set("action", action);
         url.searchParams.set("outlet_id", PWA_LOGIN_CONFIG.outlet_id);
         Object.entries(params || {}).forEach(([k, v]) => {
@@ -675,16 +693,20 @@
         url.searchParams.set("_ts", String(Date.now()));
         script.src = url.toString();
         script.async = true;
-        script.onerror = () => { if (!done) { cleanup(); reject(new Error("Gagal terhubung ke server.")); } };
+        script.onerror = () => {
+          if (!done) { cleanup(); reject(new Error("JSONP gagal memuat script (cek izin akses Web App: Anyone).")); }
+        };
         document.head.appendChild(script);
       });
     }
 
     async function callApi(action, payload) {
+      const endpoint = getApiEndpoint_();
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), PWA_LOGIN_CONFIG.requestTimeoutMs);
+      let postReason = "";
       try {
-        const res = await fetch(PWA_LOGIN_CONFIG.apiEndpoint, {
+        const res = await fetch(endpoint, {
           method: "POST",
           redirect: "follow",
           cache: "no-store",
@@ -692,9 +714,26 @@
           signal: ctrl.signal,
           body: JSON.stringify({ action, outlet_id: PWA_LOGIN_CONFIG.outlet_id, ...payload })
         });
-        return JSON.parse(await res.text());
-      } catch (_) {
-        return callApiJsonp(action, payload);
+        const text = await res.text();
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} dari server.`);
+        }
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          const snippet = text.replace(/\s+/g, " ").slice(0, 120);
+          throw new Error(`Respons server bukan JSON (${snippet || "kosong"}).`);
+        }
+      } catch (err) {
+        postReason = err && err.name === "AbortError"
+          ? "POST timeout"
+          : (err && err.message ? err.message : "POST gagal");
+        try {
+          return await callApiJsonp(action, payload);
+        } catch (jsonpErr) {
+          const jpReason = jsonpErr && jsonpErr.message ? jsonpErr.message : "JSONP gagal";
+          throw new Error(`Gagal terhubung ke server (${postReason} | ${jpReason}).`);
+        }
       } finally {
         clearTimeout(timer);
       }
@@ -720,6 +759,7 @@
         return;
       }
 
+      const endpoint = getApiEndpoint_();
       const rawUser = res.user || {};
       const roleKey = normalizeRoleKey(rawUser.roleKey || rawUser.role || res.role);
       const userObj = {
@@ -727,7 +767,7 @@
         name: rawUser.name || username,
         role: rawUser.role || res.role || "Staff",
         roleKey,
-        pic: rawUser.pic || "",
+        pic: rawUser.pic || rawUser.PIC || "",
         outlet_id: res.outlet_id || rawUser.outlet_id || PWA_LOGIN_CONFIG.outlet_id,
         redirect: res.redirect || rawUser.redirect || ""
       };
@@ -737,8 +777,8 @@
 
       try {
         localStorage.setItem(LAST_USER_KEY, userObj.username);
-        localStorage.setItem("helwa_exec_url", PWA_LOGIN_CONFIG.apiEndpoint);
-        sessionStorage.setItem("helwa_exec_url", PWA_LOGIN_CONFIG.apiEndpoint);
+        localStorage.setItem("helwa_exec_url", endpoint);
+        sessionStorage.setItem("helwa_exec_url", endpoint);
         sessionStorage.setItem("helwa_user", JSON.stringify(userObj));
         localStorage.setItem("helwa_user", JSON.stringify(userObj));
         sessionStorage.setItem("helwa_role", roleKey);

@@ -768,6 +768,10 @@
       return 'staff';
     }
 
+    function normalizePicKey_(v) {
+      return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
     function getToken_() {
       try {
         const t = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
@@ -790,6 +794,56 @@
         return raw ? JSON.parse(raw) : null;
       } catch (_) {
         return null;
+      }
+    }
+
+    function getPicFilterInfo_() {
+      const u = getSessionUser() || {};
+      const roleKey = normalizeRoleKey(u.roleKey || u.role);
+      const isAdmin = roleKey === 'admin';
+      const candidates = [u.pic, u.PIC, u.username, u.user, u.name, u.nama]
+        .map(normalizePicKey_)
+        .filter(Boolean);
+      const primaryPic = String(u.pic || u.PIC || u.username || u.name || u.nama || '').trim();
+      return {
+        isAdmin,
+        roleKey,
+        primaryPic,
+        picKeys: new Set(candidates)
+      };
+    }
+
+    function rowMatchesPic_(rawRow, picInfo) {
+      if (!picInfo || picInfo.isAdmin) return true;
+      if (!picInfo.picKeys || picInfo.picKeys.size === 0) return false;
+
+      if (rawRow && Array.isArray(rawRow.values)) {
+        const rowPic = normalizePicKey_(rawRow.values[12]);
+        return rowPic ? picInfo.picKeys.has(rowPic) : false;
+      }
+
+      const r = rawRow || {};
+      const rowPic = normalizePicKey_(r.PIC ?? r.pic ?? r.penanggung_jawab ?? r.user ?? '');
+      return rowPic ? picInfo.picKeys.has(rowPic) : false;
+    }
+
+    function filterRowsByUserPic_(rows) {
+      const picInfo = getPicFilterInfo_();
+      const list = Array.isArray(rows) ? rows : [];
+      if (picInfo.isAdmin) return list;
+      return list.filter(row => rowMatchesPic_(row, picInfo));
+    }
+
+    function updateScopeUi_() {
+      const picInfo = getPicFilterInfo_();
+      const sub = document.getElementById('dashboardSubtitle');
+      if (!sub) return;
+      if (picInfo.isAdmin) {
+        sub.textContent = 'Ringkasan mutasi rekening (Semua PIC — Akses Admin), kas masuk & keluar, kanal transaksi, dan aktivitas terbaru.';
+      } else if (picInfo.primaryPic) {
+        sub.textContent = `Ringkasan mutasi khusus PIC: ${picInfo.primaryPic} (sesuai login aktif).`;
+      } else {
+        sub.textContent = 'Ringkasan mutasi difilter berdasarkan PIC login aktif.';
       }
     }
 
@@ -884,10 +938,11 @@
       if (quick) quick.style.display = roleKey === 'admin' ? '' : 'none';
 
       const u = getSessionUser();
-      const uname = (u && u.username) ? u.username : (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
+      const uname = (u && (u.username || u.name || u.nama)) ? (u.username || u.name || u.nama) : (roleKey === 'admin' ? 'Admin' : roleKey.toUpperCase());
       document.getElementById('userName').textContent = uname;
       document.getElementById('userAvatar').textContent = String(uname).charAt(0).toUpperCase() || 'A';
       document.getElementById('userRole').textContent = (u && u.role) || roleKey.toUpperCase();
+      updateScopeUi_();
     }
 
     function toNum(v) {
@@ -976,6 +1031,7 @@
     }
 
     function computeAndRender(days, rows) {
+      const scopedRows = filterRowsByUserPic_(rows);
       const keys = [];
       const now = new Date();
       for (let i = days - 1; i >= 0; i--) {
@@ -989,7 +1045,7 @@
       const partyMap = {};
       let periodTotal = 0, periodOnline = 0, periodOffline = 0, pending = 0;
 
-      (rows || []).forEach(rawRow => {
+      scopedRows.forEach(rawRow => {
         const r = normalizeRow_(rawRow);
         const st = String(r.Status || 'Selesai').trim();
         const isCancel = st.toLowerCase() === 'cancel';
@@ -1011,7 +1067,7 @@
           catMap[cat].qty += 1;
           catMap[cat].rev += amt;
 
-          const party = String(r.CustomerName || r.PIC || 'Internal').trim();
+          const party = String(r.PIC || r.CustomerName || 'Internal').trim();
           if (!partyMap[party]) partyMap[party] = { name: party, cnt: 0, sum: 0 };
           partyMap[party].cnt += 1;
           partyMap[party].sum += amt;
@@ -1072,7 +1128,7 @@
         ? parties.map((p, i) => `<tr><td>${i + 1}</td><td>${esc(p.name)}</td><td class="num-col">${p.cnt}</td><td class="num-col">${money(p.sum)}</td></tr>`).join('')
         : '<tr><td colspan="4" class="loading">Tidak ada data pihak.</td></tr>';
 
-      const latest = (rows || []).slice(0, 15).map(normalizeRow_);
+      const latest = scopedRows.slice(0, 15).map(normalizeRow_);
       document.getElementById('detailTxBody').innerHTML = latest.length
         ? latest.map(r => {
             const st = String(r.Status || 'Selesai').trim();
@@ -1082,22 +1138,25 @@
             return `<tr>
               <td class="col-id">${esc(r.OrderID)}</td>
               <td>${esc(r.Date)}</td>
-              <td>${esc(r.CustomerName)}</td>
+              <td>${esc(r.PIC || r.CustomerName)}</td>
               <td><span class="badge-pill ${ch === 'Online' ? 'badge-online' : 'badge-offline'}">${ch}</span></td>
               <td>${esc(r.Item)}</td>
               <td><span class="badge-pill ${isCancel ? 'badge-cancel' : 'badge-status'}">${esc(st)}</span></td>
               <td class="num-col">${money(amt)}</td>
             </tr>`;
           }).join('')
-        : '<tr><td colspan="7" class="loading">Belum ada transaksi.</td></tr>';
+        : '<tr><td colspan="7" class="loading">Belum ada transaksi untuk PIC ini.</td></tr>';
     }
 
     function renderSummary_(res) {
       if (!res || res.ok === false) return;
+      const picInfo = getPicFilterInfo_();
       if (res.productCount !== undefined) document.getElementById('productCount').textContent = String(res.productCount);
       if (res.lowStockCount !== undefined) document.getElementById('lowStockCount').textContent = String(res.lowStockCount);
-      document.getElementById('latestBody').innerHTML = (Array.isArray(res.latestItems) && res.latestItems.length)
-        ? res.latestItems.map(it => `<tr><td>${esc(it.name || it.nama || '-')}</td><td>${esc(it.code || it.kode || '-')}</td><td>${esc(it.category || it.kategori || '-')}</td><td class="num-col">${money(it.price ?? it.nominal ?? 0)}</td></tr>`).join('')
+      const rawItems = Array.isArray(res.latestItems) ? res.latestItems : [];
+      const items = picInfo.isAdmin ? rawItems : rawItems.filter(it => rowMatchesPic_(it, picInfo));
+      document.getElementById('latestBody').innerHTML = items.length
+        ? items.map(it => `<tr><td>${esc(it.name || it.nama || '-')}</td><td>${esc(it.code || it.kode || '-')}</td><td>${esc(it.category || it.kategori || '-')}</td><td class="num-col">${money(it.price ?? it.nominal ?? 0)}</td></tr>`).join('')
         : '<tr><td colspan="4" class="loading">Tidak ada data ringkasan pos.</td></tr>';
     }
 
@@ -1109,10 +1168,12 @@
     }
 
     async function fetchMutasiWithFallback_(token) {
+      const picInfo = getPicFilterInfo_();
+      const payloadBase = picInfo.isAdmin ? {} : { pic: picInfo.primaryPic };
       let lastErr = null;
       for (const sheetName of SHEET_CANDIDATES) {
         try {
-          const res = await apiCall_('getMutasiData', { sheet: sheetName }, token);
+          const res = await apiCall_('getMutasiData', Object.assign({ sheet: sheetName }, payloadBase), token);
           const rows = Array.isArray(res) ? res : (res?.rows || res?.data || res?.items || []);
           if (res && res.ok === false) {
             lastErr = new Error(res.message || `Gagal memuat sheet ${sheetName}`);
@@ -1134,25 +1195,25 @@
       document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data mutasi...';
 
       if (token) {
-        apiCall_('getSessionInfo', {}, token)
-          .then(res => {
-            if (res && res.ok && res.user) {
-              try {
-                sessionStorage.setItem('helwa_user', JSON.stringify(res.user));
-                localStorage.setItem('helwa_user', JSON.stringify(res.user));
-              } catch (_) {}
-              buildNav();
-            }
-          })
-          .catch(() => {});
+        try {
+          const ses = await apiCall_('getSessionInfo', {}, token);
+          if (ses && ses.ok && ses.user) {
+            sessionStorage.setItem('helwa_user', JSON.stringify(ses.user));
+            localStorage.setItem('helwa_user', JSON.stringify(ses.user));
+            buildNav();
+          }
+        } catch (_) {}
       }
+
+      const picInfo = getPicFilterInfo_();
 
       try {
         const { sheetName, rows } = await fetchMutasiWithFallback_(token);
         cachedRows = rows;
         try { localStorage.setItem(`${MUTASI_CACHE_PREFIX}${OUTLET_ID}_${sheetName}`, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
         computeAndRender(selectedDays, rows);
-        document.getElementById('lastSyncLabel').textContent = `Sinkron (${sheetName}): ` + new Date().toLocaleTimeString('id-ID');
+        const scopeTag = picInfo.isAdmin ? 'Semua PIC' : `PIC: ${picInfo.primaryPic || '-'}`;
+        document.getElementById('lastSyncLabel').textContent = `Sinkron (${sheetName} • ${scopeTag}): ` + new Date().toLocaleTimeString('id-ID');
         if (notify) showToast('Dashboard diperbarui.');
       } catch (err) {
         let usedCache = false;
@@ -1171,7 +1232,8 @@
         document.getElementById('lastSyncLabel').textContent = usedCache ? 'Cache Offline' : 'Gagal sinkron';
       }
 
-      apiCall_('getDashboardSummary', {}, token)
+      const summaryPayload = picInfo.isAdmin ? {} : { pic: picInfo.primaryPic };
+      apiCall_('getDashboardSummary', summaryPayload, token)
         .then(res => {
           if (!res || res.ok === false) return;
           try { localStorage.setItem(SUMMARY_CACHE_KEY, JSON.stringify({ ts: Date.now(), res })); } catch (_) {}

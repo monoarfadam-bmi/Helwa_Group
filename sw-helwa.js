@@ -1,5 +1,5 @@
-/* sw-helwa.js — Template aman untuk PWA POS + GAS bypass */
-const CACHE_NAME = 'pos-helwa-v28';
+/* sw-helwa.js — Service Worker aman untuk PWA POS Helwa Group + GAS bypass */
+const CACHE_NAME = 'pos-helwa-v33';
 const OFFLINE_FALLBACK_URL = './index.html';
 
 const PRECACHE_ASSETS = [
@@ -16,7 +16,6 @@ const PRECACHE_ASSETS = [
   './BrandLogopwa.html'
 ];
 
-// Bypass endpoint Google Apps Script dan request non-GET
 function isGasRequest(url) {
   return (
     url.hostname === 'script.google.com' ||
@@ -35,27 +34,26 @@ self.addEventListener('install', (event) => {
           try {
             const req = new Request(asset, { cache: 'reload' });
             const res = await fetch(req);
-            if (res.ok) {
-              await cache.put(asset, res);
+            if (res && res.ok) {
+              await cache.put(req, res.clone());
             }
-          } catch (err) {
-            console.warn('[SW] Gagal pre-cache:', asset, err);
+          } catch (_) {
+            // Abaikan asset yang gagal saat install agar SW tetap terpasang
           }
         })
       );
-      await self.skipWaiting();
     })()
   );
 });
 
-// 2. ACTIVATE: Hapus cache lama yang tidak cocok dengan CACHE_NAME aktif
+// 2. ACTIVATE: Hapus cache versi lama & ambil alih klien
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((key) => key !== CACHE_NAME)
+          .filter((key) => key.startsWith('pos-helwa-') && key !== CACHE_NAME)
           .map((key) => caches.delete(key))
       );
       await self.clients.claim();
@@ -63,65 +61,60 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// 3. FETCH: Bypass GAS & POST, Network-First untuk HTML, Cache-First untuk aset lokal
-self.addEventListener('fetch', (event) => {
-  const { request } = event;
-  const url = new URL(request.url);
+// 3. MESSAGE: Dukungan update instan dari UI (tombol Muat Ulang / Update PWA)
+self.addEventListener('message', (event) => {
+  if (event && event.data && event.data.type === 'SKIP_WAITING') {
+    self.skipWaiting();
+  }
+});
 
-  // Jangan pernah intercept POST/PUT/DELETE atau endpoint GAS
-  if (request.method !== 'GET' || isGasRequest(url)) {
+// 4. FETCH: Bypass GAS & non-GET; Network-first untuk HTML; Cache-first + SWR untuk aset
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin || isGasRequest(url)) {
     return;
   }
 
-  // Navigasi halaman (HTML): Network-First -> Cache -> Fallback Offline
-  if (request.mode === 'navigate') {
+  const isHtmlNavigation =
+    req.mode === 'navigate' ||
+    (req.headers.get('accept') || '').includes('text/html');
+
+  if (isHtmlNavigation) {
     event.respondWith(
       (async () => {
         try {
-          const networkRes = await fetch(request);
-          if (networkRes && networkRes.ok) {
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok) {
             const cache = await caches.open(CACHE_NAME);
-            cache.put(request, networkRes.clone());
+            cache.put(req, fresh.clone());
           }
-          return networkRes;
-        } catch (err) {
-          const cachedPage = await caches.match(request);
-          if (cachedPage) return cachedPage;
-
-          const fallback = await caches.match(OFFLINE_FALLBACK_URL);
-          return fallback || new Response('Offline — halaman belum tersedia di cache.', {
-            status: 503,
-            headers: { 'Content-Type': 'text/plain; charset=utf-8' }
-          });
+          return fresh;
+        } catch (_) {
+          const cached = await caches.match(req);
+          return cached || (await caches.match(OFFLINE_FALLBACK_URL));
         }
       })()
     );
     return;
   }
 
-  // Aset statis same-origin: Cache-First dengan update latar belakang
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      (async () => {
-        const cache = await caches.open(CACHE_NAME);
-        const cachedRes = await cache.match(request);
+  event.respondWith(
+    (async () => {
+      const cached = await caches.match(req);
+      const networkFetch = fetch(req)
+        .then(async (fresh) => {
+          if (fresh && fresh.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            cache.put(req, fresh.clone());
+          }
+          return fresh;
+        })
+        .catch(() => null);
 
-        const networkFetch = fetch(request)
-          .then((networkRes) => {
-            if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
-              cache.put(request, networkRes.clone());
-            }
-            return networkRes;
-          })
-          .catch(() => null);
-
-        if (cachedRes) {
-          return cachedRes;
-        }
-
-        const freshRes = await networkFetch;
-        return freshRes || new Response('', { status: 504, statusText: 'Gateway Timeout' });
-      })()
-    );
-  }
+      return cached || (await networkFetch) || Response.error();
+    })()
+  );
 });

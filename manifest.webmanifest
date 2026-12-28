@@ -3,13 +3,18 @@
   "name": "Helwa Finance & POS",
   "short_name": "Helwa POS",
   "description": "Aplikasi PWA Finance, Kas & POS Helwa Group dengan isolasi data outlet_id helwa.",
-  "start_url": "./index.html",
+  "start_url": "./index.html?outlet_id=helwa",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "window-controls-overlay"],
   "orientation": "portrait-primary",
   "background_color": "#062b63",
   "theme_color": "#0b4fa2",
   "lang": "id",
+  "dir": "ltr",
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
   "icons": [
     {
       "src": "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w192",
@@ -21,7 +26,25 @@
       "src": "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w512",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Portal Helwa",
+      "short_name": "Portal",
+      "url": "./index.html?outlet_id=helwa"
+    },
+    {
+      "name": "Login",
+      "short_name": "Login",
+      "url": "./Loginpwa.html?outlet_id=helwa"
     }
   ]
 }

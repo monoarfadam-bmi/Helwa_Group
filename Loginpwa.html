@@ -221,7 +221,7 @@
           <h2 class="login-title">Masuk ke Sistem</h2>
           <p class="login-subtitle">Gunakan akun resmi yang terdaftar.</p>
         </div>
-        <a class="card-home-link" id="linkHomeAppsScript" href="./index.html" onclick="goHomeAppsScript(event)">⌂ Home</a>
+        <a class="card-home-link" id="linkHomeAppsScript" href="./index.html?outlet_id=helwa" onclick="goHomeAppsScript(event)">⌂ Home</a>
       </div>
 
       <div class="net-badge" id="netBadge" role="status">
@@ -369,15 +369,17 @@
   <script>
     const PWA_OUTLET_ID = 'helwa';
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
-    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
+    const API_EXEC_FALLBACK = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
     const HOME_FALLBACK_URL = './index.html';
     const DASHBOARD_PWA_URL = './Dashboardpwa.html';
     const BRAND_LOGO_PWA_URL = './BrandLogopwa.html';
+    const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
+    const POS_SESSION_KEY = 'helwa_pos_session_v1';
 
     let isLoggingIn = false;
     let isResetting = false;
     let isRegistering = false;
-    let resolvedExecUrl = '';
+    let syncedExecUrl = '';
 
     function hasAppsScriptBridge_() {
       return typeof google !== 'undefined' && google.script && google.script.run;
@@ -490,105 +492,120 @@
       return (m && m[1]) ? m[1] : String(rawUrl || '').trim();
     }
 
-    function getSeedExecUrl_() {
-      if (hasAppsScriptBridge_()) {
-        const fromTemplate = extractExecBase_(APP_URL || '');
-        if (/^https?:\/\//i.test(fromTemplate)) return fromTemplate;
-      }
+    function getCachedExecUrl_() {
       try {
-        const savedExec = extractExecBase_(
-          localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || ''
-        );
-        if (/^https?:\/\//i.test(savedExec)) return savedExec;
+        const raw = localStorage.getItem(HELWA_CONFIG_CACHE_KEY);
+        if (!raw) return '';
+        const parsed = JSON.parse(raw);
+        if (parsed && /^https?:\/\//i.test(parsed.execUrl || '')) {
+          return extractExecBase_(parsed.execUrl);
+        }
       } catch (_) {}
-      return DEFAULT_EXEC_URL;
+      return '';
+    }
+
+    function resolveExecUrl_() {
+      const candidates = [
+        syncedExecUrl,
+        hasAppsScriptBridge_() ? APP_URL : '',
+        getCachedExecUrl_(),
+        API_EXEC_FALLBACK
+      ];
+      for (let i = 0; i < candidates.length; i++) {
+        const base = extractExecBase_(candidates[i]);
+        if (/^https?:\/\//i.test(base)) return base;
+      }
+      return '';
     }
 
     function getHomeUrl_() {
+      const outletId = getOutletParam_() || PWA_OUTLET_ID;
       if (!hasAppsScriptBridge_()) {
-        const outletId = getOutletParam_();
-        return outletId && outletId !== PWA_OUTLET_ID
-          ? `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`
-          : HOME_FALLBACK_URL;
+        return `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`;
       }
-      const base = extractExecBase_(resolvedExecUrl || APP_URL || window.location.href || document.referrer || '');
-      if (!base) return HOME_FALLBACK_URL;
+      const base = resolveExecUrl_();
+      if (!base) return `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`;
       const tok = getToken_();
       const sep = base.indexOf('?') === -1 ? '?' : '&';
       return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
     }
 
-    function parseServerText_(text) {
-      const raw = String(text || '').trim();
-      if (!raw) return {};
-      const out = {};
-      raw.split(/\r?\n|&/).forEach(function (line) {
-        const idx = line.indexOf('=');
-        if (idx === -1) return;
-        const k = decodeURIComponent(line.slice(0, idx)).trim();
-        const v = decodeURIComponent(line.slice(idx + 1)).trim();
-        if (k) out[k] = v;
-      });
-      return out;
-    }
-
-    function postFormToAppsScript_(endpoint, fields, timeoutMs) {
+    async function fetchRequest_(baseUrl, params, timeoutMs) {
       timeoutMs = timeoutMs || 12000;
       const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
-      const body = new URLSearchParams();
-      Object.keys(fields || {}).forEach(function (k) {
-        const val = fields[k];
-        if (val !== undefined && val !== null) body.set(k, String(val));
-      });
+      const timer = setTimeout(function () {
+        if (controller) controller.abort();
+      }, timeoutMs);
 
-      return fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=utf-8' },
-        body: body.toString(),
-        redirect: 'follow',
-        signal: controller ? controller.signal : undefined
-      })
-        .then(function (resp) {
-          if (!resp.ok) {
-            throw new Error('HTTP ' + resp.status + ' saat menghubungi server.');
-          }
-          return resp.text();
-        })
-        .then(function (text) {
-          const data = parseServerText_(text);
-          if (data.error) throw new Error(data.error);
-          return data;
-        })
-        .finally(function () {
-          if (timer) clearTimeout(timer);
+      try {
+        const query = Object.assign({}, params || {}, { _t: Date.now() });
+        const qs = Object.keys(query)
+          .filter(function (k) { return query[k] !== undefined && query[k] !== null && query[k] !== ''; })
+          .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(String(query[k])); })
+          .join('&');
+
+        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+        const url = baseUrl + sep + qs;
+
+        const resp = await fetch(url, {
+          method: 'GET',
+          credentials: 'omit',
+          redirect: 'follow',
+          signal: controller ? controller.signal : undefined
         });
+        if (!resp.ok) {
+          throw new Error('HTTP ' + resp.status + ' saat menghubungi server.');
+        }
+        const text = await resp.text();
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          throw new Error('Respons server bukan JSON yang valid.');
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error('Timeout fetch (' + timeoutMs + 'ms).');
+        }
+        throw err;
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
-    function callServer_(fnName, args, formFields) {
-      const params = Array.isArray(args) ? args : [args];
-      if (hasAppsScriptBridge_()) {
-        return new Promise(function (resolve, reject) {
-          const runner = google.script.run
-            .withSuccessHandler(resolve)
-            .withFailureHandler(function (err) {
-              reject(new Error((err && err.message) || 'Gagal memanggil server Apps Script.'));
-            });
-          runner[fnName].apply(runner, params);
-        });
-      }
-
+    async function syncConfigUrl_() {
+      const candidate = resolveExecUrl_();
+      if (!/^https?:\/\//i.test(candidate)) return '';
       if (navigator.onLine === false) {
-        return Promise.reject(new Error('Koneksi offline. Login & pendaftaran memerlukan internet.'));
+        syncedExecUrl = candidate;
+        return candidate;
       }
+      try {
+        const cfg = await fetchRequest_(candidate, { action: 'config' }, 6000);
+        if (cfg && cfg.ok && /^https?:\/\//i.test(cfg.execUrl || '')) {
+          syncedExecUrl = extractExecBase_(cfg.execUrl);
+          try {
+            localStorage.setItem(HELWA_CONFIG_CACHE_KEY, JSON.stringify({
+              execUrl: syncedExecUrl,
+              outlet_id: cfg.outlet_id || PWA_OUTLET_ID,
+              syncedAt: Date.now()
+            }));
+          } catch (_) {}
+          return syncedExecUrl;
+        }
+      } catch (_) {}
+      syncedExecUrl = candidate;
+      return candidate;
+    }
 
-      const endpoint = resolvedExecUrl || getSeedExecUrl_();
-      if (!endpoint) {
-        return Promise.reject(new Error('Endpoint Apps Script belum tersedia di PWA.'));
+    async function callServer_(fetchAction, fetchParams) {
+      if (navigator.onLine === false) {
+        throw new Error('Koneksi offline. Login & pendaftaran memerlukan internet.');
       }
-      resolvedExecUrl = endpoint;
-
-      return postFormToAppsScript_(endpoint, Object.assign({ action: fnName }, formFields || {}));
+      const execUrl = await syncConfigUrl_();
+      if (!execUrl) {
+        throw new Error('URL endpoint fetch belum tersedia. Periksa konfigurasi API_EXEC_FALLBACK.');
+      }
+      return await fetchRequest_(execUrl, Object.assign({ action: fetchAction }, fetchParams || {}), 12000);
     }
 
     function goHomeAppsScript(e) {
@@ -642,34 +659,55 @@
       }
     }
 
-    function isOkFlag_(val) {
-      return val === true || String(val || '').toLowerCase() === 'true' || String(val || '') === '1';
-    }
-
     function saveSession_(res, fallbackUsername) {
-      const roleKey = normalizeRoleKey_(res && (res.roleKey || res.role));
-      const outletId = (res && res.outlet_id) || getOutletParam_() || PWA_OUTLET_ID;
-      const username = (res && res.username) || fallbackUsername;
+      const user = (res && res.user) ? res.user : {};
+      const roleKey = normalizeRoleKey_(user.roleKey || user.role || res.role);
+      const outletId = user.outlet_id || res.outlet_id || getOutletParam_() || PWA_OUTLET_ID;
+      const username = user.username || fallbackUsername;
       const ttlMs = Number(res && res.expiresInMs) > 0 ? Number(res.expiresInMs) : (8 * 60 * 60 * 1000);
       const expiresAt = Number(res && res.expires_at) || (Date.now() + ttlMs);
       const token = (res && res.token) || '';
 
+      const userObj = {
+        username: username,
+        name: user.name || username,
+        role: user.role || roleKey,
+        roleKey: roleKey,
+        pic: user.pic || '',
+        allowedPics: Array.isArray(user.allowedPics) ? user.allowedPics : (user.pic ? [user.pic] : []),
+        whatsapp: normalizeWaNumber_(user.whatsapp || user.wa || ''),
+        outlet_id: outletId,
+        redirect: user.redirect || ''
+      };
+
+      const posSession = {
+        cashier: username,
+        username: username,
+        role: roleKey,
+        outlet_id: outletId,
+        token: token,
+        expires_at: expiresAt
+      };
+
       try {
-        sessionStorage.setItem('helwa_username', username);
-        localStorage.setItem('helwa_username', username);
+        const serializedUser = JSON.stringify(userObj);
+        const serializedPos = JSON.stringify(posSession);
+        sessionStorage.setItem('helwa_user', serializedUser);
+        localStorage.setItem('helwa_user', serializedUser);
+        sessionStorage.setItem(POS_SESSION_KEY, serializedPos);
+        localStorage.setItem(POS_SESSION_KEY, serializedPos);
         sessionStorage.setItem('helwa_role', roleKey);
         localStorage.setItem('helwa_role', roleKey);
         sessionStorage.setItem('helwa_outlet_id', outletId);
         localStorage.setItem('helwa_outlet_id', outletId);
-        sessionStorage.setItem('helwa_pos_cashier', username);
-        localStorage.setItem('helwa_pos_cashier', username);
-        sessionStorage.setItem('helwa_pos_expires_at', String(expiresAt));
-        localStorage.setItem('helwa_pos_expires_at', String(expiresAt));
         if (token) {
           sessionStorage.setItem('helwa_token', token);
           localStorage.setItem('helwa_token', token);
-          sessionStorage.setItem('helwa_pos_token', token);
-          localStorage.setItem('helwa_pos_token', token);
+        }
+        if (res && Array.isArray(res.allowedPages)) {
+          const serializedPages = JSON.stringify(res.allowedPages);
+          sessionStorage.setItem('helwa_allowed_pages', serializedPages);
+          localStorage.setItem('helwa_allowed_pages', serializedPages);
         }
       } catch (e) {}
     }
@@ -790,12 +828,14 @@
     window.addEventListener('offline', updateNetworkState_);
 
     window.addEventListener('DOMContentLoaded', function () {
-      resolvedExecUrl = getSeedExecUrl_();
       updateNetworkState_();
       registerPwaServiceWorker_();
       mountPwaLogoFallback_();
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
+      syncConfigUrl_().then(function () {
+        if (linkHome) linkHome.href = getHomeUrl_();
+      });
     });
 
     async function handleRegisterSubmit(e) {
@@ -835,7 +875,7 @@
       setModalMsg('regErrorBox', 'regOkBox', '', false);
 
       try {
-        const fields = {
+        const payload = {
           nama: nama,
           email: email,
           whatsapp: whatsapp,
@@ -845,12 +885,12 @@
           password: password,
           outlet_id: outletId
         };
-        const res = await callServer_('requestAccessUser', [fields], fields);
+        const res = await callServer_('register', payload);
         isRegistering = false;
         delete btn.dataset.busy;
         btn.disabled = false;
         btn.textContent = 'Kirim Pengajuan';
-        if (!res || !isOkFlag_(res.ok)) {
+        if (!res || !res.ok) {
           setModalMsg('regErrorBox', 'regOkBox', (res && res.message) || 'Pengajuan gagal dikirim.', true);
           return;
         }
@@ -894,28 +934,25 @@
       setModalMsg('resetErrorBox', 'resetOkBox', '', false);
 
       try {
-        const loginFields = { username: adminUser, password: adminPass, outlet_id: outletId };
-        const loginRes = await callServer_('verifyLogin', [loginFields], loginFields);
-        if (!loginRes || !isOkFlag_(loginRes.ok) || !loginRes.token) {
+        const loginRes = await callServer_('login', {
+          username: adminUser,
+          password: adminPass,
+          outlet_id: outletId
+        });
+        if (!loginRes || !loginRes.ok || !loginRes.token) {
           throw new Error((loginRes && loginRes.message) || 'Verifikasi Admin gagal.');
         }
-        const roleKey = normalizeRoleKey_(loginRes.roleKey || loginRes.role);
+        const roleKey = normalizeRoleKey_(loginRes.user && (loginRes.user.roleKey || loginRes.user.role));
         if (roleKey !== 'admin') {
           throw new Error('Hanya akun Admin yang dapat mereset password.');
         }
 
-        const resetFields = {
-          username: targetUser,
-          password: newPass,
+        const resetRes = await callServer_('updateuserbyadmin', {
+          payload: JSON.stringify({ user: { username: targetUser, password: newPass } }),
           token: loginRes.token,
           outlet_id: outletId
-        };
-        const resetRes = await callServer_(
-          'updateUserByAdmin',
-          [targetUser, newPass, loginRes.token],
-          resetFields
-        );
-        if (!resetRes || !isOkFlag_(resetRes.ok)) {
+        });
+        if (!resetRes || !resetRes.ok) {
           throw new Error((resetRes && resetRes.message) || 'Gagal mereset password.');
         }
 
@@ -945,7 +982,7 @@
       const err = document.getElementById('errorBox');
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value;
-      const outletId = getOutletParam_();
+      const outletId = getOutletParam_() || PWA_OUTLET_ID;
 
       err.style.display = 'none';
       document.getElementById('infoBox').style.display = 'none';
@@ -960,12 +997,11 @@
       btn.disabled = true;
       btn.textContent = 'Memproses...';
 
-      const fields = { username: username, password: password };
-      if (outletId) fields.outlet_id = outletId;
+      const payload = { username: username, password: password, outlet_id: outletId };
 
       try {
-        const res = await callServer_('verifyLogin', [fields], fields);
-        if (res && isOkFlag_(res.ok)) {
+        const res = await callServer_('login', payload);
+        if (res && res.ok) {
           saveSession_(res, username);
           redirectAfterLogin_(res.redirectUrl, res.token);
         } else {

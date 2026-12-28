@@ -379,7 +379,7 @@
     let isLoggingIn = false;
     let isResetting = false;
     let isRegistering = false;
-    let syncedExecUrl = '';
+    let resolvedExecUrl = '';
 
     function hasAppsScriptBridge_() {
       return typeof google !== 'undefined' && google.script && google.script.run;
@@ -519,104 +519,75 @@
           ? `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`
           : HOME_FALLBACK_URL;
       }
-      const base = extractExecBase_(syncedExecUrl || APP_URL || window.location.href || document.referrer || '');
+      const base = extractExecBase_(resolvedExecUrl || APP_URL || window.location.href || document.referrer || '');
       if (!base) return HOME_FALLBACK_URL;
       const tok = getToken_();
       const sep = base.indexOf('?') === -1 ? '?' : '&';
       return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
     }
 
-    function jsonpRequest_(baseUrl, params, timeoutMs) {
+    function postToAppsScript_(endpoint, payload, timeoutMs) {
       timeoutMs = timeoutMs || 12000;
-      return new Promise(function (resolve, reject) {
-        const cbName = 'helwaCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
-        const script = document.createElement('script');
-        let settled = false;
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
 
-        function cleanup() {
-          clearTimeout(timer);
-          if (script.parentNode) script.parentNode.removeChild(script);
-          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-        }
-
-        const timer = setTimeout(function () {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Timeout JSONP (' + timeoutMs + 'ms).'));
-        }, timeoutMs);
-
-        window[cbName] = function (data) {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve(data);
-        };
-
-        script.onerror = function () {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          reject(new Error('Gagal memuat skrip JSONP.'));
-        };
-
-        const query = Object.assign({}, params || {}, { callback: cbName, _t: Date.now() });
-        const qs = Object.keys(query)
-          .filter(function (k) { return query[k] !== undefined && query[k] !== null && query[k] !== ''; })
-          .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(String(query[k])); })
-          .join('&');
-
-        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
-        script.src = baseUrl + sep + qs;
-        script.async = true;
-        document.head.appendChild(script);
-      });
-    }
-
-    async function syncConfigUrl_() {
-      const candidate = getSeedExecUrl_();
-      if (!/^https?:\/\//i.test(candidate)) return '';
-      if (navigator.onLine === false) {
-        syncedExecUrl = candidate;
-        return candidate;
-      }
-      try {
-        const cfg = await jsonpRequest_(candidate, { action: 'config' }, 6000);
-        if (cfg && cfg.ok && /^https?:\/\//i.test(cfg.execUrl || '')) {
-          syncedExecUrl = extractExecBase_(cfg.execUrl);
+      return fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload || {}),
+        redirect: 'follow',
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function (resp) {
+          if (!resp.ok) {
+            throw new Error('HTTP ' + resp.status + ' saat menghubungi server.');
+          }
+          return resp.text();
+        })
+        .then(function (text) {
+          let data;
           try {
-            localStorage.setItem('helwa_exec_url', syncedExecUrl);
-            sessionStorage.setItem('helwa_exec_url', syncedExecUrl);
-            localStorage.setItem(HELWA_CONFIG_CACHE_KEY, JSON.stringify({
-              execUrl: syncedExecUrl,
-              outlet_id: cfg.outlet_id || PWA_OUTLET_ID,
-              syncedAt: Date.now()
-            }));
-          } catch (_) {}
-          return syncedExecUrl;
-        }
-      } catch (_) {}
-      syncedExecUrl = candidate;
-      return candidate;
+            data = JSON.parse(text);
+          } catch (_) {
+            throw new Error('Respons server bukan JSON valid (cek izin akses Web App).');
+          }
+          if (data && data.error) {
+            throw new Error(data.error);
+          }
+          return data;
+        })
+        .finally(function () {
+          if (timer) clearTimeout(timer);
+        });
     }
 
-    function callServer_(fnName, args, jsonpAction, jsonpParams) {
+    function callServer_(fnName, args) {
+      const params = Array.isArray(args) ? args : [args];
       if (hasAppsScriptBridge_()) {
         return new Promise(function (resolve, reject) {
           const runner = google.script.run
             .withSuccessHandler(resolve)
-            .withFailureHandler(reject);
-          runner[fnName].apply(runner, args || []);
+            .withFailureHandler(function (err) {
+              reject(new Error((err && err.message) || 'Gagal memanggil server Apps Script.'));
+            });
+          runner[fnName].apply(runner, params);
         });
       }
-      return (async function () {
-        if (navigator.onLine === false) {
-          throw new Error('Koneksi offline. Login & sinkronisasi server membutuhkan internet.');
-        }
-        const execUrl = syncedExecUrl || await syncConfigUrl_();
-        if (!execUrl) throw new Error('Endpoint Apps Script belum tersedia di PWA.');
-        return jsonpRequest_(execUrl, Object.assign({ action: jsonpAction }, jsonpParams || {}), 12000);
-      })();
+
+      if (navigator.onLine === false) {
+        return Promise.reject(new Error('Koneksi offline. Login & pendaftaran memerlukan internet.'));
+      }
+
+      const endpoint = resolvedExecUrl || getSeedExecUrl_();
+      if (!endpoint) {
+        return Promise.reject(new Error('Endpoint Apps Script belum tersedia di PWA.'));
+      }
+      resolvedExecUrl = endpoint;
+
+      return postToAppsScript_(endpoint, {
+        action: fnName,
+        args: params
+      });
     }
 
     function goHomeAppsScript(e) {
@@ -837,16 +808,12 @@
     window.addEventListener('offline', updateNetworkState_);
 
     window.addEventListener('DOMContentLoaded', function () {
+      resolvedExecUrl = getSeedExecUrl_();
       updateNetworkState_();
       registerPwaServiceWorker_();
       mountPwaLogoFallback_();
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
-      if (!hasAppsScriptBridge_()) {
-        syncConfigUrl_().then(function () {
-          if (linkHome) linkHome.href = getHomeUrl_();
-        });
-      }
     });
 
     async function handleRegisterSubmit(e) {
@@ -896,7 +863,7 @@
           password: password,
           outlet_id: outletId
         };
-        const res = await callServer_('requestAccessUser', [payload], 'register', payload);
+        const res = await callServer_('requestAccessUser', [payload]);
         isRegistering = false;
         delete btn.dataset.busy;
         btn.disabled = false;
@@ -946,7 +913,7 @@
 
       try {
         const loginPayload = { username: adminUser, password: adminPass, outlet_id: outletId };
-        const loginRes = await callServer_('verifyLogin', [loginPayload], 'login', loginPayload);
+        const loginRes = await callServer_('verifyLogin', [loginPayload]);
         if (!loginRes || !loginRes.ok || !loginRes.token) {
           throw new Error((loginRes && loginRes.message) || 'Verifikasi Admin gagal.');
         }
@@ -955,12 +922,10 @@
           throw new Error('Hanya akun Admin yang dapat mereset password.');
         }
 
-        const resetRes = await callServer_(
-          'updateUserByAdmin',
-          [{ username: targetUser, password: newPass }, loginRes.token],
-          'updateuserbyadmin',
-          { payload: JSON.stringify({ user: { username: targetUser, password: newPass } }), token: loginRes.token }
-        );
+        const resetRes = await callServer_('updateUserByAdmin', [
+          { username: targetUser, password: newPass },
+          loginRes.token
+        ]);
         if (!resetRes || !resetRes.ok) {
           throw new Error((resetRes && resetRes.message) || 'Gagal mereset password.');
         }
@@ -1010,7 +975,7 @@
       if (outletId) payload.outlet_id = outletId;
 
       try {
-        const res = await callServer_('verifyLogin', [payload], 'login', payload);
+        const res = await callServer_('verifyLogin', [payload]);
         if (res && res.ok) {
           saveSession_(res, username);
           redirectAfterLogin_(res.redirectUrl, res.token);

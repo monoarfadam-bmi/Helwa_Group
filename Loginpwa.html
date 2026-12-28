@@ -369,10 +369,13 @@
 
   <script>
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
+    const DEFAULT_PWA_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
+    const EXEC_URL_RE = /^https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev)(?:\?.*)?$/i;
     const HOME_FALLBACK_URL = './index.html';
     const DASHBOARD_PWA_URL = './Dashboardpwa.html';
     const BRAND_LOGO_PWA_URL = './BrandLogopwa.html';
     const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
+    const POS_SESSION_KEY = 'helwa_pos_session_v1';
 
     let isLoggingIn = false;
     let isResetting = false;
@@ -395,7 +398,7 @@
 
     function registerPwaServiceWorker_() {
       if (hasAppsScriptBridge_() || !('serviceWorker' in navigator)) return;
-      navigator.serviceWorker.register('./sw-helwa.js').then(function (reg) {
+      navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).then(function (reg) {
         if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
         reg.addEventListener('updatefound', function () {
           const nw = reg.installing;
@@ -447,9 +450,9 @@
         const q = new URLSearchParams(window.location.search || '');
         const fromQuery = (q.get('outlet_id') || q.get('outlet') || '').trim().toLowerCase();
         if (fromQuery) return fromQuery;
-        return (sessionStorage.getItem('helwa_outlet_id') || localStorage.getItem('helwa_outlet_id') || '').trim().toLowerCase();
+        return (sessionStorage.getItem('helwa_outlet_id') || localStorage.getItem('helwa_outlet_id') || 'helwa').trim().toLowerCase();
       } catch (e) {
-        return '';
+        return 'helwa';
       }
     }
 
@@ -473,7 +476,40 @@
     function extractExecBase_(rawUrl) {
       const re = /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i;
       const m = String(rawUrl || '').match(re);
-      return (m && m[1]) ? m[1] : String(rawUrl || '').trim();
+      return (m && m[1]) ? m[1] : '';
+    }
+
+    function resolveSeedExecUrl_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const fromQuery = extractExecBase_(q.get('exec') || q.get('api') || '');
+        if (fromQuery) return fromQuery;
+      } catch (_) {}
+      try {
+        const savedExec = extractExecBase_(localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || '');
+        if (savedExec) return savedExec;
+      } catch (_) {}
+      try {
+        const raw = localStorage.getItem(HELWA_CONFIG_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const cachedExec = extractExecBase_(parsed && parsed.execUrl);
+          if (cachedExec) return cachedExec;
+        }
+      } catch (_) {}
+      const fromTemplate = extractExecBase_(APP_URL || '');
+      if (fromTemplate) return fromTemplate;
+      return DEFAULT_PWA_EXEC_URL;
+    }
+
+    function persistExecUrl_(url) {
+      const clean = extractExecBase_(url) || DEFAULT_PWA_EXEC_URL;
+      syncedExecUrl = clean;
+      try {
+        localStorage.setItem('helwa_exec_url', clean);
+        sessionStorage.setItem('helwa_exec_url', clean);
+      } catch (_) {}
+      return clean;
     }
 
     function getHomeUrl_() {
@@ -486,7 +522,7 @@
     }
 
     function jsonpRequest_(baseUrl, params, timeoutMs) {
-      timeoutMs = timeoutMs || 12000;
+      timeoutMs = timeoutMs || 15000;
       return new Promise(function (resolve, reject) {
         const cbName = 'helwaCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
         const script = document.createElement('script');
@@ -533,33 +569,43 @@
     }
 
     async function syncConfigUrl_() {
-      const seedUrl = extractExecBase_(APP_URL || '');
-      let candidate = seedUrl;
-      try {
-        const raw = localStorage.getItem(HELWA_CONFIG_CACHE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && /^https?:\/\//i.test(parsed.execUrl || '')) candidate = extractExecBase_(parsed.execUrl);
-        }
-      } catch (_) {}
-
-      if (!/^https?:\/\//i.test(candidate)) return '';
+      const candidate = persistExecUrl_(resolveSeedExecUrl_());
+      if (!EXEC_URL_RE.test(candidate)) return '';
       try {
         const cfg = await jsonpRequest_(candidate, { action: 'config' }, 6000);
-        if (cfg && cfg.ok && /^https?:\/\//i.test(cfg.execUrl || '')) {
-          syncedExecUrl = extractExecBase_(cfg.execUrl);
+        if (cfg && cfg.ok && extractExecBase_(cfg.execUrl)) {
+          const updated = persistExecUrl_(cfg.execUrl);
           try {
             localStorage.setItem(HELWA_CONFIG_CACHE_KEY, JSON.stringify({
-              execUrl: syncedExecUrl,
-              outlet_id: cfg.outlet_id || 'helwa',
+              execUrl: updated,
+              outlet_id: cfg.outlet_id || getOutletParam_() || 'helwa',
               syncedAt: Date.now()
             }));
           } catch (_) {}
-          return syncedExecUrl;
+          return updated;
         }
       } catch (_) {}
-      syncedExecUrl = candidate;
       return candidate;
+    }
+
+    async function postRequest_(execUrl, params, timeoutMs) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(function () { ctrl.abort(); }, timeoutMs || 18000);
+      try {
+        const res = await fetch(execUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          signal: ctrl.signal,
+          body: JSON.stringify(params || {})
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const text = await res.text();
+        return JSON.parse(text);
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     function callServer_(fnName, args, jsonpAction, jsonpParams) {
@@ -573,8 +619,15 @@
       }
       return (async function () {
         const execUrl = await syncConfigUrl_();
-        if (!execUrl) throw new Error('Endpoint Apps Script belum dikonfigurasi untuk PWA.');
-        return jsonpRequest_(execUrl, Object.assign({ action: jsonpAction }, jsonpParams || {}), 12000);
+        if (!execUrl || !EXEC_URL_RE.test(execUrl)) {
+          throw new Error('Endpoint Apps Script belum dikonfigurasi untuk PWA.');
+        }
+        const merged = Object.assign({ action: jsonpAction }, jsonpParams || {});
+        try {
+          return await postRequest_(execUrl, merged, 18000);
+        } catch (_) {
+          return await jsonpRequest_(execUrl, merged, 15000);
+        }
       })();
     }
 
@@ -633,6 +686,7 @@
       const user = (res && res.user) ? res.user : {};
       const roleKey = normalizeRoleKey_(user.roleKey || user.role || res.role);
       const outletId = user.outlet_id || res.outlet_id || getOutletParam_() || 'helwa';
+      const token = (res && res.token) ? String(res.token) : '';
       const userObj = {
         username: user.username || fallbackUsername,
         name: user.name || user.username || fallbackUsername,
@@ -652,9 +706,21 @@
         localStorage.setItem('helwa_role', roleKey);
         sessionStorage.setItem('helwa_outlet_id', outletId);
         localStorage.setItem('helwa_outlet_id', outletId);
-        if (res && res.token) {
-          sessionStorage.setItem('helwa_token', res.token);
-          localStorage.setItem('helwa_token', res.token);
+        if (token) {
+          const now = Date.now();
+          const posSess = JSON.stringify({
+            outlet_id: outletId,
+            cashier: userObj.username,
+            role: userObj.role,
+            roleKey: roleKey,
+            token: token,
+            login_at: now,
+            expires_at: now + 12 * 3600 * 1000
+          });
+          sessionStorage.setItem('helwa_token', token);
+          localStorage.setItem('helwa_token', token);
+          sessionStorage.setItem(POS_SESSION_KEY, posSess);
+          localStorage.setItem(POS_SESSION_KEY, posSess);
         }
         if (res && Array.isArray(res.allowedPages)) {
           const serializedPages = JSON.stringify(res.allowedPages);
@@ -771,6 +837,7 @@
       updateNetworkState_();
       registerPwaServiceWorker_();
       mountPwaLogoFallback_();
+      persistExecUrl_(resolveSeedExecUrl_());
       const linkHome = document.getElementById('linkHomeAppsScript');
       if (linkHome) linkHome.href = getHomeUrl_();
       if (!hasAppsScriptBridge_()) {

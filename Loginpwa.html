@@ -1,8 +1,378 @@
-const PWA_OUTLET_ID = 'helwa';
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b5ed7">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Login — Helwa Group</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100dvh;
+      background: linear-gradient(160deg, #0b5ed7 0%, #0945a8 52%, #062b6e 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 16px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      width: 360px;
+      height: 360px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      right: -140px;
+      bottom: -150px;
+      pointer-events: none;
+    }
+    .brand-stack {
+      width: 100%;
+      max-width: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      z-index: 1;
+    }
+    .brand-lockup {
+      --logo-size: 135px;
+      --logo-max-w: 525px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+    .brand-lockup .brand-mark,
+    .brand-lockup .oi-logo-img-full,
+    .brand-lockup img,
+    .brand-lockup svg {
+      width: auto !important;
+      max-width: var(--logo-max-w) !important;
+      height: var(--logo-size) !important;
+      max-height: var(--logo-size) !important;
+      object-fit: contain;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 340px;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 16px 36px rgba(4, 24, 62, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .login-header-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .login-title { font-size: 1.05rem; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+    .login-subtitle { font-size: 0.76rem; color: #64748b; margin-bottom: 0; }
+    .card-home-link {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px 9px; border-radius: 7px;
+      background: #eff6ff; border: 1px solid #bfdbfe; color: #0b5ed7;
+      font-size: 0.73rem; font-weight: 700; text-decoration: none;
+      white-space: nowrap; flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .card-home-link:hover { background: #dbeafe; border-color: #93c5fd; }
+    .card-home-link:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.25); }
+    .net-badge {
+      display: none;
+      margin-bottom: 8px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.71rem;
+      font-weight: 600;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .net-badge.offline { display: block; }
+    .form-group { margin-bottom: 9px; }
+    .form-group label { display: block; font-size: 0.74rem; font-weight: 600; color: #334155; margin-bottom: 3px; }
+    .form-group input,
+    .form-group select {
+      width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1;
+      border-radius: 8px; font-size: 0.85rem; font-family: inherit;
+      color: #0f172a; background: #ffffff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .field-hint { font-size: 0.69rem; color: #64748b; margin-top: 2px; }
+    .password-wrap { position: relative; display: flex; align-items: center; }
+    .password-wrap input { padding-right: 64px; }
+    .btn-toggle-pw {
+      position: absolute; right: 6px; border: none; background: transparent;
+      color: #0b5ed7; font-size: 0.72rem; font-weight: 700;
+      cursor: pointer; padding: 4px 6px; border-radius: 6px;
+    }
+    .btn-toggle-pw:hover { background: #eff6ff; }
+    .form-group input:focus-visible,
+    .form-group select:focus-visible,
+    .btn-toggle-pw:focus-visible,
+    .btn-login:focus-visible,
+    .btn-secondary:focus-visible,
+    .link-reset:focus-visible {
+      outline: none; border-color: #0b5ed7;
+      box-shadow: 0 0 0 3px rgba(11, 94, 215, 0.2);
+    }
+    .btn-login {
+      width: 100%; padding: 8px 12px; border: none; border-radius: 8px;
+      background: #0b5ed7; color: #ffffff; font-size: 0.86rem; font-weight: 600;
+      cursor: pointer; transition: background 0.15s;
+    }
+    .btn-login:hover { background: #0945a8; }
+    .btn-login:disabled { opacity: 0.65; cursor: not-allowed; }
+    .msg-error {
+      display: none; margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+      background: #fef2f2; color: #b91c1c; font-size: 0.76rem; font-weight: 500;
+      border: 1px solid #fecaca;
+    }
+    .msg-ok {
+      display: none; margin-top: 8px; padding: 7px 10px; border-radius: 8px;
+      background: #dcfce7; color: #15803d; font-size: 0.76rem; font-weight: 600;
+      border: 1px solid #86efac;
+    }
+    .action-links {
+      margin-top: 8px; display: flex; justify-content: space-between;
+      align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .reset-row {
+      margin-top: 6px; display: flex; justify-content: center;
+      align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .link-reset {
+      border: none; background: transparent; color: #0b5ed7;
+      font-size: 0.73rem; font-weight: 600; cursor: pointer;
+      text-decoration: underline; padding: 2px 4px; border-radius: 4px;
+    }
+    .footer-note { margin-top: 8px; text-align: center; font-size: 0.7rem; color: #64748b; }
+    .brand-copy { width: 100%; max-width: 340px; text-align: left; padding: 0 2px; }
+    .eyebrow {
+      font-size: 0.68rem; font-weight: 700; letter-spacing: 0.12em;
+      text-transform: uppercase; color: #facc15; margin-bottom: 4px;
+    }
+    .brand-copy h1 {
+      font-size: 1.35rem; font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.02em; margin-bottom: 6px;
+    }
+    .brand-copy p { font-size: 0.8rem; line-height: 1.4; color: rgba(255, 255, 255, 0.9); }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(4, 24, 62, 0.6);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 2000;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%; max-width: 370px; background: #ffffff; color: #0f172a;
+      border-radius: 14px; padding: 16px; box-shadow: 0 18px 40px rgba(4, 24, 62, 0.45);
+    }
+    .modal-title { font-size: 1rem; font-weight: 700; margin-bottom: 2px; }
+    .modal-sub { font-size: 0.74rem; color: #64748b; margin-bottom: 10px; line-height: 1.35; }
+    .role-note {
+      font-size: 0.71rem; color: #475569; background: #f1f5f9;
+      border: 1px solid #e2e8f0; border-radius: 8px; padding: 6px 9px;
+      margin-bottom: 9px; line-height: 1.35;
+    }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+    .btn-secondary {
+      padding: 7px 12px; border: 1px solid #cbd5e1; border-radius: 8px;
+      background: #f8fafc; color: #0f172a; font-size: 0.8rem; font-weight: 600; cursor: pointer;
+    }
+    @media (max-height: 760px) {
+      .brand-stack { gap: 10px; }
+      .brand-lockup { --logo-size: 117px; }
+      .login-card { padding: 13px 14px 11px; }
+      .brand-copy h1 { font-size: 1.2rem; }
+      .brand-copy p {
+        display: -webkit-box; -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical; overflow: hidden;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="brand-stack">
+    <div class="brand-lockup" id="brandLockup">
+      <?!= include('BrandLogo'); ?>
+    </div>
+
+    <section class="login-card" aria-label="Form Login">
+      <div class="login-header-row">
+        <div>
+          <h2 class="login-title">Masuk ke Sistem</h2>
+          <p class="login-subtitle">Gunakan akun resmi yang terdaftar.</p>
+        </div>
+        <a class="card-home-link" id="linkHomeAppsScript" href="./index.html" onclick="goHomeAppsScript(event)">⌂ Home</a>
+      </div>
+
+      <div class="net-badge" id="netBadge" role="status">
+        Mode offline terdeteksi. Login &amp; pendaftaran memerlukan koneksi internet.
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+        <div class="form-group">
+          <label for="username">Username / Email</label>
+          <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-wrap">
+            <input type="password" id="password" name="password" autocomplete="current-password" required>
+            <button type="button" class="btn-toggle-pw" id="btnTogglePw" aria-label="Tampilkan atau sembunyikan password">Lihat</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-login" id="btnSubmit">Masuk</button>
+        <div class="msg-error" id="errorBox" role="alert" aria-live="assertive"></div>
+        <div class="msg-ok" id="infoBox" role="status" aria-live="polite"></div>
+      </form>
+
+      <div class="action-links">
+        <button type="button" class="link-reset" id="btnOpenRegister">Daftar User Baru</button>
+        <button type="button" class="link-reset" id="btnOpenForgot">Lupa Password?</button>
+      </div>
+      <div class="reset-row">
+        <button type="button" class="link-reset" id="btnOpenReset">Reset User / Password (Admin)</button>
+      </div>
+
+      <footer class="footer-note">
+        &copy; Helwa Oleh Oleh
+      </footer>
+    </section>
+
+    <section class="brand-copy" aria-label="Ringkasan Sistem">
+      <div class="eyebrow">FINANCE &amp; CASH FLOW SYSTEM</div>
+      <h1>Arus Kas Akurat. Keputusan Tepat.</h1>
+      <p>Pantau mutasi rekening, kas masuk &amp; keluar, serta ringkasan laporan keuangan Helwa Group secara terpusat.</p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="registerModal" role="dialog" aria-modal="true" aria-labelledby="regModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="regModalTitle">Daftar User Baru</h3>
+      <p class="modal-sub">Pengajuan masuk ke antrean pending dan aktif setelah diverifikasi Admin.</p>
+
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" novalidate>
+        <div class="form-group">
+          <label for="regNama">Nama Lengkap (PIC)</label>
+          <input type="text" id="regNama" placeholder="Contoh: Budi Santoso" required>
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email Resmi</label>
+          <input type="email" id="regEmail" placeholder="contoh: budi@helwa.com" required>
+        </div>
+        <div class="form-group">
+          <label for="regWhatsapp">No. WhatsApp (Aktif)</label>
+          <input type="tel" id="regWhatsapp" inputmode="tel" autocomplete="tel" placeholder="Contoh: 081234567890 atau 6281234567890" required>
+          <div class="field-hint">Digunakan untuk mengirim info status diterima atau ditolak.</div>
+        </div>
+        <div class="form-group">
+          <label for="regRole">Usulan Role (Diverifikasi Admin)</label>
+          <select id="regRole" onchange="updateRolePreview()">
+            <option value="Staff">Staff</option>
+            <option value="Cashier">Cashier</option>
+            <option value="Spv">Spv</option>
+            <option value="Admin">Admin</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="regChannel">Penerima Info Keputusan</label>
+          <select id="regChannel">
+            <option value="both">WhatsApp &amp; Email</option>
+            <option value="whatsapp">Hanya WhatsApp</option>
+            <option value="email">Hanya Email</option>
+          </select>
+        </div>
+        <div class="role-note" id="regRoleNote">
+          Usulan role: <strong>Staff</strong> — Akses Dashboard (sesuai PIC terdaftar) &amp; Mutasi Helwa Mart.
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Password (min. 6 karakter)</label>
+          <input type="password" id="regPassword" minlength="6" autocomplete="new-password" required>
+        </div>
+        <div class="msg-error" id="regErrorBox" role="alert"></div>
+        <div class="msg-ok" id="regOkBox" role="status"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCloseRegister">Batal</button>
+          <button type="submit" class="btn-login" id="btnSubmitRegister" style="width:auto;padding:7px 14px;">Kirim Pengajuan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="forgotModal" role="dialog" aria-modal="true" aria-labelledby="forgotModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="forgotModalTitle">Lupa Password</h3>
+      <p class="modal-sub">
+        Reset password mandiri belum aktif di portal ini. Hubungi <strong>Admin Helwa Group</strong> untuk verifikasi akun dan reset password Anda.
+      </p>
+      <div class="role-note">
+        Jika Anda adalah <strong>Admin</strong> dan memiliki akses verifikasi, gunakan menu <strong>Reset User / Password (Admin)</strong> untuk memperbarui password user.
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnCloseForgot">Tutup</button>
+        <button type="button" class="btn-login" id="btnForgotToReset" style="width:auto;padding:7px 14px;">Buka Reset Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h3 class="modal-title" id="resetModalTitle">Reset User &amp; Password</h3>
+      <p class="modal-sub">Verifikasi akun Admin terlebih dahulu, lalu reset password user target.</p>
+
+      <form id="resetForm" onsubmit="handleResetSubmit(event)" novalidate>
+        <div class="form-group">
+          <label for="adminUser">Username / Email Admin</label>
+          <input type="text" id="adminUser" autocomplete="username" required>
+        </div>
+        <div class="form-group">
+          <label for="adminPass">Password Admin</label>
+          <input type="password" id="adminPass" autocomplete="current-password" required>
+        </div>
+        <div class="form-group">
+          <label for="targetUser">Username / Email User yang Direset</label>
+          <input type="text" id="targetUser" placeholder="contoh: admin atau staff@helwa" required>
+        </div>
+        <div class="form-group">
+          <label for="newPass">Password Baru (min. 6 karakter)</label>
+          <input type="password" id="newPass" minlength="6" required>
+        </div>
+        <div class="msg-error" id="resetErrorBox" role="alert"></div>
+        <div class="msg-ok" id="resetOkBox" role="status"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btnCloseReset">Batal</button>
+          <button type="submit" class="btn-login" id="btnSubmitReset" style="width:auto;padding:7px 14px;">Reset Password</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const PWA_OUTLET_ID = 'helwa';
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
     const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
     const HOME_FALLBACK_URL = './index.html';
     const DASHBOARD_PWA_URL = './Dashboardpwa.html';
+    const BRAND_LOGO_PWA_URL = './BrandLogopwa.html';
     const HELWA_CONFIG_CACHE_KEY = 'helwa_server_config_v1';
     const POS_SESSION_KEY = 'helwa_pos_session_v1';
 
@@ -15,6 +385,107 @@ const PWA_OUTLET_ID = 'helwa';
       return typeof google !== 'undefined' && google.script && google.script.run;
     }
 
+    function updateNetworkState_() {
+      const badge = document.getElementById('netBadge');
+      const offline = navigator.onLine === false;
+      if (badge) badge.classList.toggle('offline', offline);
+      ['btnSubmit', 'btnSubmitRegister', 'btnSubmitReset'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el && !el.dataset.busy) el.disabled = offline;
+      });
+    }
+
+    function registerPwaServiceWorker_() {
+      if (hasAppsScriptBridge_() || !('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).then(function (reg) {
+        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
+        reg.addEventListener('updatefound', function () {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', function () {
+            if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+              nw.postMessage({ type: 'SKIP_WAITING' });
+            }
+          });
+        });
+      }).catch(function () {});
+    }
+
+    function sanitizeLogoFragment_(html) {
+      const doc = new DOMParser().parseFromString(html, 'text/html');
+      doc.querySelectorAll('script, iframe, object, embed').forEach(function (el) { el.remove(); });
+      doc.querySelectorAll('*').forEach(function (el) {
+        Array.from(el.attributes).forEach(function (attr) {
+          if (/^on/i.test(attr.name)) el.removeAttribute(attr.name);
+        });
+      });
+      return doc.body.innerHTML.trim();
+    }
+
+    function mountPwaLogoFallback_() {
+      if (hasAppsScriptBridge_()) return;
+      const lockup = document.getElementById('brandLockup');
+      if (!lockup) return;
+      const raw = lockup.innerHTML || '';
+      if (raw.indexOf('<?!=') !== -1 || !raw.trim()) {
+        fetch(BRAND_LOGO_PWA_URL, { cache: navigator.onLine === false ? 'default' : 'no-cache' })
+          .then(function (r) { return r.ok ? r.text() : ''; })
+          .then(function (html) {
+            if (html && !/<\?!=?[\s\S]*?\?>/.test(html)) {
+              const safe = sanitizeLogoFragment_(html);
+              if (safe) {
+                lockup.innerHTML = safe;
+                return;
+              }
+            }
+            lockup.innerHTML = '<div style="font-weight:800;font-size:1.5rem;letter-spacing:-0.02em;">HELWA GROUP</div>';
+          })
+          .catch(function () {
+            lockup.innerHTML = '<div style="font-weight:800;font-size:1.5rem;letter-spacing:-0.02em;">HELWA GROUP</div>';
+          });
+      }
+    }
+
+    function normalizeWaNumber_(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits;
+    }
+
+    function isValidWaNumber_(normalized) {
+      return /^62\d{8,13}$/.test(String(normalized || ""));
+    }
+
+    function getOutletParam_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const fromQuery = (q.get('outlet_id') || q.get('outlet') || '').trim().toLowerCase();
+        if (fromQuery) return fromQuery;
+        return (sessionStorage.getItem('helwa_outlet_id') || localStorage.getItem('helwa_outlet_id') || PWA_OUTLET_ID).trim().toLowerCase();
+      } catch (e) {
+        return PWA_OUTLET_ID;
+      }
+    }
+
+    function getToken_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const t = (q.get('token') || '').trim();
+        if (t) {
+          sessionStorage.setItem('helwa_token', t);
+          localStorage.setItem('helwa_token', t);
+          return t;
+        }
+      } catch (e) {}
+      try {
+        return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
     function extractExecBase_(rawUrl) {
       const re = /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i;
       const m = String(rawUrl || '').match(re);
@@ -22,7 +493,6 @@ const PWA_OUTLET_ID = 'helwa';
     }
 
     function getSeedExecUrl_() {
-      // Di mode PWA (luar Apps Script), abaikan scriptlet APP_URL yang belum ter-render
       if (hasAppsScriptBridge_()) {
         const fromTemplate = extractExecBase_(APP_URL || '');
         if (/^https?:\/\//i.test(fromTemplate)) return fromTemplate;
@@ -40,6 +510,20 @@ const PWA_OUTLET_ID = 'helwa';
         }
       } catch (_) {}
       return DEFAULT_EXEC_URL;
+    }
+
+    function getHomeUrl_() {
+      if (!hasAppsScriptBridge_()) {
+        const outletId = getOutletParam_();
+        return outletId && outletId !== PWA_OUTLET_ID
+          ? `${HOME_FALLBACK_URL}?outlet_id=${encodeURIComponent(outletId)}`
+          : HOME_FALLBACK_URL;
+      }
+      const base = extractExecBase_(syncedExecUrl || APP_URL || window.location.href || document.referrer || '');
+      if (!base) return HOME_FALLBACK_URL;
+      const tok = getToken_();
+      const sep = base.indexOf('?') === -1 ? '?' : '&';
+      return `${base}${sep}page=home${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
     }
 
     function jsonpRequest_(baseUrl, params, timeoutMs) {
@@ -135,6 +619,57 @@ const PWA_OUTLET_ID = 'helwa';
       })();
     }
 
+    function goHomeAppsScript(e) {
+      if (e) e.preventDefault();
+      const target = getHomeUrl_();
+      try {
+        if (window.top && window.top !== window.self) {
+          window.top.location.href = target;
+          return;
+        }
+      } catch (err) {}
+      window.location.href = target;
+    }
+
+    function normalizeRoleKey_(role) {
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
+    }
+
+    function showError(message) {
+      const info = document.getElementById('infoBox');
+      const err = document.getElementById('errorBox');
+      info.style.display = 'none';
+      err.textContent = message || 'Login gagal. Periksa kembali akun Anda.';
+      err.style.display = 'block';
+    }
+
+    function showInfo(message) {
+      const err = document.getElementById('errorBox');
+      const info = document.getElementById('infoBox');
+      err.style.display = 'none';
+      info.textContent = message || '';
+      info.style.display = 'block';
+    }
+
+    function setModalMsg(errId, okId, msg, isErr) {
+      const errEl = document.getElementById(errId);
+      const okEl = document.getElementById(okId);
+      errEl.style.display = 'none';
+      okEl.style.display = 'none';
+      if (!msg) return;
+      if (isErr) {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+      } else {
+        okEl.textContent = msg;
+        okEl.style.display = 'block';
+      }
+    }
+
     function saveSession_(res, fallbackUsername) {
       const user = (res && res.user) ? res.user : {};
       const roleKey = normalizeRoleKey_(user.roleKey || user.role || res.role);
@@ -216,3 +751,284 @@ const PWA_OUTLET_ID = 'helwa';
       } catch (e) {}
       window.location.href = target;
     }
+
+    document.getElementById('btnTogglePw').addEventListener('click', function () {
+      const input = document.getElementById('password');
+      const isPw = input.type === 'password';
+      input.type = isPw ? 'text' : 'password';
+      this.textContent = isPw ? 'Sembunyi' : 'Lihat';
+    });
+
+    function openModal(id, focusId) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      if (focusId) {
+        setTimeout(function () {
+          const el = document.getElementById(focusId);
+          if (el) el.focus();
+        }, 40);
+      }
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+    }
+
+    function updateRolePreview() {
+      const role = document.getElementById('regRole').value || 'Staff';
+      const note = document.getElementById('regRoleNote');
+      const map = {
+        Staff: 'Akses Dashboard (sesuai PIC terdaftar) & Mutasi Helwa Mart.',
+        Cashier: 'Akses Dashboard (sesuai PIC terdaftar) & operasional kasir Mutasi Helwa Mart.',
+        Spv: 'Akses monitoring & laporan (Dashboard, Mutasi, Arus Kas).',
+        Admin: 'Akses penuh sistem & manajemen user (memerlukan persetujuan ketat Admin).'
+      };
+      note.innerHTML = 'Usulan role: <strong>' + role + '</strong> — ' + (map[role] || '') + ' Role final ditetapkan saat verifikasi Admin.';
+    }
+
+    function openRegisterModal() {
+      document.getElementById('registerForm').reset();
+      updateRolePreview();
+      setModalMsg('regErrorBox', 'regOkBox', '', false);
+      openModal('registerModal', 'regNama');
+    }
+
+    function openResetModal() {
+      const currentUser = document.getElementById('username').value.trim();
+      document.getElementById('adminUser').value = currentUser || 'admin';
+      document.getElementById('adminPass').value = '';
+      document.getElementById('targetUser').value = currentUser || 'admin';
+      document.getElementById('newPass').value = '';
+      setModalMsg('resetErrorBox', 'resetOkBox', '', false);
+      openModal('resetModal', 'adminPass');
+    }
+
+    document.getElementById('btnOpenRegister').addEventListener('click', openRegisterModal);
+    document.getElementById('btnCloseRegister').addEventListener('click', function () { closeModal('registerModal'); });
+
+    document.getElementById('btnOpenForgot').addEventListener('click', function () { openModal('forgotModal', 'btnForgotToReset'); });
+    document.getElementById('btnCloseForgot').addEventListener('click', function () { closeModal('forgotModal'); });
+    document.getElementById('btnForgotToReset').addEventListener('click', function () {
+      closeModal('forgotModal');
+      openResetModal();
+    });
+
+    document.getElementById('btnOpenReset').addEventListener('click', openResetModal);
+    document.getElementById('btnCloseReset').addEventListener('click', function () { closeModal('resetModal'); });
+
+    ['registerModal', 'forgotModal', 'resetModal'].forEach(function (id) {
+      document.getElementById(id).addEventListener('click', function (e) {
+        if (e.target === this) closeModal(id);
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        ['registerModal', 'forgotModal', 'resetModal'].forEach(closeModal);
+      }
+    });
+
+    window.addEventListener('online', updateNetworkState_);
+    window.addEventListener('offline', updateNetworkState_);
+
+    window.addEventListener('DOMContentLoaded', function () {
+      updateNetworkState_();
+      registerPwaServiceWorker_();
+      mountPwaLogoFallback_();
+      const linkHome = document.getElementById('linkHomeAppsScript');
+      if (linkHome) linkHome.href = getHomeUrl_();
+      if (!hasAppsScriptBridge_()) {
+        syncConfigUrl_().then(function () {
+          if (linkHome) linkHome.href = getHomeUrl_();
+        });
+      }
+    });
+
+    async function handleRegisterSubmit(e) {
+      e.preventDefault();
+      if (isRegistering) return;
+
+      const nama = document.getElementById('regNama').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const whatsapp = normalizeWaNumber_(document.getElementById('regWhatsapp').value.trim());
+      const role = document.getElementById('regRole').value || 'Staff';
+      const notifyChannel = document.getElementById('regChannel').value || 'both';
+      const password = document.getElementById('regPassword').value.trim();
+      const outletId = getOutletParam_() || PWA_OUTLET_ID;
+
+      if (!nama || !email || !whatsapp || !password) {
+        setModalMsg('regErrorBox', 'regOkBox', 'Nama, email, No. WA, dan password wajib diisi.', true);
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setModalMsg('regErrorBox', 'regOkBox', 'Format email tidak valid.', true);
+        return;
+      }
+      if (!isValidWaNumber_(whatsapp)) {
+        setModalMsg('regErrorBox', 'regOkBox', 'Format No. WA tidak valid. Gunakan awalan 08 atau 628 (8–13 digit).', true);
+        return;
+      }
+      if (password.length < 6) {
+        setModalMsg('regErrorBox', 'regOkBox', 'Password minimal 6 karakter.', true);
+        return;
+      }
+
+      isRegistering = true;
+      const btn = document.getElementById('btnSubmitRegister');
+      btn.dataset.busy = '1';
+      btn.disabled = true;
+      btn.textContent = 'Mengirim...';
+      setModalMsg('regErrorBox', 'regOkBox', '', false);
+
+      try {
+        const payload = {
+          nama: nama,
+          email: email,
+          whatsapp: whatsapp,
+          wa: whatsapp,
+          role: role,
+          notifyChannel: notifyChannel,
+          password: password,
+          outlet_id: outletId
+        };
+        const res = await callServer_('requestAccessUser', [payload], 'register', payload);
+        isRegistering = false;
+        delete btn.dataset.busy;
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pengajuan';
+        if (!res || !res.ok) {
+          setModalMsg('regErrorBox', 'regOkBox', (res && res.message) || 'Pengajuan gagal dikirim.', true);
+          return;
+        }
+        const msg = res.message || ('Pengajuan terkirim. Status diterima/ditolak akan dikirim ke WA (' + whatsapp + ') / Email (' + email + ').');
+        setModalMsg('regErrorBox', 'regOkBox', msg, false);
+        showInfo('Pengajuan ' + email + ' (WA: ' + whatsapp + ', usulan ' + role + ') menunggu verifikasi Admin.');
+        setTimeout(function () { closeModal('registerModal'); }, 1100);
+      } catch (err) {
+        isRegistering = false;
+        delete btn.dataset.busy;
+        btn.disabled = false;
+        btn.textContent = 'Kirim Pengajuan';
+        setModalMsg('regErrorBox', 'regOkBox', (err && err.message) || 'Gagal mengirim pengajuan.', true);
+      }
+    }
+
+    async function handleResetSubmit(e) {
+      e.preventDefault();
+      if (isResetting) return;
+
+      const adminUser = document.getElementById('adminUser').value.trim();
+      const adminPass = document.getElementById('adminPass').value;
+      const targetUser = document.getElementById('targetUser').value.trim().toLowerCase();
+      const newPass = document.getElementById('newPass').value.trim();
+      const outletId = getOutletParam_() || PWA_OUTLET_ID;
+
+      if (!adminUser || !adminPass || !targetUser || !newPass) {
+        setModalMsg('resetErrorBox', 'resetOkBox', 'Semua kolom reset wajib diisi.', true);
+        return;
+      }
+      if (newPass.length < 6) {
+        setModalMsg('resetErrorBox', 'resetOkBox', 'Password baru minimal 6 karakter.', true);
+        return;
+      }
+
+      isResetting = true;
+      const btn = document.getElementById('btnSubmitReset');
+      btn.dataset.busy = '1';
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+      setModalMsg('resetErrorBox', 'resetOkBox', '', false);
+
+      try {
+        const loginPayload = { username: adminUser, password: adminPass, outlet_id: outletId };
+        const loginRes = await callServer_('verifyLogin', [loginPayload], 'login', loginPayload);
+        if (!loginRes || !loginRes.ok || !loginRes.token) {
+          throw new Error((loginRes && loginRes.message) || 'Verifikasi Admin gagal.');
+        }
+        const roleKey = normalizeRoleKey_(loginRes.user && (loginRes.user.roleKey || loginRes.user.role));
+        if (roleKey !== 'admin') {
+          throw new Error('Hanya akun Admin yang dapat mereset password.');
+        }
+
+        const resetRes = await callServer_(
+          'updateUserByAdmin',
+          [{ username: targetUser, password: newPass }, loginRes.token],
+          'updateuserbyadmin',
+          { payload: JSON.stringify({ user: { username: targetUser, password: newPass } }), token: loginRes.token }
+        );
+        if (!resetRes || !resetRes.ok) {
+          throw new Error((resetRes && resetRes.message) || 'Gagal mereset password.');
+        }
+
+        isResetting = false;
+        delete btn.dataset.busy;
+        btn.disabled = false;
+        btn.textContent = 'Reset Password';
+        setModalMsg('resetErrorBox', 'resetOkBox', resetRes.message || 'Password berhasil direset.', false);
+        document.getElementById('username').value = targetUser;
+        document.getElementById('password').value = '';
+        showInfo('Password untuk ' + targetUser + ' sudah diperbarui. Silakan masuk.');
+        setTimeout(function () { closeModal('resetModal'); }, 900);
+      } catch (err) {
+        isResetting = false;
+        delete btn.dataset.busy;
+        btn.disabled = false;
+        btn.textContent = 'Reset Password';
+        setModalMsg('resetErrorBox', 'resetOkBox', (err && err.message) || 'Gagal mereset password.', true);
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      if (isLoggingIn) return;
+
+      const btn = document.getElementById('btnSubmit');
+      const err = document.getElementById('errorBox');
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      const outletId = getOutletParam_();
+
+      err.style.display = 'none';
+      document.getElementById('infoBox').style.display = 'none';
+
+      if (!username || !password) {
+        showError('Username/email dan password wajib diisi.');
+        return;
+      }
+
+      isLoggingIn = true;
+      btn.dataset.busy = '1';
+      btn.disabled = true;
+      btn.textContent = 'Memproses...';
+
+      const payload = { username: username, password: password };
+      if (outletId) payload.outlet_id = outletId;
+
+      try {
+        const res = await callServer_('verifyLogin', [payload], 'login', payload);
+        if (res && res.ok) {
+          saveSession_(res, username);
+          redirectAfterLogin_(res.redirectUrl, res.token);
+        } else {
+          isLoggingIn = false;
+          delete btn.dataset.busy;
+          showError((res && res.message) || 'Login gagal. Periksa kembali akun Anda.');
+          btn.disabled = false;
+          btn.textContent = 'Masuk';
+        }
+      } catch (error) {
+        isLoggingIn = false;
+        delete btn.dataset.busy;
+        showError((error && error.message) || 'Terjadi kesalahan koneksi.');
+        btn.disabled = false;
+        btn.textContent = 'Masuk';
+      }
+    }
+  </script>
+</body>
+</html>

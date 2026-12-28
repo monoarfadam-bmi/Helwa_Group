@@ -104,12 +104,20 @@
       align-items: flex-start;
     }
 
+    .brand-header-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
     .portal-logo-wrap {
+      position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       padding: 8px 12px;
-      margin-bottom: 12px;
       border-radius: 14px;
       background: linear-gradient(160deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.04));
       backdrop-filter: blur(8px);
@@ -136,6 +144,33 @@
       display: block;
       opacity: 1 !important;
       mix-blend-mode: normal !important;
+    }
+
+    .logo-backup-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(242, 196, 0, 0.65);
+      background: rgba(6, 43, 99, 0.72);
+      color: var(--helwa-gold);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+
+    .logo-backup-btn:hover:not(:disabled) {
+      background: rgba(242, 196, 0, 0.18);
+      transform: translateY(-1px);
+    }
+
+    .logo-backup-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
     }
 
     .logo-fallback {
@@ -242,6 +277,25 @@
       color: var(--helwa-blue-dark);
     }
 
+    .toast {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      background: var(--helwa-blue-dark);
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 999;
+      box-shadow: 0 10px 24px rgba(6, 47, 99, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
     @media (max-width: 900px) {
       .portal-hero {
         padding: 24px 22px;
@@ -259,9 +313,22 @@
 
     <header class="portal-hero">
       <div class="portal-hero-copy">
-        <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
-          <span class="logo-fallback">HELWA GROUP</span>
+        <div class="brand-header-row">
+          <div id="portalBrandLogo" class="portal-logo-wrap" aria-label="Brand Logo Helwa Group">
+            <span class="logo-fallback">HELWA GROUP</span>
+          </div>
+          <button
+            type="button"
+            id="logoBackupBtn"
+            class="logo-backup-btn"
+            data-backup-btn="true"
+            title="Export backup skrip PWA (.json) — khusus Admin"
+            hidden
+          >
+            ⬇ Backup PWA
+          </button>
         </div>
+
         <div class="portal-badge">PORTAL INTERNAL · WAJIB LOGIN</div>
         <h1 class="portal-title">Finance &amp; Cash Flow Portal</h1>
         <p class="portal-desc" id="portalDesc">
@@ -283,6 +350,8 @@
     </div>
   </div>
 
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
@@ -294,8 +363,31 @@
       apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
     });
 
+    const PWA_BACKUP_FILES = Object.freeze([
+      "index.html",
+      "Loginpwa.html",
+      "Dashboardpwa.html",
+      "Mutasipwa.html",
+      "ArusKaspwa.html",
+      "LabaRugipwa.html",
+      "Neracapwa.html",
+      "Userpwa.html",
+      "BrandLogopwa.html",
+      "manifest.webmanifest",
+      "sw-helwa.js"
+    ]);
+
     const POS_SESSION_KEY = "helwa_pos_session_v1";
     let waitingServiceWorker = null;
+
+    function showToast_(msg) {
+      const el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast_._t);
+      showToast_._t = setTimeout(() => el.classList.remove("show"), 2800);
+    }
 
     function getStoreName_() {
       try {
@@ -377,14 +469,26 @@
       }
     }
 
+    function isAdminSession_(session) {
+      const u = session && session.user;
+      if (!u) return false;
+      const roleKey = String(u.roleKey || u.role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      return roleKey === "admin" || roleKey === "administrator" || roleKey === "owner";
+    }
+
     function enforceLoginGuard_() {
       const session = readSession_();
       const pill = document.getElementById("sessionLabel");
       const primaryLink = document.getElementById("primaryPortalLink");
+      const backupBtn = document.getElementById("logoBackupBtn");
 
       if (primaryLink) {
         primaryLink.textContent = "Sign In/Sign Up";
         primaryLink.href = PWA_CONFIG.loginUrl;
+      }
+
+      if (backupBtn) {
+        backupBtn.hidden = !isAdminSession_(session);
       }
 
       if (!session) {
@@ -400,8 +504,76 @@
       }
     }
 
+    async function exportPwaBackupJson_() {
+      const session = readSession_();
+      if (!isAdminSession_(session)) {
+        showToast_("Akses ditolak: backup PWA khusus Admin.");
+        return;
+      }
+
+      const btn = document.getElementById("logoBackupBtn");
+      const prevText = btn ? btn.textContent : "⬇ Backup PWA";
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "⏳ Exporting...";
+      }
+
+      try {
+        const base = new URL("./", window.location.href).href;
+        const files = {};
+        let okCount = 0;
+
+        await Promise.all(PWA_BACKUP_FILES.map(async (name) => {
+          try {
+            const res = await fetch(`${base}${name}?_ts=${Date.now()}`, { cache: "no-store" });
+            if (res.ok) {
+              files[name] = await res.text();
+              okCount += 1;
+            } else {
+              files[name] = `/* HTTP ${res.status} */`;
+            }
+          } catch (err) {
+            files[name] = `/* ERROR: ${err && err.message ? err.message : String(err)} */`;
+          }
+        }));
+
+        const now = new Date();
+        const payload = {
+          app: getStoreName_(),
+          outletId: PWA_CONFIG.outlet_id,
+          cachePrefix: PWA_CONFIG.cachePrefix,
+          exportedAt: now.toISOString(),
+          exportedBy: session.user.username || "admin",
+          sourceUrl: window.location.href,
+          fileCount: okCount,
+          files
+        };
+
+        const stamp = now.toISOString().replace(/[:T]/g, "-").slice(0, 19);
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `helwa-pwa-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        showToast_(`Backup PWA tersimpan (${okCount}/${PWA_BACKUP_FILES.length} file).`);
+      } catch (err) {
+        showToast_("Gagal backup: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText;
+        }
+      }
+    }
+
     function lockAllInternalLinks_() {
       document.addEventListener("click", (ev) => {
+        if (ev.target.closest("[data-backup-btn]")) return;
         const anchor = ev.target.closest("a");
         if (!anchor) return;
         const href = (anchor.getAttribute("href") || "").trim();
@@ -462,6 +634,9 @@
       }
       const cacheLabel = document.getElementById("cacheLabel");
       if (cacheLabel) cacheLabel.textContent = PWA_CONFIG.cachePrefix;
+
+      const backupBtn = document.getElementById("logoBackupBtn");
+      if (backupBtn) backupBtn.addEventListener("click", exportPwaBackupJson_);
 
       lockAllInternalLinks_();
       mountBrandLogo();

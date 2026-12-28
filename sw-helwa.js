@@ -1,5 +1,5 @@
 /* sw-helwa.js — Service Worker aman untuk PWA POS Helwa Group + GAS bypass */
-const CACHE_NAME = 'pos-helwa-v33';
+const CACHE_NAME = 'pos-helwa-v28';
 const OFFLINE_FALLBACK_URL = './index.html';
 
 const PRECACHE_ASSETS = [

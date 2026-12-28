@@ -1,5 +1,5 @@
 /* sw-helwa.js — Service Worker aman untuk PWA POS Helwa Group + GAS bypass */
-const CACHE_NAME = 'pos-helwa-v35';
+const CACHE_NAME = 'pos-helwa-v36';
 const OFFLINE_FALLBACK_URL = './index.html';
 
 const PRECACHE_ASSETS = [
@@ -21,7 +21,8 @@ function getScopeBase_() {
 }
 
 function toScopeKey(pathOrUrl) {
-  return new URL(pathOrUrl, getScopeBase_()).href;
+  const u = new URL(pathOrUrl, getScopeBase_());
+  return `${u.origin}${u.pathname}`;
 }
 
 function isGasRequest(url) {
@@ -98,16 +99,15 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE_NAME);
         try {
           const fresh = await fetch(req);
-          if (fresh && fresh.ok) {
-            const copy = fresh.clone();
-            event.waitUntil(cache.put(cleanUrlKey, copy));
+          if (fresh && fresh.ok && fresh.type !== 'opaque') {
+            event.waitUntil(cache.put(cleanUrlKey, fresh.clone()).catch(() => {}));
           }
           return fresh;
         } catch (_) {
-          const exact = await cache.match(req);
-          if (exact) return exact;
           const byPath = await cache.match(cleanUrlKey, { ignoreSearch: true });
           if (byPath) return byPath;
+          const exact = await cache.match(req, { ignoreSearch: true });
+          if (exact) return exact;
           return (
             (await cache.match(toScopeKey(OFFLINE_FALLBACK_URL), { ignoreSearch: true })) ||
             new Response('Offline — halaman belum tersedia di cache.', {
@@ -124,16 +124,20 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(req, { ignoreSearch: true });
+      const cached = await cache.match(cleanUrlKey, { ignoreSearch: true }) ||
+        await cache.match(req, { ignoreSearch: true });
 
-      const networkFetch = fetch(req)
-        .then(async (fresh) => {
-          if (fresh && fresh.ok) {
+      const networkFetch = (async () => {
+        try {
+          const fresh = await fetch(req);
+          if (fresh && fresh.ok && fresh.type !== 'opaque') {
             await cache.put(cleanUrlKey, fresh.clone());
           }
           return fresh;
-        })
-        .catch(() => null);
+        } catch (_) {
+          return null;
+        }
+      })();
 
       if (cached) {
         event.waitUntil(networkFetch);

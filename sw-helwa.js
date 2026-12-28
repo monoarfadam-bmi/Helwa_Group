@@ -1,5 +1,5 @@
 /* sw-helwa.js — Service Worker aman untuk PWA POS Helwa Group + GAS bypass */
-const CACHE_NAME = 'pos-helwa-v34';
+const CACHE_NAME = 'pos-helwa-v35';
 const OFFLINE_FALLBACK_URL = './index.html';
 
 const PRECACHE_ASSETS = [
@@ -16,8 +16,12 @@ const PRECACHE_ASSETS = [
   './BrandLogopwa.html'
 ];
 
-function toOriginKey(pathOrUrl) {
-  return new URL(pathOrUrl, self.location.origin).href;
+function getScopeBase_() {
+  return (self.registration && self.registration.scope) || self.location.origin + '/';
+}
+
+function toScopeKey(pathOrUrl) {
+  return new URL(pathOrUrl, getScopeBase_()).href;
 }
 
 function isGasRequest(url) {
@@ -40,11 +44,12 @@ self.addEventListener('install', (event) => {
             const req = new Request(asset, { cache: 'reload' });
             const res = await fetch(req);
             if (res && res.ok) {
-              await cache.put(toOriginKey(asset), res.clone());
+              await cache.put(toScopeKey(asset), res.clone());
             }
           } catch (_) {}
         })
       );
+      await self.skipWaiting();
     })()
   );
 });
@@ -94,7 +99,8 @@ self.addEventListener('fetch', (event) => {
         try {
           const fresh = await fetch(req);
           if (fresh && fresh.ok) {
-            event.waitUntil(cache.put(cleanUrlKey, fresh.clone()));
+            const copy = fresh.clone();
+            event.waitUntil(cache.put(cleanUrlKey, copy));
           }
           return fresh;
         } catch (_) {
@@ -102,7 +108,13 @@ self.addEventListener('fetch', (event) => {
           if (exact) return exact;
           const byPath = await cache.match(cleanUrlKey, { ignoreSearch: true });
           if (byPath) return byPath;
-          return (await cache.match(toOriginKey(OFFLINE_FALLBACK_URL), { ignoreSearch: true })) || Response.error();
+          return (
+            (await cache.match(toScopeKey(OFFLINE_FALLBACK_URL), { ignoreSearch: true })) ||
+            new Response('Offline — halaman belum tersedia di cache.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+            })
+          );
         }
       })()
     );
@@ -123,8 +135,18 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => null);
 
-      event.waitUntil(networkFetch);
-      return cached || (await networkFetch) || Response.error();
+      if (cached) {
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+
+      return (
+        (await networkFetch) ||
+        new Response('Offline — aset tidak tersedia.', {
+          status: 503,
+          headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+        })
+      );
     })()
   );
 });

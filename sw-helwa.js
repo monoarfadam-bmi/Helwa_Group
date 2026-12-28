@@ -1,5 +1,5 @@
 /* sw-helwa.js — Service Worker aman untuk PWA POS Helwa Group + GAS bypass */
-const CACHE_NAME = 'pos-helwa-v29';
+const CACHE_NAME = 'pos-helwa-v34';
 const OFFLINE_FALLBACK_URL = './index.html';
 
 const PRECACHE_ASSETS = [
@@ -16,14 +16,20 @@ const PRECACHE_ASSETS = [
   './BrandLogopwa.html'
 ];
 
+function toOriginKey(pathOrUrl) {
+  return new URL(pathOrUrl, self.location.origin).href;
+}
+
 function isGasRequest(url) {
   return (
     url.hostname === 'script.google.com' ||
     url.hostname.endsWith('.googleusercontent.com') ||
-    url.pathname.includes('/macros/s/')
+    url.pathname.includes('/macros/s/') ||
+    url.searchParams.has('callback')
   );
 }
 
+// 1. INSTALL: Pre-cache aman (tidak menggagalkan instalasi jika 1 file gagal)
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
@@ -34,7 +40,7 @@ self.addEventListener('install', (event) => {
             const req = new Request(asset, { cache: 'reload' });
             const res = await fetch(req);
             if (res && res.ok) {
-              await cache.put(asset, res.clone());
+              await cache.put(toOriginKey(asset), res.clone());
             }
           } catch (_) {}
         })
@@ -43,6 +49,7 @@ self.addEventListener('install', (event) => {
   );
 });
 
+// 2. ACTIVATE: Hapus cache versi lama & ambil alih klien
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
@@ -57,12 +64,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+// 3. MESSAGE: Dukungan update instan dari UI (tombol Muat Ulang / Update PWA)
 self.addEventListener('message', (event) => {
   if (event && event.data && event.data.type === 'SKIP_WAITING') {
     self.skipWaiting();
   }
 });
 
+// 4. FETCH: Bypass GAS & non-GET; Network-first untuk HTML; Cache-first + SWR untuk aset
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
@@ -76,6 +85,8 @@ self.addEventListener('fetch', (event) => {
     req.mode === 'navigate' ||
     (req.headers.get('accept') || '').includes('text/html');
 
+  const cleanUrlKey = `${url.origin}${url.pathname}`;
+
   if (isHtmlNavigation) {
     event.respondWith(
       (async () => {
@@ -83,14 +94,15 @@ self.addEventListener('fetch', (event) => {
         try {
           const fresh = await fetch(req);
           if (fresh && fresh.ok) {
-            event.waitUntil(cache.put(url.pathname, fresh.clone()));
+            event.waitUntil(cache.put(cleanUrlKey, fresh.clone()));
           }
           return fresh;
         } catch (_) {
           const exact = await cache.match(req);
           if (exact) return exact;
-          const byPath = await cache.match(url.pathname, { ignoreSearch: true });
-          return byPath || (await cache.match(OFFLINE_FALLBACK_URL, { ignoreSearch: true }));
+          const byPath = await cache.match(cleanUrlKey, { ignoreSearch: true });
+          if (byPath) return byPath;
+          return (await cache.match(toOriginKey(OFFLINE_FALLBACK_URL), { ignoreSearch: true })) || Response.error();
         }
       })()
     );
@@ -105,7 +117,7 @@ self.addEventListener('fetch', (event) => {
       const networkFetch = fetch(req)
         .then(async (fresh) => {
           if (fresh && fresh.ok) {
-            await cache.put(req, fresh.clone());
+            await cache.put(cleanUrlKey, fresh.clone());
           }
           return fresh;
         })

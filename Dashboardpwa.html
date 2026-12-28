@@ -3,8 +3,15 @@
 <head>
   <base target="_top">
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0b4fa2">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Helwa Finance">
   <title>Dashboard — <?= (typeof storeName !== "undefined" && storeName) ? storeName : "Helwa Group" ?></title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -639,7 +646,7 @@
               <div class="eyebrow">Catalog</div>
               <h3>Ringkasan Pos / Produk Terbaru</h3>
             </div>
-            <a class="btn btn-small" href="#" data-page="home" onclick="goPage('home');return false;">Halaman Home →</a>
+            <a class="btn btn-small" href="./index.html" data-page="home" onclick="goPage('home');return false;">Halaman Home →</a>
           </div>
           <div class="table-wrap">
             <table>
@@ -665,16 +672,32 @@
 
   <script>
     const APP_URL = '<?= typeof appUrl !== "undefined" ? appUrl : "" ?>';
+    const DEFAULT_PWA_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
     const STORE_NAME = '<?= typeof storeName !== "undefined" && storeName ? storeName : "Helwa Group" ?>';
     const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
     const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
     const HOME_PAGE = 'home';
-    const HOME_URL = 'home';
-    const HOME_FALLBACK_URL = HOME_URL;
-    const LOGOUT_URL = HOME_URL;
+    const HOME_FALLBACK_URL = './index.html';
+    const LOGIN_PWA_URL = './Loginpwa.html';
+    const BRAND_LOGO_PWA_URL = './BrandLogopwa.html';
+    const POS_SESSION_KEY = 'helwa_pos_session_v1';
+    const CACHE_ROWS_KEY = 'helwa_dash_rows_v1';
+    const CACHE_SUMMARY_KEY = 'helwa_dash_summary_v1';
+
+    const PAGE_ROUTES_PWA = {
+      home: './index.html',
+      dashboard: './Dashboardpwa.html',
+      mutasihelwamart: './Mutasipwa.html',
+      aruskas: './ArusKaspwa.html',
+      labarugi: './LabaRugipwa.html',
+      neraca: './Neracapwa.html',
+      useradd: './Userpwa.html',
+      flow: './Dashboardpwa.html?flow=project'
+    };
+
     const SERVER_TOKEN = '<?= typeof sessionToken !== "undefined" ? sessionToken : "" ?>';
     const SERVER_ROLE = '<?= typeof sessionRole !== "undefined" ? sessionRole : "" ?>';
-    const SERVER_ALLOWED_PAGES = <?!= JSON.stringify(typeof allowedPages !== "undefined" && Array.isArray(allowedPages) ? allowedPages : []) ?>;
+    const SERVER_ALLOWED_PAGES = [];
 
     const ALLOWED_PAGES_BY_ROLE = {
       admin: ['home', 'dashboard', 'mutasihelwamart', 'useradd', 'aruskas', 'labarugi', 'neraca', 'flow'],
@@ -696,7 +719,7 @@
     let cachedRows = null;
     let cachedSummary = null;
     let retryCount_ = 0;
-    const MAX_RETRY_ = 5;
+    const MAX_RETRY_ = 2;
 
     function getRunner_() {
       return (typeof google !== 'undefined' && google.script && google.script.run) ? google.script.run : null;
@@ -739,6 +762,11 @@
       showToast._t = setTimeout(() => el.classList.remove('show'), 2600);
     }
 
+    function registerPwaServiceWorker_() {
+      if (getRunner_() || !('serviceWorker' in navigator)) return;
+      navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).catch(() => {});
+    }
+
     function initLogos() {
       document.querySelectorAll('.brand-title-text').forEach(el => {
         el.textContent = STORE_NAME;
@@ -769,6 +797,24 @@
         };
         img.src = PRIMARY_LOGO_URL;
       });
+
+      if (!getRunner_()) {
+        fetch(BRAND_LOGO_PWA_URL, { cache: 'no-cache' })
+          .then(r => r.ok ? r.text() : '')
+          .then(html => {
+            if (!html || /<html/i.test(html) || /<\?!=/.test(html)) return;
+            document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
+              const img = wrap.querySelector('img.brand-img');
+              const fb = wrap.querySelector('.logo-fallback');
+              if (img) img.style.display = 'none';
+              if (fb) fb.style.display = 'none';
+              const holder = document.createElement('span');
+              holder.innerHTML = html;
+              wrap.prepend(holder);
+            });
+          })
+          .catch(() => {});
+      }
     }
 
     function normalizeRoleKey(role) {
@@ -783,6 +829,11 @@
       return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
     }
 
+    function parseJsonSafe_(raw) {
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (_) { return null; }
+    }
+
     function getToken_() {
       try {
         const t = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
@@ -794,6 +845,8 @@
       } catch (e) {}
       if (SERVER_TOKEN && SERVER_TOKEN.trim()) return SERVER_TOKEN.trim();
       try {
+        const pos = parseJsonSafe_(sessionStorage.getItem(POS_SESSION_KEY) || localStorage.getItem(POS_SESSION_KEY));
+        if (pos && pos.token) return String(pos.token).trim();
         return (sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim();
       } catch (e) {
         return '';
@@ -803,7 +856,12 @@
     function getSessionUser() {
       try {
         const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
-        return raw ? JSON.parse(raw) : null;
+        if (raw) return JSON.parse(raw);
+        const pos = parseJsonSafe_(sessionStorage.getItem(POS_SESSION_KEY) || localStorage.getItem(POS_SESSION_KEY));
+        if (pos && (pos.cashier || pos.username)) {
+          return { username: pos.cashier || pos.username, role: pos.role || 'staff' };
+        }
+        return null;
       } catch (e) {
         return null;
       }
@@ -823,7 +881,7 @@
 
     function getAllowedPages() {
       const u = getSessionUser();
-      const rk = normalizeRoleKey((u && (u.roleKey || u.role)) || SERVER_ROLE || 'staff');
+      const rk = normalizeRoleKey((u && (u.roleKey || u.role)) || SERVER_ROLE || 'admin');
       const roleDefault = ALLOWED_PAGES_BY_ROLE[rk] || ALLOWED_PAGES_BY_ROLE.staff;
       const stored = getStoredAllowedPages_();
       const pages = stored ? roleDefault.filter(p => stored.includes(p)) : roleDefault.slice();
@@ -890,16 +948,38 @@
       return candidates.some(c => scope.allowedSet.has(c));
     }
 
+    function resolveExecUrl_() {
+      try {
+        const q = new URLSearchParams(window.location.search || '');
+        const fromQ = (q.get('exec') || q.get('api') || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/(?:exec|dev)/i.test(fromQ)) return fromQ;
+      } catch (_) {}
+      try {
+        const saved = (localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || '').trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/?#]+\/(?:exec|dev)/i.test(saved)) return saved;
+      } catch (_) {}
+      return DEFAULT_PWA_EXEC_URL;
+    }
+
     function buildPageUrl_(page) {
-      const m = String(window.location.href || APP_URL || '').match(
-        /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
-      );
-      const base = (m && m[1]) ? m[1] : APP_URL;
-      if (!base) return page === HOME_PAGE ? HOME_FALLBACK_URL : '';
+      const runner = getRunner_();
+      if (runner) {
+        const m = String(window.location.href || APP_URL || '').match(
+          /(https:\/\/script\.google\.com\/(?:a\/macros\/[^/]+\/)?macros\/s\/[^/?#]+\/(?:exec|dev))/i
+        );
+        const base = (m && m[1]) ? m[1] : APP_URL;
+        if (base) {
+          const tok = getToken_();
+          const sep = base.indexOf('?') === -1 ? '?' : '&';
+          const extraQuery = page === 'flow' ? '&flow=project' : '';
+          return `${base}${sep}page=${encodeURIComponent(page)}${extraQuery}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
+        }
+      }
+      const target = PAGE_ROUTES_PWA[page] || HOME_FALLBACK_URL;
       const tok = getToken_();
-      const sep = base.indexOf('?') === -1 ? '?' : '&';
-      const extraQuery = page === 'flow' ? '&flow=project' : '';
-      return `${base}${sep}page=${encodeURIComponent(page)}${extraQuery}${tok ? '&token=' + encodeURIComponent(tok) : ''}`;
+      if (!tok || page === 'home') return target;
+      const sep = target.indexOf('?') === -1 ? '?' : '&';
+      return `${target}${sep}token=${encodeURIComponent(tok)}`;
     }
 
     function goPage(page) {
@@ -916,14 +996,14 @@
     function doLogout() {
       const tok = getToken_();
       try {
-        ['helwa_token', 'helwa_user', 'helwa_allowed_pages'].forEach(k => {
+        [POS_SESSION_KEY, 'helwa_token', 'helwa_user', 'helwa_role', 'helwa_allowed_pages'].forEach(k => {
           sessionStorage.removeItem(k);
           localStorage.removeItem(k);
         });
       } catch (e) {}
-      const homeTarget = buildPageUrl_(HOME_PAGE) || LOGOUT_URL || HOME_URL;
-      const done = () => redirectTop_(homeTarget);
       const runner = getRunner_();
+      const logoutTarget = runner ? (buildPageUrl_(HOME_PAGE) || HOME_FALLBACK_URL) : LOGIN_PWA_URL;
+      const done = () => redirectTop_(logoutTarget);
       if (runner && typeof runner.logout === 'function') runner.withSuccessHandler(done).withFailureHandler(done).logout(tok);
       else done();
     }
@@ -975,6 +1055,53 @@
           ? 'Scope PIC: Semua PIC (Role Admin)'
           : `Scope PIC: ${scope.allowedPics.length ? scope.allowedPics.join(', ') : 'Tidak ada PIC terikat'}`;
       }
+    }
+
+    function jsonpRequest_(baseUrl, params, timeoutMs) {
+      timeoutMs = timeoutMs || 12000;
+      return new Promise((resolve, reject) => {
+        const cbName = 'helwaDashCb_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+        const script = document.createElement('script');
+        let settled = false;
+
+        function cleanup() {
+          clearTimeout(timer);
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+        }
+
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Timeout JSONP (' + timeoutMs + 'ms).'));
+        }, timeoutMs);
+
+        window[cbName] = data => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          resolve(data);
+        };
+
+        script.onerror = () => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          reject(new Error('Gagal memuat skrip JSONP dari Apps Script.'));
+        };
+
+        const query = Object.assign({}, params || {}, { callback: cbName, _t: Date.now() });
+        const qs = Object.keys(query)
+          .filter(k => query[k] !== undefined && query[k] !== null && query[k] !== '')
+          .map(k => encodeURIComponent(k) + '=' + encodeURIComponent(String(query[k])))
+          .join('&');
+
+        const sep = baseUrl.indexOf('?') === -1 ? '?' : '&';
+        script.src = baseUrl + sep + qs;
+        script.async = true;
+        document.head.appendChild(script);
+      });
     }
 
     function toNum(v) {
@@ -1252,42 +1379,73 @@
       else refreshAllDashboard(false);
     }
 
+    function applyMutasiResponse_(res, notify, fromCache) {
+      if (res && typeof res === 'object' && !Array.isArray(res) && res.ok === false) {
+        showBanner(res.message || 'Gagal memuat data mutasi.');
+      }
+      const rows = Array.isArray(res) ? res : (res && Array.isArray(res.rows) ? res.rows : (res && Array.isArray(res.data) ? res.data : []));
+      cachedRows = rows;
+      if (!fromCache && rows.length) {
+        try { localStorage.setItem(CACHE_ROWS_KEY, JSON.stringify(rows)); } catch (_) {}
+      }
+      computeAndRender(selectedDays, rows);
+      document.getElementById('lastSyncLabel').textContent = (fromCache ? 'Cache: ' : 'Sinkron: ') + new Date().toLocaleTimeString('id-ID');
+      if (notify) showToast(fromCache ? 'Menampilkan data cache offline.' : 'Dashboard diperbarui.');
+    }
+
     function loadDashboardData_(runner, token, notify) {
       document.getElementById('lastSyncLabel').textContent = 'Menyinkronkan data...';
-      const mutasiFn =
-        typeof runner.getMutasiData === 'function' ? 'getMutasiData' :
-        typeof runner.getMutasiHelwaMartData === 'function' ? 'getMutasiHelwaMartData' : null;
 
-      if (mutasiFn) {
-        retryCount_ = 0;
-        runner
-          .withSuccessHandler(res => {
-            if (res && typeof res === 'object' && !Array.isArray(res) && res.ok === false) {
-              showBanner(res.message || 'Gagal memuat data mutasi.');
-            }
-            const rows = Array.isArray(res) ? res : (res && Array.isArray(res.rows) ? res.rows : (res && Array.isArray(res.data) ? res.data : []));
-            cachedRows = rows;
-            computeAndRender(selectedDays, rows);
-            document.getElementById('lastSyncLabel').textContent = 'Sinkron: ' + new Date().toLocaleTimeString('id-ID');
-            if (notify) showToast('Dashboard diperbarui.');
-          })
-          .withFailureHandler(err => showBanner('Gagal memuat ' + mutasiFn + '(): ' + (err && err.message ? err.message : String(err))))
-          [mutasiFn](token);
-      } else if (retryCount_ < MAX_RETRY_) {
-        retryCount_ += 1;
-        setTimeout(() => loadDashboardData_(runner, token, notify), 300);
+      if (runner) {
+        const mutasiFn =
+          typeof runner.getMutasiData === 'function' ? 'getMutasiData' :
+          typeof runner.getMutasiHelwaMartData === 'function' ? 'getMutasiHelwaMartData' : null;
+
+        if (mutasiFn) {
+          retryCount_ = 0;
+          runner
+            .withSuccessHandler(res => applyMutasiResponse_(res, notify, false))
+            .withFailureHandler(err => showBanner('Gagal memuat ' + mutasiFn + '(): ' + (err && err.message ? err.message : String(err))))
+            [mutasiFn](token);
+        }
+        if (typeof runner.getDashboardSummary === 'function') {
+          runner
+            .withSuccessHandler(res => {
+              if (!res || res.ok === false) return;
+              cachedSummary = res;
+              try { localStorage.setItem(CACHE_SUMMARY_KEY, JSON.stringify(res)); } catch (_) {}
+              renderSummary_(res, getFilteredRows_(cachedRows || []));
+            })
+            .withFailureHandler(() => {})
+            .getDashboardSummary(token);
+        }
+        return;
       }
 
-      if (typeof runner.getDashboardSummary === 'function') {
-        runner
-          .withSuccessHandler(res => {
-            if (!res || res.ok === false) return;
-            cachedSummary = res;
-            renderSummary_(res, getFilteredRows_(cachedRows || []));
-          })
-          .withFailureHandler(() => {})
-          .getDashboardSummary(token);
+      const cachedRowsRaw = parseJsonSafe_(localStorage.getItem(CACHE_ROWS_KEY));
+      const cachedSummaryRaw = parseJsonSafe_(localStorage.getItem(CACHE_SUMMARY_KEY));
+      if (cachedSummaryRaw) cachedSummary = cachedSummaryRaw;
+      if (Array.isArray(cachedRowsRaw) && cachedRowsRaw.length) {
+        applyMutasiResponse_(cachedRowsRaw, false, true);
       }
+
+      const execUrl = resolveExecUrl_();
+      jsonpRequest_(execUrl, { action: 'mutasi', token }, 12000)
+        .then(res => applyMutasiResponse_(res, notify, false))
+        .catch(err => {
+          const msg = (err && err.message) ? err.message : String(err);
+          showBanner('Mode PWA: gagal sinkron ke Apps Script (' + msg + '). Cek deployment doGet.');
+          if (!cachedRows) computeAndRender(selectedDays, []);
+        });
+
+      jsonpRequest_(execUrl, { action: 'dashboard_summary', token }, 12000)
+        .then(res => {
+          if (!res || res.ok === false) return;
+          cachedSummary = res;
+          try { localStorage.setItem(CACHE_SUMMARY_KEY, JSON.stringify(res)); } catch (_) {}
+          renderSummary_(res, getFilteredRows_(cachedRows || []));
+        })
+        .catch(() => {});
     }
 
     function refreshAllDashboard(notify) {
@@ -1295,17 +1453,7 @@
       const runner = getRunner_();
       const token = getToken_();
 
-      if (!runner) {
-        if (retryCount_ < MAX_RETRY_) {
-          retryCount_ += 1;
-          setTimeout(() => refreshAllDashboard(notify), 300);
-          return;
-        }
-        showBanner('Koneksi google.script.run tidak tersedia.');
-        return;
-      }
-
-      if (typeof runner.getSessionInfo === 'function' && token) {
+      if (runner && typeof runner.getSessionInfo === 'function' && token) {
         runner
           .withSuccessHandler(res => {
             if (res && res.ok && res.user) {
@@ -1332,6 +1480,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      registerPwaServiceWorker_();
       initLogos();
       buildNav();
       refreshAllDashboard(false);

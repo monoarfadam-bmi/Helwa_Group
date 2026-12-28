@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Manajemen User — Helwa Group</title>
+  <meta name="theme-color" content="#0b4fa2">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="theme-color" content="#0b4fa2">
-  <title>Manajemen User — Helwa Group</title>
+  <meta name="apple-mobile-web-app-title" content="Helwa Finance">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,7 +31,7 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
+      padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
       margin: 0;
       background:
         radial-gradient(circle at 10% 8%, rgba(11, 79, 162, 0.10), transparent 40%),
@@ -65,18 +66,12 @@
       text-decoration: none;
     }
 
-    .brand-logo-wrap {
-      width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.14);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      flex-shrink: 0;
+    .nav-brand img,
+    .nav-brand svg {
+      height: 28px;
+      width: auto;
+      object-fit: contain;
     }
-    .brand-logo-wrap img { max-width: 100%; max-height: 100%; object-fit: contain; }
 
     .nav-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
@@ -101,10 +96,6 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.25);
     }
-
-    .badge-pill { display: inline-flex; padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .badge-online { background: #dcfce7; color: #15803d; }
-    .badge-offline { background: #fef3c7; color: #92400e; }
 
     .nav-btn {
       display: inline-flex;
@@ -196,28 +187,14 @@
       border: 1px solid var(--helwa-border);
       border-radius: 8px;
       font-size: 14px;
+      font-family: inherit;
       color: var(--helwa-text);
       background: #fbfdff;
-      font-family: inherit;
     }
 
     input[readonly] { background: #f1f5f9; color: #475569; }
-
-    .search-input {
-      width: 260px;
-      margin-top: 0;
-      padding: 6px 10px;
-      font-size: 12.5px;
-    }
-
-    .table-select {
-      width: auto;
-      min-width: 104px;
-      margin-top: 0;
-      padding: 4px 8px;
-      font-size: 12px;
-      border-radius: 6px;
-    }
+    .search-input { width: 260px; margin-top: 0; padding: 6px 10px; font-size: 12.5px; }
+    .table-select { width: auto; min-width: 104px; margin-top: 0; padding: 4px 8px; font-size: 12px; border-radius: 6px; }
 
     .password-wrap { position: relative; display: flex; align-items: center; }
     .password-wrap input { padding-right: 68px; }
@@ -334,10 +311,26 @@
     .btn-del:hover { background: #fecaca; }
     .btn-del:disabled { opacity: 0.55; cursor: not-allowed; }
 
-    .role-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #e8f1fc; color: var(--helwa-blue-dark); }
+    .role-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #e8f1fc;
+      color: var(--helwa-blue-dark);
+    }
     .role-badge.admin { background: #fef3c7; color: #92400e; }
 
-    .ver-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .ver-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
     .ver-badge.yes { background: #dcfce7; color: var(--helwa-ok); border: 1px solid #86efac; }
     .ver-badge.no { background: #fef2f2; color: var(--helwa-danger); border: 1px solid #fecaca; }
 
@@ -345,20 +338,67 @@
     .ok { color: var(--helwa-ok); }
     .err { color: var(--helwa-danger); }
 
-    .section-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .section-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
 
-    .table-wrap { margin-top: 8px; overflow-x: auto; border: 1px solid var(--helwa-border); border-radius: 10px; }
+    .table-wrap {
+      margin-top: 8px;
+      overflow-x: auto;
+      border: 1px solid var(--helwa-border);
+      border-radius: 10px;
+    }
+
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th { padding: 9px 10px; text-align: left; background: #f3f7fd; color: var(--helwa-blue-dark); border-bottom: 1px solid var(--helwa-border); white-space: nowrap; }
+    th {
+      padding: 9px 10px;
+      text-align: left;
+      background: #f3f7fd;
+      color: var(--helwa-blue-dark);
+      border-bottom: 1px solid var(--helwa-border);
+      white-space: nowrap;
+    }
     td { padding: 9px 10px; border-bottom: 1px solid #edf2f8; white-space: nowrap; }
     tbody tr:hover { background: #f8fbff; }
     .muted { padding: 14px; text-align: center; color: var(--helwa-muted); }
 
-    .locked-box { padding: 20px; border-radius: 12px; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; font-weight: 700; text-align: center; }
+    .locked-box {
+      padding: 20px;
+      border-radius: 12px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-weight: 700;
+      text-align: center;
+    }
 
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(6, 47, 99, 0.45); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 47, 99, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
     .modal-backdrop.open { display: flex; }
-    .modal-card { width: 100%; max-width: 460px; background: #ffffff; border-radius: 14px; border: 1px solid var(--helwa-border); padding: 20px; box-shadow: 0 14px 36px rgba(6, 47, 99, 0.25); }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid var(--helwa-border);
+      padding: 20px;
+      box-shadow: 0 14px 36px rgba(6, 47, 99, 0.25);
+      max-height: 92dvh;
+      overflow-y: auto;
+    }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
 
     @media (max-width: 640px) {
@@ -372,22 +412,18 @@
 <body>
   <div class="page-wrap">
     <nav class="nav-bar" aria-label="Navigasi utama">
-      <a class="nav-brand" href="#" onclick="goPage('home');return false;">
-        <span class="brand-logo-wrap">
-          <img class="brand-img" alt="Logo Helwa Group" referrerpolicy="no-referrer">
-          <span class="logo-fallback" style="display:none;font-size:11px;font-weight:800;color:#fff;">HG</span>
-        </span>
-        <span class="brand-title-text">Helwa Group</span>
+      <a class="nav-brand" href="./index.html" onclick="goPage('home');return false;">
+        <span id="navBrandLogo">HELWA</span>
+        <span>Helwa Group</span>
       </a>
       <div class="nav-actions">
-        <span class="badge-pill badge-online" id="netBadge">● Online</span>
         <div class="nav-user-stack">
           <span class="user-name-chip" id="userNameBadge">User</span>
           <span class="role-chip" id="roleBadge">Role: -</span>
         </div>
-        <button type="button" class="nav-btn" onclick="goPage('mutasihelwamart')">Mutasi</button>
+        <button type="button" class="nav-btn" onclick="goPage('mutasi')">Mutasi</button>
         <button type="button" class="nav-btn" id="btnNavDashboard" onclick="goPage('dashboard')">Dashboard</button>
-        <button type="button" class="nav-btn" id="btnNavFlow" onclick="goPage('flow')">Flow Project</button>
+        <button type="button" class="nav-btn" id="btnNavFlow" onclick="goPage('home')">Home</button>
         <button type="button" class="nav-btn nav-btn-gold" onclick="doLogout()">Keluar</button>
       </div>
     </nav>
@@ -457,9 +493,8 @@
               <label for="redirect">Halaman Awal (opsional)</label>
               <select id="redirect">
                 <option value="">Otomatis sesuai role</option>
-                <option value="mutasihelwamart">Mutasi Helwa Mart</option>
+                <option value="mutasi">Mutasi Helwa Mart</option>
                 <option value="dashboard">Dashboard</option>
-                <option value="flow">Flow Project</option>
               </select>
             </div>
             <div>
@@ -573,7 +608,6 @@
     </div>
   </div>
 
-  <!-- Modal Edit User Tolak -->
   <div id="editRejectedModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editRejectedTitle" aria-hidden="true">
     <div class="modal-card">
       <h4 id="editRejectedTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Edit Data User Tolak</h4>
@@ -581,7 +615,6 @@
       <form id="editRejectedForm" novalidate>
         <label for="rejEditEmail">Email</label>
         <input type="text" id="rejEditEmail" readonly>
-
         <div class="grid-2">
           <div>
             <label for="rejEditNama">Nama Lengkap</label>
@@ -592,7 +625,6 @@
             <input type="tel" id="rejEditWhatsapp" inputmode="tel" placeholder="6281234567890">
           </div>
         </div>
-
         <div class="grid-2">
           <div>
             <label for="rejEditRole">Role</label>
@@ -608,7 +640,6 @@
             <input type="text" id="rejEditCatatan" placeholder="Contoh: Data belum sesuai">
           </div>
         </div>
-
         <div id="rejEditStatus" role="alert" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" id="btnCancelRejEdit">Batal</button>
@@ -618,7 +649,6 @@
     </div>
   </div>
 
-  <!-- Modal Edit & Verifikasi Ulang User -->
   <div id="editUserModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" aria-hidden="true">
     <div class="modal-card">
       <h4 id="editModalTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Edit &amp; Verifikasi Ulang User</h4>
@@ -626,7 +656,6 @@
       <form id="editUserForm" novalidate>
         <label for="editUsername">Username / Email</label>
         <input type="text" id="editUsername" readonly>
-
         <div class="grid-2">
           <div>
             <label for="editNama">Nama Lengkap</label>
@@ -637,7 +666,6 @@
             <input type="tel" id="editWhatsapp" inputmode="tel" placeholder="6281234567890">
           </div>
         </div>
-
         <div class="grid-2">
           <div>
             <label for="editRole">Role</label>
@@ -653,26 +681,21 @@
             <input type="text" id="editPic">
           </div>
         </div>
-
         <label for="editRedirect">Halaman Awal</label>
         <select id="editRedirect">
           <option value="">Otomatis sesuai role</option>
-          <option value="mutasihelwamart">Mutasi Helwa Mart</option>
+          <option value="mutasi">Mutasi Helwa Mart</option>
           <option value="dashboard">Dashboard</option>
-          <option value="flow">Flow Project</option>
         </select>
-
         <label for="editPassword">Password Baru (opsional, min. 6 karakter)</label>
         <div class="password-wrap">
           <input type="password" id="editPassword" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah">
           <button type="button" class="btn-toggle-pw" data-target="editPassword">Lihat</button>
         </div>
-
         <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-weight:600;cursor:pointer;">
           <input type="checkbox" id="editReverify" checked style="width:auto;margin:0;">
           <span>Tambah hitungan verifikasi ulang (+1x) oleh Admin</span>
         </label>
-
         <div id="editStatus" role="alert" style="margin-top:8px;font-size:12.5px;font-weight:700;"></div>
         <div class="modal-actions">
           <button type="button" class="btn-secondary" id="btnCancelEdit">Batal</button>
@@ -682,7 +705,6 @@
     </div>
   </div>
 
-  <!-- Modal Verifikasi Password Admin -->
   <div id="adminAuthModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="authModalTitle" aria-hidden="true">
     <div class="modal-card">
       <h4 id="authModalTitle" style="margin:0 0 6px;color:var(--helwa-blue-dark);">Verifikasi Password Admin</h4>
@@ -705,34 +727,27 @@
   </div>
 
   <script>
-    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec';
-    const DEFAULT_OUTLET_ID = 'helwa';
-    const STORE_NAME = localStorage.getItem('helwa_store_name') || 'Helwa Group';
-    const BRAND_LOGO_PATH = './BrandLogopwa.html';
-    const PRIMARY_LOGO_URL = 'https://lh3.googleusercontent.com/d/1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK';
-    const BACKUP_LOGO_URL = 'https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400';
-    const LOGIN_PWA_FILE = './Loginpwa.html';
-    const LOGOUT_URL = 'https://monoarfadam-bmi.github.io/Helwa_Group/';
-    const MIN_PASSWORD_LEN = 6;
-    const VERIFY_LOG_KEY = 'helwa_user_verify_log_v1';
-    const USERS_CACHE_KEY = 'helwa_users_cache_v1';
-    const PENDING_CACHE_KEY = 'helwa_pending_users_cache_v1';
-    const REJECTED_CACHE_KEY = 'helwa_rejected_users_cache_v1';
-    const POS_SESSION_KEY = 'helwa_pos_session_v1';
-    const LAST_USER_KEY = 'helwa_last_username_v1';
+    const PWA_USER_CONFIG = Object.freeze({
+      outlet_id: "helwa",
+      execUrl: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec",
+      loginUrl: "./Loginpwa.html",
+      brandLogoPath: "./BrandLogopwa.html",
+      swPath: "./sw-helwa.js",
+      swScope: "./",
+      requestTimeoutMs: 25000
+    });
 
-    const PWA_PAGE_MAP = {
-      home: './index.html',
-      dashboard: './Dashboardpwa.html',
-      aruskas: './ArusKaspwa.html',
-      labarugi: './LabaRugipwa.html',
-      neraca: './Neracapwa.html',
-      useradd: './Userpwa.html',
-      mutasi: './Mutasipwa.html',
-      mutasihelwamart: './Mutasipwa.html',
-      flow: './index.html',
-      login: LOGIN_PWA_FILE
+    const PWA_ROUTES = {
+      home: "./index.html",
+      dashboard: "./Dashboardpwa.html",
+      mutasi: "./Mutasipwa.html",
+      mutasihelwamart: "./Mutasipwa.html",
+      user: "./Userpwa.html"
     };
+
+    const MIN_PASSWORD_LEN = 6;
+    const VERIFY_LOG_KEY = "helwa_user_verify_log_v1";
+    const POS_SESSION_KEY = "helwa_pos_session_v1";
 
     let isAdminVerified = false;
     let isSubmittingUser = false;
@@ -745,58 +760,58 @@
     let pendingAdminCallback = null;
     let cachedUsers = [];
 
+    function getApiEndpoint_() {
+      try {
+        const saved = (localStorage.getItem("helwa_exec_url") || sessionStorage.getItem("helwa_exec_url") || "").trim();
+        if (/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/i.test(saved)) return saved;
+      } catch (_) {}
+      return PWA_USER_CONFIG.execUrl;
+    }
+
     function normalizeRoleKey_(role) {
-      const r = String(role || '').trim().toLowerCase().replace(/[^a-z]/g, '');
-      if (r === 'admin' || r === 'administrator' || r === 'owner') return 'admin';
-      if (r === 'spv' || r === 'supervisor' || r === 'picfinance') return 'spv';
-      if (r === 'cashier' || r === 'cahsier' || r === 'kasir') return 'cashier';
-      return 'staff';
+      const r = String(role || "").trim().toLowerCase().replace(/[^a-z]/g, "");
+      if (r === "admin" || r === "administrator" || r === "owner") return "admin";
+      if (r === "spv" || r === "supervisor" || r === "picfinance") return "spv";
+      if (r === "cashier" || r === "cahsier" || r === "kasir") return "cashier";
+      return "staff";
     }
 
     function roleLabelFromKey_(roleKey) {
-      if (roleKey === 'admin') return 'Admin';
-      if (roleKey === 'spv') return 'Spv';
-      if (roleKey === 'cashier') return 'Cashier';
-      return 'Staff';
+      if (roleKey === "admin") return "Admin";
+      if (roleKey === "spv") return "Spv";
+      if (roleKey === "cashier") return "Cashier";
+      return "Staff";
     }
 
     function normalizeWaNumber_(raw) {
-      let digits = String(raw || '').replace(/\D/g, '');
-      if (!digits) return '';
-      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
-      else if (digits.startsWith('8')) digits = '62' + digits;
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
       return digits;
     }
 
     function extractWa_(obj) {
-      if (!obj || typeof obj !== 'object') return '';
-      return normalizeWaNumber_(obj.whatsapp || obj.wa || obj.noWa || obj.phone || '');
+      if (!obj || typeof obj !== "object") return "";
+      return normalizeWaNumber_(obj.whatsapp || obj.wa || obj.noWa || obj.phone || "");
     }
 
     function buildWaDecisionUrl_(wa, statusLabel, email, nama, catatan) {
       const cleanWa = normalizeWaNumber_(wa);
-      if (!cleanWa) return '';
+      if (!cleanWa) return "";
       const text =
-        'Halo ' + (nama || email || 'User') + ',\n' +
-        'Status pengajuan akun Helwa Group (' + (email || '-') + '): *' + statusLabel + '*.\n' +
-        (catatan ? 'Catatan: ' + catatan + '\n' : '') +
-        'Silakan cek email atau hubungi Admin jika ada pertanyaan.';
-      return 'https://wa.me/' + cleanWa + '?text=' + encodeURIComponent(text);
-    }
-
-    function getExecBaseUrl_() {
-      try {
-        const saved = (localStorage.getItem('helwa_exec_url') || sessionStorage.getItem('helwa_exec_url') || '').trim();
-        if (/^https?:\/\//i.test(saved)) return saved;
-      } catch (_) {}
-      return DEFAULT_EXEC_URL;
+        "Halo " + (nama || email || "User") + ",\n" +
+        "Status pengajuan akun Helwa Group (" + (email || "-") + "): *" + statusLabel + "*.\n" +
+        (catatan ? "Catatan: " + catatan + "\n" : "") +
+        "Silakan cek email atau hubungi Admin jika ada pertanyaan.";
+      return "https://wa.me/" + cleanWa + "?text=" + encodeURIComponent(text);
     }
 
     function readVerifyLog_() {
       try {
         const raw = localStorage.getItem(VERIFY_LOG_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
-        return (parsed && typeof parsed === 'object') ? parsed : {};
+        return (parsed && typeof parsed === "object") ? parsed : {};
       } catch (_) { return {}; }
     }
 
@@ -805,37 +820,35 @@
     }
 
     function getVerifyMeta_(userObj) {
-      const key = String((userObj && userObj.username) || '').trim().toLowerCase();
+      const key = String((userObj && userObj.username) || "").trim().toLowerCase();
       const logMap = readVerifyLog_();
       const localEntry = (key && logMap[key]) ? logMap[key] : null;
       const serverCount = Number((userObj && (userObj.verifiedCount || userObj.verifyCount)) || 0);
       const localCount = Number((localEntry && localEntry.count) || 0);
       const count = Math.max(serverCount, localCount);
       const verified = Boolean((userObj && userObj.verified) || (localEntry && localEntry.verified) || count > 0);
-      const lastAt = (userObj && userObj.verifiedAt) || (localEntry && localEntry.lastAt) || '';
-      const lastBy = (userObj && userObj.verifiedBy) || (localEntry && localEntry.lastBy) || '';
-      return { verified, count, lastAt, lastBy };
+      return {
+        verified,
+        count,
+        lastAt: (userObj && userObj.verifiedAt) || (localEntry && localEntry.lastAt) || "",
+        lastBy: (userObj && userObj.verifiedBy) || (localEntry && localEntry.lastBy) || ""
+      };
     }
 
     function recordVerifyIncrement_(username, adminName) {
-      const key = String(username || '').trim().toLowerCase();
+      const key = String(username || "").trim().toLowerCase();
       if (!key) return 0;
       const logMap = readVerifyLog_();
       const prev = logMap[key] || { count: 0, verified: false };
       const nextCount = Number(prev.count || 0) + 1;
-      logMap[key] = {
-        count: nextCount,
-        verified: true,
-        lastAt: new Date().toISOString(),
-        lastBy: adminName || (getSessionObj_().username || 'admin')
-      };
+      logMap[key] = { count: nextCount, verified: true, lastAt: new Date().toISOString(), lastBy: adminName || (getSessionObj_().username || "admin") };
       writeVerifyLog_(logMap);
       return nextCount;
     }
 
     function getSessionObj_() {
       try {
-        const raw = sessionStorage.getItem('helwa_user') || localStorage.getItem('helwa_user');
+        const raw = sessionStorage.getItem("helwa_user") || localStorage.getItem("helwa_user");
         return raw ? (JSON.parse(raw) || {}) : {};
       } catch (_) { return {}; }
     }
@@ -843,191 +856,131 @@
     function getSessionRoleKey_() {
       const u = getSessionObj_();
       if (u && (u.roleKey || u.role)) return normalizeRoleKey_(u.roleKey || u.role);
-      try { return normalizeRoleKey_(sessionStorage.getItem('helwa_role') || localStorage.getItem('helwa_role')); } catch (_) { return 'staff'; }
+      try { return normalizeRoleKey_(sessionStorage.getItem("helwa_role") || localStorage.getItem("helwa_role")); }
+      catch (_) { return "staff"; }
     }
 
     function getAuthToken_() {
       try {
-        const qTok = (new URLSearchParams(window.location.search || '').get('token') || '').trim();
-        if (qTok) {
-          sessionStorage.setItem('helwa_token', qTok);
-          localStorage.setItem('helwa_token', qTok);
-          return qTok;
-        }
+        const qTok = (new URLSearchParams(window.location.search || "").get("token") || "").trim();
+        if (qTok) { sessionStorage.setItem("helwa_token", qTok); localStorage.setItem("helwa_token", qTok); return qTok; }
       } catch (_) {}
-      try { return String(sessionStorage.getItem('helwa_token') || localStorage.getItem('helwa_token') || '').trim(); } catch (_) { return ''; }
+      try { return String(sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim(); }
+      catch (_) { return ""; }
     }
 
     function buildApiPayload_(fnName, args) {
       const tok = getAuthToken_();
-      if (fnName === 'verifyLogin') {
-        return { action: 'verifyLogin', username: args[0] || '', password: args[1] || '', outlet_id: args[2] || DEFAULT_OUTLET_ID };
-      }
-      if (fnName === 'logout') return { action: 'logout', token: args[0] || tok };
-      if (fnName === 'getPendingUsersForAdmin') return { action: 'getPendingUsersForAdmin', token: args[0] || tok };
-      if (fnName === 'approvePendingUserByAdmin') {
-        return { action: 'approvePendingUserByAdmin', email: args[0] || '', token: args[1] || tok, role: args[2] || '', notifyChannel: args[3] || 'both' };
-      }
-      if (fnName === 'rejectPendingUserByAdmin') {
-        return { action: 'rejectPendingUserByAdmin', email: args[0] || '', token: args[1] || tok, notifyChannel: args[2] || 'both' };
-      }
-      if (fnName === 'getRejectedUsersForAdmin') return { action: 'getRejectedUsersForAdmin', token: args[0] || tok };
-      if (fnName === 'updateRejectedUserByAdmin') return { action: 'updateRejectedUserByAdmin', user: args[0] || {}, ...(args[0] || {}), token: args[1] || tok };
-      if (fnName === 'deleteRejectedUserByAdmin') return { action: 'deleteRejectedUserByAdmin', email: args[0] || '', token: args[1] || tok };
-      if (fnName === 'getUsersForAdmin') return { action: 'getUsersForAdmin', token: args[0] || tok };
-      if (fnName === 'addUserByAdmin') return { action: 'addUserByAdmin', user: args[0] || {}, ...(args[0] || {}), token: args[1] || tok };
-      if (fnName === 'updateUserByAdmin') return { action: 'updateUserByAdmin', user: args[0] || {}, ...(args[0] || {}), token: args[1] || tok };
-      if (fnName === 'resetUserPasswordByAdmin') return { action: 'resetUserPasswordByAdmin', username: args[0] || '', password: args[1] || '', newPassword: args[1] || '', token: args[2] || tok };
-      if (fnName === 'deleteUserByAdmin') return { action: 'deleteUserByAdmin', username: args[0] || '', token: args[1] || tok };
+      if (fnName === "verifyLogin") return { action: "verifyLogin", username: args[0] || "", password: args[1] || "", outlet_id: args[2] || PWA_USER_CONFIG.outlet_id };
+      if (fnName === "logout") return { action: "logout", token: args[0] || tok };
+      if (fnName === "getPendingUsersForAdmin") return { action: "getPendingUsers", token: args[0] || tok };
+      if (fnName === "approvePendingUserByAdmin") return { action: "approvePendingUser", username: args[0] || "", token: args[1] || tok, role: args[2] || "", notifyChannel: args[3] || "both" };
+      if (fnName === "rejectPendingUserByAdmin") return { action: "rejectPendingUser", username: args[0] || "", token: args[1] || tok, notifyChannel: args[2] || "both" };
+      if (fnName === "getRejectedUsersForAdmin") return { action: "getRejectedUsers", token: args[0] || tok };
+      if (fnName === "updateRejectedUserByAdmin") return { action: "updateRejectedUser", user: args[0] || {}, token: args[1] || tok };
+      if (fnName === "deleteRejectedUserByAdmin") return { action: "deleteRejectedUser", username: args[0] || "", token: args[1] || tok };
+      if (fnName === "getUsersForAdmin") return { action: "getUsersForAdmin", token: args[0] || tok };
+      if (fnName === "addUserByAdmin") return { action: "addUserByAdmin", user: args[0] || {}, token: args[1] || tok };
+      if (fnName === "updateUserByAdmin") return { action: "updateUserByAdmin", user: args[0] || {}, token: args[1] || tok };
+      if (fnName === "resetUserPasswordByAdmin") return { action: "resetUserPasswordByAdmin", username: args[0] || "", newPassword: args[1] || "", token: args[2] || tok };
+      if (fnName === "deleteUserByAdmin") return { action: "deleteUserByAdmin", username: args[0] || "", token: args[1] || tok };
       return { action: fnName, token: tok };
     }
 
-    function callApiJsonp_(payload) {
-      return new Promise((resolve, reject) => {
-        const cb = '__helwaUsrCb_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-        const script = document.createElement('script');
-        let done = false;
-        const cleanup = () => {
-          done = true;
-          clearTimeout(timer);
-          try { delete window[cb]; } catch (_) { window[cb] = undefined; }
-          if (script.parentNode) script.parentNode.removeChild(script);
-        };
-        const timer = setTimeout(() => { if (!done) { cleanup(); reject(new Error('Koneksi ke server timeout.')); } }, 25000);
-        window[cb] = data => { if (!done) { cleanup(); resolve(data); } };
-        const url = new URL(getExecBaseUrl_());
-        Object.entries(payload || {}).forEach(([k, v]) => {
-          if (v !== undefined && v !== null && v !== '' && typeof v !== 'object') url.searchParams.set(k, String(v));
-        });
-        url.searchParams.set('callback', cb);
-        url.searchParams.set('_ts', String(Date.now()));
-        script.src = url.toString();
-        script.async = true;
-        script.onerror = () => { if (!done) { cleanup(); reject(new Error('Gagal terhubung ke server.')); } };
-        document.head.appendChild(script);
+    function callApiJsonp_(payload, onSuccess, onFailure) {
+      const cb = "__helwaUserCb_" + Date.now() + "_" + Math.floor(Math.random() * 10000);
+      const script = document.createElement("script");
+      let done = false;
+      const cleanup = () => {
+        done = true;
+        clearTimeout(timer);
+        try { delete window[cb]; } catch (_) { window[cb] = undefined; }
+        if (script.parentNode) script.parentNode.removeChild(script);
+      };
+      const timer = setTimeout(() => { if (!done) { cleanup(); onFailure?.(new Error("JSONP timeout.")); } }, PWA_USER_CONFIG.requestTimeoutMs);
+      window[cb] = data => { if (!done) { cleanup(); onSuccess?.(data); } };
+      const url = new URL(getApiEndpoint_());
+      Object.entries(payload || {}).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== "") {
+          url.searchParams.set(k, typeof v === "object" ? JSON.stringify(v) : String(v));
+        }
       });
+      url.searchParams.set("callback", cb);
+      url.searchParams.set("_ts", String(Date.now()));
+      script.src = url.toString();
+      script.async = true;
+      script.onerror = () => { if (!done) { cleanup(); onFailure?.(new Error("JSONP gagal.")); } };
+      document.head.appendChild(script);
     }
 
     function callServer_(fnName, args, onSuccess, onFailure) {
-      const payload = Object.assign({ outlet_id: DEFAULT_OUTLET_ID }, buildApiPayload_(fnName, args || []));
-      fetch(getExecBaseUrl_(), {
-        method: 'POST',
-        redirect: 'follow',
-        cache: 'no-store',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      const payload = buildApiPayload_(fnName, args || []);
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), PWA_USER_CONFIG.requestTimeoutMs);
+      fetch(getApiEndpoint_(), {
+        method: "POST",
+        redirect: "follow",
+        cache: "no-store",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        signal: ctrl.signal,
         body: JSON.stringify(payload)
       })
-        .then(r => r.text())
-        .then(t => JSON.parse(t))
-        .catch(() => callApiJsonp_(payload))
-        .then(data => { if (onSuccess) onSuccess(data); })
-        .catch(err => { if (onFailure) onFailure(err); });
-    }
-
-    function redirectTop_(url) {
-      if (!url) return;
-      try { if (window.top && window.top !== window.self) { window.top.location.href = url; return; } } catch (_) {}
-      window.location.href = url;
+        .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.text(); })
+        .then(t => {
+          try { onSuccess?.(JSON.parse(t)); }
+          catch (_) { callApiJsonp_(payload, onSuccess, onFailure); }
+        })
+        .catch(() => callApiJsonp_(payload, onSuccess, onFailure))
+        .finally(() => clearTimeout(timer));
     }
 
     function goPage(page) {
+      const file = PWA_ROUTES[page] || "./index.html";
       const tok = getAuthToken_();
-      const file = PWA_PAGE_MAP[page] || './Userpwa.html';
-      redirectTop_(`${file}${tok ? '?token=' + encodeURIComponent(tok) : ''}`);
+      const target = new URL(file, window.location.href);
+      if (tok) target.searchParams.set("token", tok);
+      window.location.assign(target.toString());
     }
 
     function doLogout() {
       const tok = getAuthToken_();
       isAdminVerified = false;
       try {
-        [
-          'helwa_user', 'helwa_token', 'helwa_role', 'helwa_allowed_pages',
-          POS_SESSION_KEY, LAST_USER_KEY, USERS_CACHE_KEY, PENDING_CACHE_KEY, REJECTED_CACHE_KEY
-        ].forEach(k => {
+        ["helwa_user", "helwa_token", "helwa_role", "helwa_allowed_pages", POS_SESSION_KEY].forEach(k => {
           sessionStorage.removeItem(k);
           localStorage.removeItem(k);
         });
       } catch (_) {}
-      const target = LOGOUT_URL || LOGIN_PWA_FILE;
-      const finish = () => redirectTop_(target);
-      callServer_('logout', [tok], finish, finish);
-    }
-
-    function syncNetBadge() {
-      const badge = document.getElementById('netBadge');
-      const online = navigator.onLine;
-      if (!badge) return;
-      badge.classList.toggle('badge-online', online);
-      badge.classList.toggle('badge-offline', !online);
-      badge.textContent = online ? '● Online' : '● Offline';
-    }
-
-    function applyLogoSrc_(url) {
-      if (!url) return;
-      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
-        const img = wrap.querySelector('img.brand-img');
-        const fb = wrap.querySelector('.logo-fallback');
-        if (!img) return;
-        img.style.display = '';
-        if (fb) fb.style.display = 'none';
-        img.dataset.retried = '';
-        img.src = url;
-      });
-    }
-
-    async function initLogos() {
-      document.querySelectorAll('.brand-title-text').forEach(el => { el.textContent = STORE_NAME; });
-      document.title = `Manajemen User — ${STORE_NAME}`;
-      document.querySelectorAll('.brand-logo-wrap').forEach(wrap => {
-        const img = wrap.querySelector('img.brand-img');
-        const fb = wrap.querySelector('.logo-fallback');
-        if (!img) return;
-        img.onerror = function() {
-          if (!img.dataset.retried) {
-            img.dataset.retried = '1';
-            img.src = img.src === PRIMARY_LOGO_URL ? BACKUP_LOGO_URL : PRIMARY_LOGO_URL;
-            return;
-          }
-          img.style.display = 'none';
-          if (fb) fb.style.display = 'block';
-        };
-        img.src = PRIMARY_LOGO_URL;
-      });
-      if (!navigator.onLine) return;
-      try {
-        const res = await fetch(BRAND_LOGO_PATH, { cache: 'default' });
-        if (!res.ok) return;
-        const m = (await res.text()).match(/<img[^>]+src=["']([^"']+)["']/i);
-        if (m && m[1] && !/<\?!=?[\s\S]*?\?>/.test(m[1])) applyLogoSrc_(m[1].trim());
-      } catch (_) {}
+      const finish = () => window.location.assign(new URL(PWA_USER_CONFIG.loginUrl, window.location.href).toString());
+      callServer_("logout", [tok], finish, finish);
     }
 
     function setStatus(msg, isError) {
-      const el = document.getElementById('statusBox');
+      const el = document.getElementById("statusBox");
       if (!el) return;
-      el.className = isError ? 'err' : 'ok';
-      el.textContent = msg || '';
+      el.className = isError ? "err" : "ok";
+      el.textContent = msg || "";
     }
 
     function updateVerifyPill() {
-      const pill = document.getElementById('verifyPill');
+      const pill = document.getElementById("verifyPill");
       if (!pill) return;
       if (isAdminVerified && getAuthToken_()) {
-        pill.textContent = 'Admin terverifikasi';
-        pill.className = 'verify-pill verified';
+        pill.textContent = "Admin terverifikasi";
+        pill.className = "verify-pill verified";
       } else {
-        pill.textContent = getAuthToken_() ? 'Sesi Admin aktif' : 'Belum terverifikasi';
-        pill.className = getAuthToken_() ? 'verify-pill verified' : 'verify-pill';
+        pill.textContent = getAuthToken_() ? "Sesi Admin aktif" : "Belum terverifikasi";
+        pill.className = getAuthToken_() ? "verify-pill verified" : "verify-pill";
       }
     }
 
     function setTableMessage(tbodyId, msg, isError, colSpan) {
       const tbody = document.getElementById(tbodyId);
-      tbody.textContent = '';
-      const tr = document.createElement('tr');
-      const td = document.createElement('td');
+      tbody.textContent = "";
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
       td.colSpan = colSpan || 8;
-      td.className = isError ? 'muted err' : 'muted';
+      td.className = isError ? "muted err" : "muted";
       td.textContent = msg;
       tr.appendChild(td);
       tbody.appendChild(tr);
@@ -1036,742 +989,407 @@
     function openAdminAuthModal(cb) {
       pendingAdminCallback = cb || null;
       const u = getSessionObj_();
-      document.getElementById('authUsername').value = (u && u.username) ? u.username : '';
-      document.getElementById('authPassword').value = '';
-      document.getElementById('authStatus').textContent = '';
-      const modal = document.getElementById('adminAuthModal');
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      setTimeout(() => document.getElementById('authPassword').focus(), 40);
+      document.getElementById("authUsername").value = (u && u.username) || "";
+      document.getElementById("authPassword").value = "";
+      document.getElementById("authStatus").textContent = "";
+      const modal = document.getElementById("adminAuthModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(() => document.getElementById("authPassword")?.focus(), 40);
     }
-
     function closeAdminAuthModal() {
       pendingAdminCallback = null;
-      const modal = document.getElementById('adminAuthModal');
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
+      const modal = document.getElementById("adminAuthModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
     }
 
     function openEditRejectedModal(item) {
-      document.getElementById('rejEditEmail').value = item.email || '';
-      document.getElementById('rejEditNama').value = item.nama || '';
-      document.getElementById('rejEditWhatsapp').value = extractWa_(item);
-      document.getElementById('rejEditRole').value = roleLabelFromKey_(normalizeRoleKey_(item.role));
-      document.getElementById('rejEditCatatan').value = item.catatan || '';
-      document.getElementById('rejEditStatus').textContent = '';
-      const modal = document.getElementById('editRejectedModal');
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      setTimeout(() => document.getElementById('rejEditNama').focus(), 40);
+      document.getElementById("rejEditEmail").value = item.email || "";
+      document.getElementById("rejEditNama").value = item.nama || "";
+      document.getElementById("rejEditWhatsapp").value = extractWa_(item);
+      document.getElementById("rejEditRole").value = roleLabelFromKey_(normalizeRoleKey_(item.role));
+      document.getElementById("rejEditCatatan").value = item.catatan || "";
+      document.getElementById("rejEditStatus").textContent = "";
+      const modal = document.getElementById("editRejectedModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(() => document.getElementById("rejEditNama")?.focus(), 40);
     }
-
     function closeEditRejectedModal() {
-      const modal = document.getElementById('editRejectedModal');
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
+      const modal = document.getElementById("editRejectedModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
     }
 
     function openEditUserModal(user) {
       const meta = getVerifyMeta_(user);
-      document.getElementById('editUsername').value = user.username || '';
-      document.getElementById('editNama').value = user.name || '';
-      document.getElementById('editWhatsapp').value = extractWa_(user);
-      document.getElementById('editRole').value = roleLabelFromKey_(normalizeRoleKey_(user.role));
-      document.getElementById('editPic').value = user.pic || '';
-      document.getElementById('editRedirect').value = user.redirect || '';
-      document.getElementById('editPassword').value = '';
-      document.getElementById('editReverify').checked = true;
-      document.getElementById('editStatus').textContent = '';
-
-      const summaryEl = document.getElementById('editVerifySummary');
-      summaryEl.textContent = (meta.verified && meta.count > 0)
-        ? `Status saat ini: Sudah terverifikasi (${meta.count}x).${meta.lastAt ? ' Terakhir: ' + meta.lastAt.slice(0, 16).replace('T', ' ') : ''}`
-        : 'Status saat ini: Belum terverifikasi.';
-
-      const modal = document.getElementById('editUserModal');
-      modal.classList.add('open');
-      modal.setAttribute('aria-hidden', 'false');
-      setTimeout(() => document.getElementById('editNama').focus(), 40);
+      document.getElementById("editUsername").value = user.username || "";
+      document.getElementById("editNama").value = user.name || "";
+      document.getElementById("editWhatsapp").value = extractWa_(user);
+      document.getElementById("editRole").value = roleLabelFromKey_(normalizeRoleKey_(user.role));
+      document.getElementById("editPic").value = user.pic || "";
+      document.getElementById("editRedirect").value = user.redirect || "";
+      document.getElementById("editPassword").value = "";
+      document.getElementById("editReverify").checked = true;
+      document.getElementById("editStatus").textContent = "";
+      document.getElementById("editVerifySummary").textContent = meta.verified && meta.count > 0
+        ? `Status saat ini: Sudah terverifikasi (${meta.count}x).`
+        : "Status saat ini: Belum terverifikasi.";
+      const modal = document.getElementById("editUserModal");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      setTimeout(() => document.getElementById("editNama")?.focus(), 40);
     }
-
     function closeEditUserModal() {
-      const modal = document.getElementById('editUserModal');
-      modal.classList.remove('open');
-      modal.setAttribute('aria-hidden', 'true');
+      const modal = document.getElementById("editUserModal");
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
     }
 
     function applyAccessUi() {
       const u = getSessionObj_();
       const roleKey = getSessionRoleKey_();
-      const label = roleLabelFromKey_(roleKey);
-
-      document.getElementById('userNameBadge').textContent = (u && (u.name || u.username)) || 'User';
-      document.getElementById('roleBadge').textContent = 'Role: ' + label;
-      document.getElementById('btnNavDashboard').style.display = (roleKey === 'admin' || roleKey === 'spv') ? '' : 'none';
-      document.getElementById('btnNavFlow').style.display = roleKey === 'admin' ? '' : 'none';
-
-      const isAdmin = roleKey === 'admin';
-      document.getElementById('nonAdminNotice').style.display = isAdmin ? 'none' : 'block';
-      document.getElementById('adminPanel').style.display = isAdmin ? 'block' : 'none';
-      document.getElementById('btnVerifyAdmin').style.display = isAdmin ? '' : 'none';
-      document.getElementById('btnRefreshUsers').style.display = isAdmin ? '' : 'none';
-      document.getElementById('verifyPill').style.display = isAdmin ? '' : 'none';
-
+      document.getElementById("userNameBadge").textContent = (u && (u.name || u.username)) || "User";
+      document.getElementById("roleBadge").textContent = "Role: " + roleLabelFromKey_(roleKey);
+      document.getElementById("btnNavDashboard").style.display = (roleKey === "admin" || roleKey === "spv") ? "" : "none";
+      const isAdmin = roleKey === "admin";
+      document.getElementById("nonAdminNotice").style.display = isAdmin ? "none" : "block";
+      document.getElementById("adminPanel").style.display = isAdmin ? "block" : "none";
+      document.getElementById("btnVerifyAdmin").style.display = isAdmin ? "" : "none";
+      document.getElementById("btnRefreshUsers").style.display = isAdmin ? "" : "none";
+      document.getElementById("verifyPill").style.display = isAdmin ? "" : "none";
       updateVerifyPill();
-
-      if (isAdmin) {
-        loadUsers();
-        loadPendingUsers();
-        loadRejectedUsers();
-      }
+      if (isAdmin) { loadUsers(); loadPendingUsers(); loadRejectedUsers(); }
     }
 
     function renderPendingTable(list) {
-      const tbody = document.getElementById('pendingTbody');
-      const pill = document.getElementById('pendingCountPill');
+      const tbody = document.getElementById("pendingTbody");
       const rows = Array.isArray(list) ? list : [];
-      if (pill) pill.textContent = String(rows.length);
-
-      tbody.textContent = '';
-      if (!rows.length) {
-        setTableMessage('pendingTbody', 'Tidak ada pengajuan user yang masih pending.', false, 8);
-        return;
-      }
-
+      document.getElementById("pendingCountPill").textContent = String(rows.length);
+      tbody.textContent = "";
+      if (!rows.length) { setTableMessage("pendingTbody", "Tidak ada pengajuan user yang masih pending.", false, 8); return; }
       const frag = document.createDocumentFragment();
       rows.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
-        const tdTime = document.createElement('td'); tdTime.textContent = item.timestamp || '-'; tr.appendChild(tdTime);
-        const tdEmail = document.createElement('td'); tdEmail.textContent = item.email || '-'; tr.appendChild(tdEmail);
-        const tdNama = document.createElement('td'); tdNama.textContent = item.nama || '-'; tr.appendChild(tdNama);
-        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(item) || '-'; tr.appendChild(tdWa);
-
-        const tdReqRole = document.createElement('td');
-        const reqBadge = document.createElement('span');
+        const tr = document.createElement("tr");
+        [String(idx + 1), item.timestamp || "-", item.email || "-", item.nama || "-", extractWa_(item) || "-"].forEach(v => {
+          const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+        });
         const reqKey = normalizeRoleKey_(item.role);
-        reqBadge.className = reqKey === 'admin' ? 'role-badge admin' : 'role-badge';
-        reqBadge.textContent = item.role || 'Staff';
-        tdReqRole.appendChild(reqBadge);
-        tr.appendChild(tdReqRole);
+        const tdReq = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = reqKey === "admin" ? "role-badge admin" : "role-badge";
+        badge.textContent = item.role || "Staff";
+        tdReq.appendChild(badge); tr.appendChild(tdReq);
 
-        const tdFinalRole = document.createElement('td');
-        const select = document.createElement('select');
-        select.className = 'table-select';
-        ['Staff', 'Cashier', 'Spv', 'Admin'].forEach(r => {
-          const opt = document.createElement('option');
-          opt.value = r; opt.textContent = r;
+        const tdSel = document.createElement("td");
+        const select = document.createElement("select");
+        select.className = "table-select";
+        ["Staff", "Cashier", "Spv", "Admin"].forEach(r => {
+          const opt = document.createElement("option"); opt.value = r; opt.textContent = r;
           if (roleLabelFromKey_(reqKey) === r) opt.selected = true;
           select.appendChild(opt);
         });
-        tdFinalRole.appendChild(select);
-        tr.appendChild(tdFinalRole);
+        tdSel.appendChild(select); tr.appendChild(tdSel);
 
-        const tdAksi = document.createElement('td');
-        const btnApprove = document.createElement('button');
-        btnApprove.type = 'button'; btnApprove.className = 'btn-approve'; btnApprove.textContent = 'Verifikasi';
-
-        const btnReject = document.createElement('button');
-        btnReject.type = 'button'; btnReject.className = 'btn-reject'; btnReject.textContent = 'Tolak';
-
-        btnApprove.addEventListener('click', () => handleApprovePending(item, select.value, btnApprove, btnReject));
-        btnReject.addEventListener('click', () => handleRejectPending(item, btnReject, btnApprove));
-
-        tdAksi.appendChild(btnApprove);
-        tdAksi.appendChild(btnReject);
-        tr.appendChild(tdAksi);
-
+        const tdAksi = document.createElement("td");
+        const btnApprove = document.createElement("button"); btnApprove.type = "button"; btnApprove.className = "btn-approve"; btnApprove.textContent = "Verifikasi";
+        const btnReject = document.createElement("button"); btnReject.type = "button"; btnReject.className = "btn-reject"; btnReject.textContent = "Tolak";
+        btnApprove.addEventListener("click", () => handleApprovePending(item, select.value, btnApprove, btnReject));
+        btnReject.addEventListener("click", () => handleRejectPending(item, btnReject, btnApprove));
+        tdAksi.append(btnApprove, btnReject); tr.appendChild(tdAksi);
         frag.appendChild(tr);
       });
       tbody.appendChild(frag);
     }
 
     function loadPendingUsers() {
-      setTableMessage('pendingTbody', 'Memuat antrean pending...', false, 8);
-      callServer_(
-        'getPendingUsersForAdmin',
-        [getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            try {
-              const cached = JSON.parse(localStorage.getItem(PENDING_CACHE_KEY) || 'null');
-              if (cached && Array.isArray(cached.rows)) { renderPendingTable(cached.rows); return; }
-            } catch (_) {}
-            setTableMessage('pendingTbody', (res && res.message) || 'Gagal memuat antrean pending.', true, 8);
-            return;
-          }
-          const rows = res.pending || [];
-          try { localStorage.setItem(PENDING_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
-          renderPendingTable(rows);
-        },
-        err => {
-          try {
-            const cached = JSON.parse(localStorage.getItem(PENDING_CACHE_KEY) || 'null');
-            if (cached && Array.isArray(cached.rows)) { renderPendingTable(cached.rows); return; }
-          } catch (_) {}
-          setTableMessage('pendingTbody', (err && err.message) || 'Gagal memuat antrean pending.', true, 8);
-        }
-      );
+      setTableMessage("pendingTbody", "Memuat antrean pending...", false, 8);
+      callServer_("getPendingUsersForAdmin", [getAuthToken_()],
+        res => (!res || res.ok === false) ? setTableMessage("pendingTbody", res?.message || "Gagal memuat antrean pending.", true, 8) : renderPendingTable(res.pending || []),
+        err => setTableMessage("pendingTbody", err?.message || "Gagal memuat antrean pending.", true, 8));
     }
 
     function handleApprovePending(item, selectedRole, btnEl, rejectBtn) {
       if (isApprovingUser || isRejectingUser) return;
-      const email = item.email;
-      const wa = extractWa_(item);
-      const notifyChannel = (document.getElementById('notifyChannel')?.value) || item.notifyChannel || 'both';
       const roleLabel = roleLabelFromKey_(normalizeRoleKey_(selectedRole));
-      if (!window.confirm(`Aktifkan akun '${email}' dengan role ${roleLabel}?`)) return;
-
+      if (!window.confirm(`Aktifkan akun '${item.email}' dengan role ${roleLabel}?`)) return;
       isApprovingUser = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Memproses...'; }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Memproses..."; }
       if (rejectBtn) rejectBtn.disabled = true;
-
-      callServer_(
-        'approvePendingUserByAdmin',
-        [email, getAuthToken_(), roleLabel, notifyChannel],
+      callServer_("approvePendingUserByAdmin", [item.email, getAuthToken_(), roleLabel, item.notifyChannel || "both"],
         res => {
           isApprovingUser = false;
           if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Verifikasi"; }
             if (rejectBtn) rejectBtn.disabled = false;
-            setStatus((res && res.message) || 'Gagal memverifikasi user pending.', true);
+            setStatus(res?.message || "Gagal memverifikasi user pending.", true);
             return;
           }
-          recordVerifyIncrement_(email, getSessionObj_().username || 'admin');
-          const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITERIMA', email, item.nama, '');
-          if (waUrl && notifyChannel !== 'email') {
-            try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
-          }
-          setStatus(res.message || 'Akun berhasil diaktifkan.', false);
-          loadPendingUsers();
-          loadUsers();
-          loadRejectedUsers();
+          recordVerifyIncrement_(item.email, getSessionObj_().username || "admin");
+          setStatus(res.message || "Akun berhasil diaktifkan.", false);
+          loadPendingUsers(); loadUsers(); loadRejectedUsers();
         },
         err => {
           isApprovingUser = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Verifikasi'; }
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Verifikasi"; }
           if (rejectBtn) rejectBtn.disabled = false;
-          setStatus((err && err.message) || 'Gagal memverifikasi user pending.', true);
-        }
-      );
+          setStatus(err?.message || "Gagal memverifikasi user pending.", true);
+        });
     }
 
     function handleRejectPending(item, btnEl, approveBtn) {
       if (isRejectingUser || isApprovingUser) return;
-      const email = item.email;
-      const wa = extractWa_(item);
-      const notifyChannel = (document.getElementById('notifyChannel')?.value) || item.notifyChannel || 'both';
-      if (!window.confirm(`Tolak pengajuan akun pending '${email}' dan pindahkan ke Daftar User Tolak?`)) return;
-
+      if (!window.confirm(`Tolak pengajuan akun pending '${item.email}'?`)) return;
       isRejectingUser = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menolak...'; }
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Menolak..."; }
       if (approveBtn) approveBtn.disabled = true;
-
-      callServer_(
-        'rejectPendingUserByAdmin',
-        [email, getAuthToken_(), notifyChannel],
+      callServer_("rejectPendingUserByAdmin", [item.email, getAuthToken_(), item.notifyChannel || "both"],
         res => {
           isRejectingUser = false;
           if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tolak'; }
+            if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Tolak"; }
             if (approveBtn) approveBtn.disabled = false;
-            setStatus((res && res.message) || 'Gagal menolak pengajuan user pending.', true);
+            setStatus(res?.message || "Gagal menolak pengajuan.", true);
             return;
           }
-          const waUrl = (res && res.waLink) || buildWaDecisionUrl_(wa, 'DITOLAK', email, item.nama, item.catatan || '');
-          if (waUrl && notifyChannel !== 'email') {
-            try { window.open(waUrl, '_blank', 'noopener'); } catch (_) {}
-          }
-          setStatus(res.message || 'Pengajuan user pending berhasil ditolak.', false);
-          loadPendingUsers();
-          loadRejectedUsers();
+          setStatus(res.message || "Pengajuan berhasil ditolak.", false);
+          loadPendingUsers(); loadRejectedUsers();
         },
         err => {
           isRejectingUser = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tolak'; }
+          if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Tolak"; }
           if (approveBtn) approveBtn.disabled = false;
-          setStatus((err && err.message) || 'Gagal menolak pengajuan user pending.', true);
-        }
-      );
+          setStatus(err?.message || "Gagal menolak pengajuan.", true);
+        });
     }
 
     function renderRejectedTable(list) {
-      const tbody = document.getElementById('rejectedTbody');
-      const pill = document.getElementById('rejectedCountPill');
+      const tbody = document.getElementById("rejectedTbody");
       const rows = Array.isArray(list) ? list : [];
-      if (pill) pill.textContent = String(rows.length);
-
-      tbody.textContent = '';
-      if (!rows.length) {
-        setTableMessage('rejectedTbody', 'Belum ada data user yang ditolak.', false, 8);
-        return;
-      }
-
+      document.getElementById("rejectedCountPill").textContent = String(rows.length);
+      tbody.textContent = "";
+      if (!rows.length) { setTableMessage("rejectedTbody", "Belum ada data user yang ditolak.", false, 8); return; }
       const frag = document.createDocumentFragment();
       rows.forEach((item, idx) => {
-        const tr = document.createElement('tr');
-        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
+        const tr = document.createElement("tr");
+        const rawTime = String(item.rejectedAt || item.updatedAt || "");
+        [String(idx + 1), rawTime ? rawTime.slice(0, 16).replace("T", " ") : "-", item.email || "-", item.nama || "-", extractWa_(item) || "-"].forEach(v => {
+          const td = document.createElement("td"); td.textContent = v; tr.appendChild(td);
+        });
+        const tdRole = document.createElement("td");
+        const badge = document.createElement("span");
+        badge.className = normalizeRoleKey_(item.role) === "admin" ? "role-badge admin" : "role-badge";
+        badge.textContent = item.role || "Staff";
+        tdRole.appendChild(badge); tr.appendChild(tdRole);
 
-        const tdTime = document.createElement('td');
-        const rawTime = String(item.rejectedAt || item.updatedAt || '');
-        tdTime.textContent = rawTime ? rawTime.slice(0, 16).replace('T', ' ') : '-';
-        tr.appendChild(tdTime);
+        const tdCat = document.createElement("td"); tdCat.textContent = item.catatan || "-"; tr.appendChild(tdCat);
 
-        const tdEmail = document.createElement('td'); tdEmail.textContent = item.email || '-'; tr.appendChild(tdEmail);
-        const tdNama = document.createElement('td'); tdNama.textContent = item.nama || '-'; tr.appendChild(tdNama);
-        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(item) || '-'; tr.appendChild(tdWa);
-
-        const tdRole = document.createElement('td');
-        const badge = document.createElement('span');
-        const rk = normalizeRoleKey_(item.role);
-        badge.className = rk === 'admin' ? 'role-badge admin' : 'role-badge';
-        badge.textContent = item.role || 'Staff';
-        tdRole.appendChild(badge);
-        tr.appendChild(tdRole);
-
-        const tdCatatan = document.createElement('td'); tdCatatan.textContent = item.catatan || '-'; tr.appendChild(tdCatatan);
-
-        const tdAksi = document.createElement('td');
-        const waUrl = buildWaDecisionUrl_(extractWa_(item), 'DITOLAK', item.email, item.nama, item.catatan || '');
+        const tdAksi = document.createElement("td");
+        const waUrl = buildWaDecisionUrl_(extractWa_(item), "DITOLAK", item.email, item.nama, item.catatan || "");
         if (waUrl) {
-          const aWa = document.createElement('a');
-          aWa.href = waUrl; aWa.target = '_blank'; aWa.rel = 'noopener';
-          aWa.className = 'btn-wa'; aWa.textContent = 'WA';
+          const aWa = document.createElement("a"); aWa.href = waUrl; aWa.target = "_blank"; aWa.rel = "noopener noreferrer"; aWa.className = "btn-wa"; aWa.textContent = "WA";
           tdAksi.appendChild(aWa);
         }
-
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
-        btnEdit.addEventListener('click', () => openEditRejectedModal(item));
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
-        btnDel.addEventListener('click', () => handleDeleteRejected(item.email, btnDel));
-
-        tdAksi.appendChild(btnEdit);
-        tdAksi.appendChild(btnDel);
-        tr.appendChild(tdAksi);
+        const btnEdit = document.createElement("button"); btnEdit.type = "button"; btnEdit.className = "btn-edit"; btnEdit.textContent = "Edit";
+        btnEdit.addEventListener("click", () => openEditRejectedModal(item));
+        const btnDel = document.createElement("button"); btnDel.type = "button"; btnDel.className = "btn-del"; btnDel.textContent = "Hapus";
+        btnDel.addEventListener("click", () => handleDeleteRejected(item.email, btnDel));
+        tdAksi.append(btnEdit, btnDel); tr.appendChild(tdAksi);
         frag.appendChild(tr);
       });
       tbody.appendChild(frag);
     }
 
     function loadRejectedUsers() {
-      setTableMessage('rejectedTbody', 'Memuat daftar user tolak...', false, 8);
-      callServer_(
-        'getRejectedUsersForAdmin',
-        [getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            try {
-              const cached = JSON.parse(localStorage.getItem(REJECTED_CACHE_KEY) || 'null');
-              if (cached && Array.isArray(cached.rows)) { renderRejectedTable(cached.rows); return; }
-            } catch (_) {}
-            setTableMessage('rejectedTbody', (res && res.message) || 'Gagal memuat daftar user tolak.', true, 8);
-            return;
-          }
-          const rows = res.rejected || [];
-          try { localStorage.setItem(REJECTED_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows })); } catch (_) {}
-          renderRejectedTable(rows);
-        },
-        err => {
-          try {
-            const cached = JSON.parse(localStorage.getItem(REJECTED_CACHE_KEY) || 'null');
-            if (cached && Array.isArray(cached.rows)) { renderRejectedTable(cached.rows); return; }
-          } catch (_) {}
-          setTableMessage('rejectedTbody', (err && err.message) || 'Gagal memuat daftar user tolak.', true, 8);
-        }
-      );
+      setTableMessage("rejectedTbody", "Memuat daftar user tolak...", false, 8);
+      callServer_("getRejectedUsersForAdmin", [getAuthToken_()],
+        res => (!res || res.ok === false) ? setTableMessage("rejectedTbody", res?.message || "Gagal memuat daftar user tolak.", true, 8) : renderRejectedTable(res.rejected || []),
+        err => setTableMessage("rejectedTbody", err?.message || "Gagal memuat daftar user tolak.", true, 8));
     }
 
     function handleDeleteRejected(email, btnEl) {
-      if (isDeletingRejected) return;
-      if (!window.confirm(`Hapus permanen data user tolak '${email}'?`)) return;
-
+      if (isDeletingRejected || !window.confirm(`Hapus permanen data user tolak '${email}'?`)) return;
       isDeletingRejected = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menghapus...'; }
-
-      callServer_(
-        'deleteRejectedUserByAdmin',
-        [email, getAuthToken_()],
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Menghapus..."; }
+      callServer_("deleteRejectedUserByAdmin", [email, getAuthToken_()],
         res => {
           isDeletingRejected = false;
-          if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-            setStatus((res && res.message) || 'Gagal menghapus data user tolak.', true);
-            return;
-          }
-          setStatus(res.message || 'Data user tolak berhasil dihapus.', false);
-          loadRejectedUsers();
+          if (!res || res.ok === false) { if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Hapus"; } setStatus(res?.message || "Gagal menghapus.", true); return; }
+          setStatus(res.message || "Data user tolak berhasil dihapus.", false); loadRejectedUsers();
         },
-        err => {
-          isDeletingRejected = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-          setStatus((err && err.message) || 'Gagal menghapus data user tolak.', true);
-        }
-      );
+        err => { isDeletingRejected = false; if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Hapus"; } setStatus(err?.message || "Gagal menghapus.", true); });
     }
 
     function renderUsersTable(users) {
-      const tbody = document.getElementById('userTbody');
-      const q = String((document.getElementById('userSearchInput')?.value) || '').trim().toLowerCase();
-      const filtered = (Array.isArray(users) ? users : []).filter(u => {
-        if (!q) return true;
-        const hay = [u.username, extractWa_(u), u.role, u.name, u.pic, u.redirect].join(' ').toLowerCase();
-        return hay.indexOf(q) !== -1;
-      });
-
-      tbody.textContent = '';
-      if (!filtered.length) {
-        setTableMessage('userTbody', q ? 'Tidak ada user yang cocok dengan pencarian.' : 'Belum ada data user aktif.', false, 9);
-        return;
-      }
-
-      const currentUser = String((getSessionObj_().username) || '').trim().toLowerCase();
+      const tbody = document.getElementById("userTbody");
+      const q = (document.getElementById("userSearchInput")?.value || "").trim().toLowerCase();
+      const filtered = (Array.isArray(users) ? users : []).filter(u => !q || [u.username, extractWa_(u), u.role, u.name, u.pic, u.redirect].join(" ").toLowerCase().includes(q));
+      tbody.textContent = "";
+      if (!filtered.length) { setTableMessage("userTbody", q ? "Tidak ada user yang cocok." : "Belum ada data user aktif.", false, 9); return; }
+      const currentUser = String(getSessionObj_().username || "").trim().toLowerCase();
       const frag = document.createDocumentFragment();
-
       filtered.forEach((u, idx) => {
-        const tr = document.createElement('tr');
-        const tdNo = document.createElement('td'); tdNo.textContent = String(idx + 1); tr.appendChild(tdNo);
-        const tdUser = document.createElement('td'); tdUser.textContent = u.username || '-'; tr.appendChild(tdUser);
-        const tdWa = document.createElement('td'); tdWa.textContent = extractWa_(u) || '-'; tr.appendChild(tdWa);
-
-        const tdRole = document.createElement('td');
-        const badge = document.createElement('span');
-        const rk = normalizeRoleKey_(u.role);
-        badge.className = rk === 'admin' ? 'role-badge admin' : 'role-badge';
-        badge.textContent = u.role || '-';
-        tdRole.appendChild(badge);
-        tr.appendChild(tdRole);
-
-        [u.name || '-', u.pic || '-', u.redirect || '-'].forEach(v => {
-          const td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
-        });
-
-        const tdVer = document.createElement('td');
+        const tr = document.createElement("tr");
+        [String(idx + 1), u.username || "-", extractWa_(u) || "-"].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
+        const tdRole = document.createElement("td");
+        const badge = document.createElement("span"); badge.className = normalizeRoleKey_(u.role) === "admin" ? "role-badge admin" : "role-badge"; badge.textContent = u.role || "-";
+        tdRole.appendChild(badge); tr.appendChild(tdRole);
+        [u.name || "-", u.pic || "-", u.redirect || "-"].forEach(v => { const td = document.createElement("td"); td.textContent = v; tr.appendChild(td); });
         const meta = getVerifyMeta_(u);
-        const verBadge = document.createElement('span');
-        if (meta.verified && meta.count > 0) {
-          verBadge.className = 'ver-badge yes';
-          verBadge.textContent = `Terverifikasi (${meta.count}x)`;
-          if (meta.lastAt) verBadge.title = 'Terakhir: ' + meta.lastAt;
-        } else {
-          verBadge.className = 'ver-badge no';
-          verBadge.textContent = 'Belum';
-        }
-        tdVer.appendChild(verBadge);
-        tr.appendChild(tdVer);
+        const tdVer = document.createElement("td");
+        const verBadge = document.createElement("span");
+        if (meta.verified && meta.count > 0) { verBadge.className = "ver-badge yes"; verBadge.textContent = `Terverifikasi (${meta.count}x)`; }
+        else { verBadge.className = "ver-badge no"; verBadge.textContent = "Belum"; }
+        tdVer.appendChild(verBadge); tr.appendChild(tdVer);
 
-        const tdAksi = document.createElement('td');
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button'; btnEdit.className = 'btn-edit'; btnEdit.textContent = 'Edit';
-        btnEdit.addEventListener('click', () => openEditUserModal(u));
-        tdAksi.appendChild(btnEdit);
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button'; btnDel.className = 'btn-del'; btnDel.textContent = 'Hapus';
-        if (String(u.username || '').trim().toLowerCase() === currentUser) {
-          btnDel.disabled = true; btnDel.title = 'Akun yang sedang aktif tidak bisa dihapus';
-        }
-        btnDel.addEventListener('click', () => handleDeleteUser(u.username, btnDel));
-        tdAksi.appendChild(btnDel);
-        tr.appendChild(tdAksi);
+        const tdAksi = document.createElement("td");
+        const btnEdit = document.createElement("button"); btnEdit.type = "button"; btnEdit.className = "btn-edit"; btnEdit.textContent = "Edit"; btnEdit.addEventListener("click", () => openEditUserModal(u));
+        const btnDel = document.createElement("button"); btnDel.type = "button"; btnDel.className = "btn-del"; btnDel.textContent = "Hapus";
+        if (String(u.username || "").trim().toLowerCase() === currentUser) { btnDel.disabled = true; btnDel.title = "Akun aktif tidak bisa dihapus"; }
+        btnDel.addEventListener("click", () => handleDeleteUser(u.username, btnDel));
+        tdAksi.append(btnEdit, btnDel); tr.appendChild(tdAksi);
         frag.appendChild(tr);
       });
       tbody.appendChild(frag);
     }
 
     function loadUsers() {
-      setTableMessage('userTbody', 'Memuat daftar user...', false, 9);
-      callServer_(
-        'getUsersForAdmin',
-        [getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            try {
-              const cached = JSON.parse(localStorage.getItem(USERS_CACHE_KEY) || 'null');
-              if (cached && Array.isArray(cached.rows)) { cachedUsers = cached.rows; renderUsersTable(cachedUsers); return; }
-            } catch (_) {}
-            setTableMessage('userTbody', (res && res.message) || 'Gagal memuat user.', true, 9);
-            return;
-          }
-          cachedUsers = res.users || [];
-          try { localStorage.setItem(USERS_CACHE_KEY, JSON.stringify({ ts: Date.now(), rows: cachedUsers })); } catch (_) {}
-          renderUsersTable(cachedUsers);
-        },
-        err => {
-          try {
-            const cached = JSON.parse(localStorage.getItem(USERS_CACHE_KEY) || 'null');
-            if (cached && Array.isArray(cached.rows)) { cachedUsers = cached.rows; renderUsersTable(cachedUsers); return; }
-          } catch (_) {}
-          setTableMessage('userTbody', (err && err.message) || 'Gagal memuat user.', true, 9);
-        }
-      );
+      setTableMessage("userTbody", "Memuat daftar user...", false, 9);
+      callServer_("getUsersForAdmin", [getAuthToken_()],
+        res => (!res || res.ok === false) ? setTableMessage("userTbody", res?.message || "Gagal memuat user.", true, 9) : (cachedUsers = res.users || [], renderUsersTable(cachedUsers)),
+        err => setTableMessage("userTbody", err?.message || "Gagal memuat user.", true, 9));
     }
 
     function handleDeleteUser(username, btnEl) {
-      if (isDeletingUser) return;
-      if (!window.confirm(`Hapus user '${username}'?`)) return;
-
+      if (isDeletingUser || !window.confirm(`Hapus user '${username}'?`)) return;
       isDeletingUser = true;
-      if (btnEl) { btnEl.disabled = true; btnEl.textContent = 'Menghapus...'; }
-      callServer_(
-        'deleteUserByAdmin',
-        [username, getAuthToken_()],
-        res => {
-          isDeletingUser = false;
-          if (!res || res.ok === false) {
-            if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-            setStatus((res && res.message) || 'Gagal menghapus user.', true);
-            return;
-          }
-          setStatus(res.message || 'User berhasil dihapus.', false);
-          loadUsers();
-        },
-        err => {
-          isDeletingUser = false;
-          if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Hapus'; }
-          setStatus((err && err.message) || 'Gagal menghapus user.', true);
-        }
-      );
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = "Menghapus..."; }
+      callServer_("deleteUserByAdmin", [username, getAuthToken_()],
+        res => { isDeletingUser = false; if (!res || res.ok === false) { if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Hapus"; } setStatus(res?.message || "Gagal menghapus user.", true); return; } setStatus(res.message || "User berhasil dihapus.", false); loadUsers(); },
+        err => { isDeletingUser = false; if (btnEl) { btnEl.disabled = false; btnEl.textContent = "Hapus"; } setStatus(err?.message || "Gagal menghapus user.", true); });
     }
 
-    document.getElementById('userSearchInput').addEventListener('input', () => renderUsersTable(cachedUsers));
+    document.getElementById("userSearchInput").addEventListener("input", () => renderUsersTable(cachedUsers));
+    document.querySelectorAll(".btn-toggle-pw").forEach(btn => btn.addEventListener("click", () => {
+      const input = document.getElementById(btn.getAttribute("data-target"));
+      if (!input) return;
+      const isPw = input.type === "password";
+      input.type = isPw ? "text" : "password";
+      btn.textContent = isPw ? "Sembunyi" : "Lihat";
+    }));
+    document.getElementById("btnVerifyAdmin").addEventListener("click", () => openAdminAuthModal(() => { isAdminVerified = true; updateVerifyPill(); setStatus("Verifikasi Admin berhasil.", false); loadUsers(); loadPendingUsers(); loadRejectedUsers(); }));
+    document.getElementById("btnRefreshUsers").addEventListener("click", () => { loadUsers(); loadPendingUsers(); loadRejectedUsers(); });
+    document.getElementById("btnRefreshPending").addEventListener("click", loadPendingUsers);
+    document.getElementById("btnRefreshRejected").addEventListener("click", loadRejectedUsers);
+    document.getElementById("btnCancelAuth").addEventListener("click", closeAdminAuthModal);
+    document.getElementById("btnCancelEdit").addEventListener("click", closeEditUserModal);
+    document.getElementById("btnCancelRejEdit").addEventListener("click", closeEditRejectedModal);
+    document.getElementById("btnResetForm").addEventListener("click", () => { document.getElementById("addUserForm").reset(); setStatus(""); });
 
-    document.querySelectorAll('.btn-toggle-pw').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const input = document.getElementById(btn.getAttribute('data-target'));
-        if (!input) return;
-        const isPw = input.type === 'password';
-        input.type = isPw ? 'text' : 'password';
-        btn.textContent = isPw ? 'Sembunyi' : 'Lihat';
-      });
+    ["adminAuthModal", "editUserModal", "editRejectedModal"].forEach(id => {
+      document.getElementById(id).addEventListener("click", e => { if (e.target === e.currentTarget) window[`close${id.charAt(0).toUpperCase() + id.slice(1).replace("Modal", "Modal")}`]?.(); });
     });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") { closeEditRejectedModal(); closeEditUserModal(); closeAdminAuthModal(); } });
 
-    document.getElementById('btnVerifyAdmin').addEventListener('click', () => {
-      openAdminAuthModal(() => {
-        isAdminVerified = true;
-        updateVerifyPill();
-        setStatus('Verifikasi Admin berhasil.', false);
-        loadUsers(); loadPendingUsers(); loadRejectedUsers();
-      });
-    });
-
-    document.getElementById('btnRefreshUsers').addEventListener('click', () => { loadUsers(); loadPendingUsers(); loadRejectedUsers(); });
-    document.getElementById('btnRefreshPending').addEventListener('click', loadPendingUsers);
-    document.getElementById('btnRefreshRejected').addEventListener('click', loadRejectedUsers);
-    document.getElementById('btnCancelAuth').addEventListener('click', closeAdminAuthModal);
-    document.getElementById('btnCancelEdit').addEventListener('click', closeEditUserModal);
-    document.getElementById('btnCancelRejEdit').addEventListener('click', closeEditRejectedModal);
-
-    document.getElementById('adminAuthModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeAdminAuthModal(); });
-    document.getElementById('editUserModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditUserModal(); });
-    document.getElementById('editRejectedModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEditRejectedModal(); });
-
-    document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') {
-        if (document.getElementById('editRejectedModal').classList.contains('open')) closeEditRejectedModal();
-        if (document.getElementById('editUserModal').classList.contains('open')) closeEditUserModal();
-        if (document.getElementById('adminAuthModal').classList.contains('open')) closeAdminAuthModal();
-      }
-    });
-
-    document.getElementById('btnResetForm').addEventListener('click', () => { document.getElementById('addUserForm').reset(); setStatus(''); });
-
-    document.getElementById('editRejectedForm').addEventListener('submit', e => {
+    document.getElementById("editRejectedForm").addEventListener("submit", e => {
       e.preventDefault();
       if (isSavingRejEdit) return;
-      const wa = normalizeWaNumber_(document.getElementById('rejEditWhatsapp').value);
-      const payload = {
-        email: document.getElementById('rejEditEmail').value.trim(),
-        nama: document.getElementById('rejEditNama').value.trim(),
-        whatsapp: wa, wa,
-        role: document.getElementById('rejEditRole').value,
-        catatan: document.getElementById('rejEditCatatan').value.trim()
-      };
-      const statusEl = document.getElementById('rejEditStatus');
-      const btn = document.getElementById('btnSaveRejEdit');
-      isSavingRejEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
-
-      callServer_(
-        'updateRejectedUserByAdmin',
-        [payload, getAuthToken_()],
-        res => {
-          isSavingRejEdit = false; btn.disabled = false; btn.textContent = 'Simpan';
-          if (!res || res.ok === false) { statusEl.className = 'err'; statusEl.textContent = (res && res.message) || 'Gagal memperbarui user tolak.'; return; }
-          setStatus(res.message || 'Data user tolak diperbarui.', false);
-          closeEditRejectedModal(); loadRejectedUsers();
-        },
-        err => {
-          isSavingRejEdit = false; btn.disabled = false; btn.textContent = 'Simpan';
-          statusEl.className = 'err'; statusEl.textContent = (err && err.message) || 'Gagal memperbarui user tolak.';
-        }
-      );
+      const wa = normalizeWaNumber_(document.getElementById("rejEditWhatsapp").value);
+      const payload = { email: document.getElementById("rejEditEmail").value.trim(), nama: document.getElementById("rejEditNama").value.trim(), whatsapp: wa, wa, role: document.getElementById("rejEditRole").value, catatan: document.getElementById("rejEditCatatan").value.trim() };
+      const statusEl = document.getElementById("rejEditStatus"); const btn = document.getElementById("btnSaveRejEdit");
+      isSavingRejEdit = true; btn.disabled = true; btn.textContent = "Menyimpan..."; statusEl.textContent = "";
+      callServer_("updateRejectedUserByAdmin", [payload, getAuthToken_()],
+        res => { isSavingRejEdit = false; btn.disabled = false; btn.textContent = "Simpan"; if (!res || res.ok === false) { statusEl.className = "err"; statusEl.textContent = res?.message || "Gagal memperbarui."; return; } setStatus(res.message || "Data user tolak diperbarui.", false); closeEditRejectedModal(); loadRejectedUsers(); },
+        err => { isSavingRejEdit = false; btn.disabled = false; btn.textContent = "Simpan"; statusEl.className = "err"; statusEl.textContent = err?.message || "Gagal memperbarui."; });
     });
 
-    document.getElementById('editUserForm').addEventListener('submit', e => {
+    document.getElementById("editUserForm").addEventListener("submit", e => {
       e.preventDefault();
       if (isSavingEdit) return;
-      const username = document.getElementById('editUsername').value.trim();
-      const newPassword = document.getElementById('editPassword').value.trim();
-      const reverify = document.getElementById('editReverify').checked;
-      const wa = normalizeWaNumber_(document.getElementById('editWhatsapp').value);
-      const statusEl = document.getElementById('editStatus');
-      const btn = document.getElementById('btnSaveEdit');
-
-      if (newPassword && newPassword.length < MIN_PASSWORD_LEN) {
-        statusEl.className = 'err'; statusEl.textContent = `Password baru minimal ${MIN_PASSWORD_LEN} karakter.`; return;
-      }
-
+      const username = document.getElementById("editUsername").value.trim();
+      const newPassword = document.getElementById("editPassword").value.trim();
+      const reverify = document.getElementById("editReverify").checked;
+      const wa = normalizeWaNumber_(document.getElementById("editWhatsapp").value);
+      const statusEl = document.getElementById("editStatus"); const btn = document.getElementById("btnSaveEdit");
+      if (newPassword && newPassword.length < MIN_PASSWORD_LEN) { statusEl.className = "err"; statusEl.textContent = `Password baru minimal ${MIN_PASSWORD_LEN} karakter.`; return; }
       const prevMeta = getVerifyMeta_({ username });
-      const nextCount = reverify ? (prevMeta.count + 1) : prevMeta.count;
-      const payload = {
-        username,
-        nama: document.getElementById('editNama').value.trim(),
-        whatsapp: wa, wa,
-        role: document.getElementById('editRole').value,
-        pic: document.getElementById('editPic').value.trim(),
-        redirect: document.getElementById('editRedirect').value,
-        outlet_id: DEFAULT_OUTLET_ID,
-        verified: reverify || prevMeta.verified,
-        verifiedCount: nextCount,
-        verifiedAt: reverify ? new Date().toISOString() : prevMeta.lastAt
+      const nextCount = reverify ? prevMeta.count + 1 : prevMeta.count;
+      const payload = { username, nama: document.getElementById("editNama").value.trim(), whatsapp: wa, wa, role: document.getElementById("editRole").value, pic: document.getElementById("editPic").value.trim(), redirect: document.getElementById("editRedirect").value, outlet_id: PWA_USER_CONFIG.outlet_id, verified: reverify || prevMeta.verified, verifiedCount: nextCount, verifiedAt: reverify ? new Date().toISOString() : prevMeta.lastAt };
+      isSavingEdit = true; btn.disabled = true; btn.textContent = "Menyimpan..."; statusEl.textContent = "";
+      const finishOk = msg => { isSavingEdit = false; btn.disabled = false; btn.textContent = "Simpan & Verifikasi"; setStatus(msg, false); closeEditUserModal(); loadUsers(); };
+      const afterProfile = () => {
+        if (reverify) recordVerifyIncrement_(username, getSessionObj_().username || "admin");
+        if (!newPassword) { finishOk(`User '${username}' diperbarui${reverify ? ` (verifikasi ke-${nextCount}).` : "."}`); return; }
+        callServer_("resetUserPasswordByAdmin", [username, newPassword, getAuthToken_()],
+          pwRes => (!pwRes || pwRes.ok === false) ? (isSavingEdit = false, btn.disabled = false, btn.textContent = "Simpan & Verifikasi", statusEl.className = "err", statusEl.textContent = pwRes?.message || "Gagal reset password.") : finishOk(`User & password '${username}' diperbarui.`),
+          err => { isSavingEdit = false; btn.disabled = false; btn.textContent = "Simpan & Verifikasi"; statusEl.className = "err"; statusEl.textContent = err?.message || "Gagal reset password."; });
       };
-
-      isSavingEdit = true; btn.disabled = true; btn.textContent = 'Menyimpan...'; statusEl.textContent = '';
-
-      callServer_(
-        'updateUserByAdmin',
-        [payload, getAuthToken_()],
-        res => {
-          if (!res || res.ok === false) {
-            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-            statusEl.className = 'err'; statusEl.textContent = (res && res.message) || 'Gagal memperbarui user.'; return;
-          }
-          if (reverify) recordVerifyIncrement_(username, getSessionObj_().username || 'admin');
-          if (!newPassword) {
-            isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-            setStatus(`User '${username}' diperbarui${reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'}`, false);
-            closeEditUserModal(); loadUsers(); return;
-          }
-          callServer_(
-            'resetUserPasswordByAdmin',
-            [username, newPassword, getAuthToken_()],
-            pwRes => {
-              isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-              if (!pwRes || pwRes.ok === false) { statusEl.className = 'err'; statusEl.textContent = (pwRes && pwRes.message) || 'Profil tersimpan, tetapi gagal reset password.'; return; }
-              setStatus(`User & password '${username}' diperbarui${reverify ? ' (verifikasi ke-' + nextCount + ').' : '.'}`, false);
-              closeEditUserModal(); loadUsers();
-            },
-            err => {
-              isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-              statusEl.className = 'err'; statusEl.textContent = (err && err.message) || 'Gagal reset password.';
-            }
-          );
-        },
-        err => {
-          isSavingEdit = false; btn.disabled = false; btn.textContent = 'Simpan & Verifikasi';
-          statusEl.className = 'err'; statusEl.textContent = (err && err.message) || 'Gagal memperbarui user.';
-        }
-      );
+      callServer_("updateUserByAdmin", [payload, getAuthToken_()],
+        res => (!res || res.ok === false) ? (isSavingEdit = false, btn.disabled = false, btn.textContent = "Simpan & Verifikasi", statusEl.className = "err", statusEl.textContent = res?.message || "Gagal memperbarui user.") : afterProfile(),
+        err => { isSavingEdit = false; btn.disabled = false; btn.textContent = "Simpan & Verifikasi"; statusEl.className = "err"; statusEl.textContent = err?.message || "Gagal memperbarui user."; });
     });
 
-    document.getElementById('adminAuthForm').addEventListener('submit', e => {
+    document.getElementById("adminAuthForm").addEventListener("submit", e => {
       e.preventDefault();
-      const username = document.getElementById('authUsername').value.trim();
-      const password = document.getElementById('authPassword').value.trim();
-      const authStatus = document.getElementById('authStatus');
-      const btn = document.getElementById('btnConfirmAuth');
-
-      if (!username || !password) { authStatus.className = 'err'; authStatus.textContent = 'Username dan password wajib diisi.'; return; }
-      btn.disabled = true; btn.textContent = 'Memverifikasi...'; authStatus.textContent = '';
-
-      callServer_(
-        'verifyLogin',
-        [username, password, DEFAULT_OUTLET_ID],
+      const username = document.getElementById("authUsername").value.trim();
+      const password = document.getElementById("authPassword").value.trim();
+      const authStatus = document.getElementById("authStatus"); const btn = document.getElementById("btnConfirmAuth");
+      if (!username || !password) { authStatus.className = "err"; authStatus.textContent = "Username dan password wajib diisi."; return; }
+      btn.disabled = true; btn.textContent = "Memverifikasi..."; authStatus.textContent = "";
+      callServer_("verifyLogin", [username, password, PWA_USER_CONFIG.outlet_id],
         res => {
-          btn.disabled = false; btn.textContent = 'Verifikasi';
-          if (!res || res.ok === false) { authStatus.className = 'err'; authStatus.textContent = (res && res.message) || 'Login gagal.'; return; }
+          btn.disabled = false; btn.textContent = "Verifikasi";
+          if (!res || res.ok === false) { authStatus.className = "err"; authStatus.textContent = res?.message || "Login gagal."; return; }
           const user = res.user || {};
-          if (normalizeRoleKey_(user.roleKey || user.role) !== 'admin') { authStatus.className = 'err'; authStatus.textContent = 'Hanya akun Admin yang diizinkan.'; return; }
-          const sessUser = {
-            username: user.username || username, name: user.name || username,
-            role: 'Admin', roleKey: 'admin', pic: user.pic || '',
-            outlet_id: res.outlet_id || user.outlet_id || DEFAULT_OUTLET_ID, redirect: user.redirect || ''
-          };
+          if (normalizeRoleKey_(user.roleKey || user.role) !== "admin") { authStatus.className = "err"; authStatus.textContent = "Hanya akun Admin yang diizinkan."; return; }
+          const sessUser = { username: user.username || username, name: user.name || username, role: "Admin", roleKey: "admin", pic: user.pic || "", outlet_id: res.outlet_id || user.outlet_id || PWA_USER_CONFIG.outlet_id, redirect: user.redirect || "" };
           try {
-            sessionStorage.setItem('helwa_exec_url', getExecBaseUrl_());
-            localStorage.setItem('helwa_exec_url', getExecBaseUrl_());
-            sessionStorage.setItem('helwa_user', JSON.stringify(sessUser));
-            localStorage.setItem('helwa_user', JSON.stringify(sessUser));
-            sessionStorage.setItem('helwa_role', 'admin');
-            localStorage.setItem('helwa_role', 'admin');
-            if (res.token) { sessionStorage.setItem('helwa_token', res.token); localStorage.setItem('helwa_token', res.token); }
-            if (Array.isArray(res.allowedPages)) {
-              sessionStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
-              localStorage.setItem('helwa_allowed_pages', JSON.stringify(res.allowedPages));
+            sessionStorage.setItem("helwa_user", JSON.stringify(sessUser)); localStorage.setItem("helwa_user", JSON.stringify(sessUser));
+            sessionStorage.setItem("helwa_role", "admin"); localStorage.setItem("helwa_role", "admin");
+            if (res.token) {
+              const now = Date.now();
+              sessionStorage.setItem("helwa_token", res.token); localStorage.setItem("helwa_token", res.token);
+              sessionStorage.setItem(POS_SESSION_KEY, JSON.stringify({ outlet_id: sessUser.outlet_id, cashier: sessUser.username, role: "Admin", roleKey: "admin", token: res.token, login_at: now, expires_at: now + 12 * 3600 * 1000 }));
             }
           } catch (_) {}
-          isAdminVerified = true;
-          applyAccessUi();
-          const cb = pendingAdminCallback;
-          closeAdminAuthModal();
-          if (typeof cb === 'function') cb();
+          isAdminVerified = true; applyAccessUi();
+          const cb = pendingAdminCallback; closeAdminAuthModal(); cb?.();
         },
-        err => {
-          btn.disabled = false; btn.textContent = 'Verifikasi';
-          authStatus.className = 'err'; authStatus.textContent = (err && err.message) || 'Gagal verifikasi.';
-        }
-      );
+        err => { btn.disabled = false; btn.textContent = "Verifikasi"; authStatus.className = "err"; authStatus.textContent = err?.message || "Gagal verifikasi."; });
     });
 
-    document.getElementById('addUserForm').addEventListener('submit', e => {
+    document.getElementById("addUserForm").addEventListener("submit", e => {
       e.preventDefault();
       if (isSubmittingUser) return;
-      const wa = normalizeWaNumber_(document.getElementById('whatsapp').value);
-      const payload = {
-        username: document.getElementById('username').value.trim(),
-        password: document.getElementById('password').value.trim(),
-        role: document.getElementById('role').value,
-        nama: document.getElementById('nama').value.trim(),
-        whatsapp: wa, wa,
-        pic: document.getElementById('pic').value.trim(),
-        redirect: document.getElementById('redirect').value,
-        notifyChannel: document.getElementById('notifyChannel').value,
-        outlet_id: DEFAULT_OUTLET_ID
-      };
-      if (!payload.username || !payload.password) { setStatus('Username dan password wajib diisi.', true); return; }
+      const wa = normalizeWaNumber_(document.getElementById("whatsapp").value);
+      const payload = { username: document.getElementById("username").value.trim(), password: document.getElementById("password").value.trim(), role: document.getElementById("role").value, nama: document.getElementById("nama").value.trim(), whatsapp: wa, wa, pic: document.getElementById("pic").value.trim(), redirect: document.getElementById("redirect").value, notifyChannel: document.getElementById("notifyChannel").value, outlet_id: PWA_USER_CONFIG.outlet_id };
+      if (!payload.username || !payload.password) { setStatus("Username dan password wajib diisi.", true); return; }
       if (payload.password.length < MIN_PASSWORD_LEN) { setStatus(`Password minimal ${MIN_PASSWORD_LEN} karakter.`, true); return; }
-
-      isSubmittingUser = true;
-      const btn = document.getElementById('btnAddUser');
-      btn.disabled = true; btn.textContent = 'Menyimpan...'; setStatus('');
-
-      callServer_(
-        'addUserByAdmin',
-        [payload, getAuthToken_()],
-        res => {
-          isSubmittingUser = false; btn.disabled = false; btn.textContent = '+ Tambah User';
-          if (!res || res.ok === false) { setStatus((res && res.message) || 'Gagal menambah user.', true); return; }
-          setStatus(res.message || 'User berhasil ditambahkan.', false);
-          document.getElementById('addUserForm').reset();
-          loadUsers();
-        },
-        err => {
-          isSubmittingUser = false; btn.disabled = false; btn.textContent = '+ Tambah User';
-          setStatus((err && err.message) || 'Gagal menambah user.', true);
-        }
-      );
+      isSubmittingUser = true; const btn = document.getElementById("btnAddUser"); btn.disabled = true; btn.textContent = "Menyimpan..."; setStatus("");
+      callServer_("addUserByAdmin", [payload, getAuthToken_()],
+        res => { isSubmittingUser = false; btn.disabled = false; btn.textContent = "+ Tambah User"; if (!res || res.ok === false) { setStatus(res?.message || "Gagal menambah user.", true); return; } setStatus(res.message || "User berhasil ditambahkan.", false); document.getElementById("addUserForm").reset(); loadUsers(); },
+        err => { isSubmittingUser = false; btn.disabled = false; btn.textContent = "+ Tambah User"; setStatus(err?.message || "Gagal menambah user.", true); });
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      initLogos();
-      syncNetBadge();
-      applyAccessUi();
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw-helwa.js', { scope: './' }).catch(() => {});
-    });
-    window.addEventListener('online', () => { syncNetBadge(); if (getSessionRoleKey_() === 'admin') { loadUsers(); loadPendingUsers(); loadRejectedUsers(); } });
-    window.addEventListener('offline', syncNetBadge);
+    (async function mountLogo() {
+      try {
+        const r = await fetch(PWA_USER_CONFIG.brandLogoPath, { cache: "default" });
+        if (!r.ok) return;
+        const html = (await r.text()).trim();
+        if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        doc.querySelectorAll("script,iframe,object,embed").forEach(n => n.remove());
+        const slot = document.getElementById("navBrandLogo");
+        if (slot && doc.body.innerHTML.trim()) slot.innerHTML = doc.body.innerHTML.trim();
+      } catch (_) {}
+    })();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register(PWA_USER_CONFIG.swPath, { scope: PWA_USER_CONFIG.swScope }).catch(() => {}));
+    }
+
+    applyAccessUi();
   </script>
 </body>
 </html>

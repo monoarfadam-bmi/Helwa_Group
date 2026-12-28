@@ -2,10 +2,15 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Selamat Datang — Helwa Group</title>
   <meta name="theme-color" content="#0b4fa2" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Helwa Finance" />
   <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1N_Gd7avJtIu6WAELteUiIU42CaBJfYUK&sz=w400" />
   <style>
     :root {
       --helwa-blue: #0b4fa2;
@@ -21,14 +26,14 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
       background:
         radial-gradient(circle at 10% 12%, rgba(11, 79, 162, 0.12), transparent 40%),
         radial-gradient(circle at 92% 88%, rgba(242, 196, 0, 0.12), transparent 42%),
         #f7faff;
       color: var(--helwa-text);
-      padding: 28px 20px;
+      padding: max(24px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
       display: flex;
       align-items: flex-start;
       justify-content: center;
@@ -216,29 +221,48 @@
       z-index: 1;
       display: flex;
       align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .portal-nav a {
+    .portal-nav a,
+    .portal-nav button {
       text-decoration: none;
       font-family: inherit;
       font-size: 13.5px;
       font-weight: 800;
-      padding: 11px 20px;
+      padding: 11px 18px;
       border-radius: 11px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .btn-primary-gold {
       background: var(--helwa-gold);
       color: var(--helwa-blue-dark);
       border: 1px solid var(--helwa-gold);
       box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18);
-      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .portal-nav a:hover {
+    .btn-primary-gold:hover {
       background: #ffd21a;
       border-color: #ffd21a;
       transform: translateY(-1px);
     }
 
-    .portal-nav a:focus-visible {
+    .btn-ghost-light {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-ghost-light:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .portal-nav a:focus-visible,
+    .portal-nav button:focus-visible {
       outline: 3px solid rgba(242, 196, 0, 0.75);
       outline-offset: 2px;
     }
@@ -337,12 +361,14 @@
       </div>
 
       <nav class="portal-nav" aria-label="Navigasi Portal">
-        <a id="primaryPortalLink" href="./Loginpwa.html" target="_top">Sign In/Sign Up</a>
+        <a id="dashboardPortalLink" class="btn-primary-gold" href="./Dashboardpwa.html" target="_top" hidden>Buka Dashboard</a>
+        <a id="primaryPortalLink" class="btn-ghost-light" href="./Loginpwa.html" target="_top">Sign In/Sign Up</a>
+        <button type="button" id="logoutPortalBtn" class="btn-ghost-light" hidden>Keluar</button>
       </nav>
     </header>
 
     <div class="status-strip">
-      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v32</span></div>
+      <div><strong>PWA POS Helwa</strong> · Cache: <span id="cacheLabel">pos-helwa-v33</span></div>
       <div class="status-meta">
         <span id="sessionLabel" class="session-pill" hidden></span>
         <span id="netLabel">Mengecek koneksi...</span>
@@ -355,11 +381,12 @@
   <script>
     const PWA_CONFIG = Object.freeze({
       outlet_id: "helwa",
-      cachePrefix: "pos-helwa-v32",
+      cachePrefix: "pos-helwa-v33",
       swPath: "./sw-helwa.js",
       swScope: "./",
       brandLogoPath: "./BrandLogopwa.html",
       loginUrl: "./Loginpwa.html",
+      dashboardUrl: "./Dashboardpwa.html",
       apiEndpoint: "https://script.google.com/macros/s/AKfycbyk9BeVFKsnuqXRN-jbYy7tSqZIhe-FO6QoHm8q6-Qhm6Jr_7s8gWZ336Nbl3HcKpR1/exec"
     });
 
@@ -480,28 +507,55 @@
       const session = readSession_();
       const pill = document.getElementById("sessionLabel");
       const primaryLink = document.getElementById("primaryPortalLink");
+      const dashLink = document.getElementById("dashboardPortalLink");
+      const logoutBtn = document.getElementById("logoutPortalBtn");
       const backupBtn = document.getElementById("logoBackupBtn");
 
-      if (primaryLink) {
-        primaryLink.textContent = "Sign In/Sign Up";
-        primaryLink.href = PWA_CONFIG.loginUrl;
-      }
-
-      if (backupBtn) {
-        backupBtn.hidden = !isAdminSession_(session);
-      }
+      if (backupBtn) backupBtn.hidden = !isAdminSession_(session);
 
       if (!session) {
         if (pill) pill.hidden = true;
+        if (dashLink) dashLink.hidden = true;
+        if (logoutBtn) logoutBtn.hidden = true;
+        if (primaryLink) {
+          primaryLink.textContent = "Sign In/Sign Up";
+          primaryLink.className = "btn-primary-gold";
+          primaryLink.href = PWA_CONFIG.loginUrl;
+        }
         return;
       }
 
-      const { user } = session;
+      const { user, token } = session;
+      if (dashLink) {
+        dashLink.hidden = false;
+        dashLink.href = `${PWA_CONFIG.dashboardUrl}?token=${encodeURIComponent(token)}`;
+      }
+      if (logoutBtn) logoutBtn.hidden = false;
+      if (primaryLink) {
+        primaryLink.textContent = "Ganti Akun";
+        primaryLink.className = "btn-ghost-light";
+        primaryLink.href = PWA_CONFIG.loginUrl;
+      }
       if (pill) {
         const roleText = user.role ? ` · ${user.role}` : "";
         pill.textContent = `Sesi: ${user.username}${roleText}`;
         pill.hidden = false;
       }
+    }
+
+    async function readAssetForBackup_(base, name) {
+      try {
+        const res = await fetch(`${base}${name}?_ts=${Date.now()}`, { cache: "no-store" });
+        if (res.ok) return { ok: true, text: await res.text() };
+      } catch (_) {}
+
+      if ("caches" in window) {
+        try {
+          const cached = await caches.match(`./${name}`);
+          if (cached && cached.ok) return { ok: true, text: await cached.text() };
+        } catch (_) {}
+      }
+      return { ok: false, text: `/* UNAVAILABLE: ${name} */` };
     }
 
     async function exportPwaBackupJson_() {
@@ -524,17 +578,9 @@
         let okCount = 0;
 
         await Promise.all(PWA_BACKUP_FILES.map(async (name) => {
-          try {
-            const res = await fetch(`${base}${name}?_ts=${Date.now()}`, { cache: "no-store" });
-            if (res.ok) {
-              files[name] = await res.text();
-              okCount += 1;
-            } else {
-              files[name] = `/* HTTP ${res.status} */`;
-            }
-          } catch (err) {
-            files[name] = `/* ERROR: ${err && err.message ? err.message : String(err)} */`;
-          }
+          const result = await readAssetForBackup_(base, name);
+          files[name] = result.text;
+          if (result.ok) okCount += 1;
         }));
 
         const now = new Date();
@@ -637,6 +683,15 @@
 
       const backupBtn = document.getElementById("logoBackupBtn");
       if (backupBtn) backupBtn.addEventListener("click", exportPwaBackupJson_);
+
+      const logoutBtn = document.getElementById("logoutPortalBtn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          clearSession_();
+          enforceLoginGuard_();
+          showToast_("Sesi berhasil dibersihkan.");
+        });
+      }
 
       lockAllInternalLinks_();
       mountBrandLogo();

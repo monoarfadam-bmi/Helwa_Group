@@ -424,6 +424,17 @@
       }
     }
 
+    function getOutletId_() {
+      try {
+        const q = new URLSearchParams(window.location.search || "");
+        const fromQuery = (q.get("outlet_id") || q.get("outlet") || "").trim().toLowerCase();
+        if (fromQuery) return fromQuery;
+        return (sessionStorage.getItem("helwa_outlet_id") || localStorage.getItem("helwa_outlet_id") || PWA_CONFIG.outlet_id).trim().toLowerCase();
+      } catch (_) {
+        return PWA_CONFIG.outlet_id;
+      }
+    }
+
     function persistExecUrl_() {
       try {
         const saved = (localStorage.getItem("helwa_exec_url") || sessionStorage.getItem("helwa_exec_url") || "").trim();
@@ -440,9 +451,13 @@
         sessionStorage.removeItem("helwa_token");
         sessionStorage.removeItem("helwa_role");
         sessionStorage.removeItem("helwa_allowed_pages");
+        sessionStorage.removeItem("helwa_outlet_id");
+        localStorage.removeItem(POS_SESSION_KEY);
         localStorage.removeItem("helwa_user");
         localStorage.removeItem("helwa_token");
         localStorage.removeItem("helwa_role");
+        localStorage.removeItem("helwa_allowed_pages");
+        localStorage.removeItem("helwa_outlet_id");
       } catch (_) {}
     }
 
@@ -461,7 +476,7 @@
       const slot = document.getElementById("portalBrandLogo");
       if (!slot) return;
       try {
-        const res = await fetch(PWA_CONFIG.brandLogoPath, { cache: "default" });
+        const res = await fetch(PWA_CONFIG.brandLogoPath, { cache: navigator.onLine ? "no-cache" : "default" });
         if (!res.ok) return;
         const html = (await res.text()).trim();
         if (!html || /<\?!=?[\s\S]*?\?>/.test(html)) return;
@@ -476,21 +491,36 @@
       el.textContent = navigator.onLine ? "Status: Online" : "Status: Offline (cache aktif)";
     }
 
+    function parseJsonSafe_(raw) {
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (_) { return null; }
+    }
+
     function readSession_() {
       try {
-        const rawPos = sessionStorage.getItem(POS_SESSION_KEY);
-        if (!rawPos) return null;
-        const pos = JSON.parse(rawPos);
-        if (!pos || !pos.token || !pos.cashier) return null;
-        if (pos.expires_at && Date.now() > Number(pos.expires_at)) {
-          clearSession_();
-          return null;
+        const pos =
+          parseJsonSafe_(sessionStorage.getItem(POS_SESSION_KEY)) ||
+          parseJsonSafe_(localStorage.getItem(POS_SESSION_KEY));
+        if (pos && pos.token && (pos.cashier || pos.username)) {
+          if (pos.expires_at && Date.now() > Number(pos.expires_at)) {
+            clearSession_();
+            return null;
+          }
+          const user =
+            parseJsonSafe_(sessionStorage.getItem("helwa_user")) ||
+            parseJsonSafe_(localStorage.getItem("helwa_user")) ||
+            { username: pos.cashier || pos.username, role: pos.role || "staff" };
+          if (user && user.username) {
+            return { user, token: String(pos.token) };
+          }
         }
-        const rawUser = sessionStorage.getItem("helwa_user");
-        if (!rawUser) return null;
-        const user = JSON.parse(rawUser);
-        if (!user || !user.username) return null;
-        return { user, token: String(pos.token) };
+
+        const token = (sessionStorage.getItem("helwa_token") || localStorage.getItem("helwa_token") || "").trim();
+        const user =
+          parseJsonSafe_(sessionStorage.getItem("helwa_user")) ||
+          parseJsonSafe_(localStorage.getItem("helwa_user"));
+        if (!token || !user || !user.username) return null;
+        return { user, token };
       } catch (_) {
         return null;
       }
@@ -503,6 +533,13 @@
       return roleKey === "admin" || roleKey === "administrator" || roleKey === "owner";
     }
 
+    function buildLoginUrl_() {
+      const outletId = getOutletId_();
+      if (!outletId || outletId === PWA_CONFIG.outlet_id) return PWA_CONFIG.loginUrl;
+      const sep = PWA_CONFIG.loginUrl.indexOf("?") === -1 ? "?" : "&";
+      return `${PWA_CONFIG.loginUrl}${sep}outlet_id=${encodeURIComponent(outletId)}`;
+    }
+
     function enforceLoginGuard_() {
       const session = readSession_();
       const pill = document.getElementById("sessionLabel");
@@ -510,6 +547,8 @@
       const dashLink = document.getElementById("dashboardPortalLink");
       const logoutBtn = document.getElementById("logoutPortalBtn");
       const backupBtn = document.getElementById("logoBackupBtn");
+      const loginHref = buildLoginUrl_();
+      const outletId = getOutletId_();
 
       if (backupBtn) backupBtn.hidden = !isAdminSession_(session);
 
@@ -520,21 +559,23 @@
         if (primaryLink) {
           primaryLink.textContent = "Sign In/Sign Up";
           primaryLink.className = "btn-primary-gold";
-          primaryLink.href = PWA_CONFIG.loginUrl;
+          primaryLink.href = loginHref;
         }
         return;
       }
 
       const { user, token } = session;
       if (dashLink) {
+        const q = new URLSearchParams({ token });
+        if (outletId) q.set("outlet_id", outletId);
         dashLink.hidden = false;
-        dashLink.href = `${PWA_CONFIG.dashboardUrl}?token=${encodeURIComponent(token)}`;
+        dashLink.href = `${PWA_CONFIG.dashboardUrl}?${q.toString()}`;
       }
       if (logoutBtn) logoutBtn.hidden = false;
       if (primaryLink) {
         primaryLink.textContent = "Ganti Akun";
         primaryLink.className = "btn-ghost-light";
-        primaryLink.href = PWA_CONFIG.loginUrl;
+        primaryLink.href = loginHref;
       }
       if (pill) {
         const roleText = user.role ? ` · ${user.role}` : "";
@@ -551,7 +592,7 @@
 
       if ("caches" in window) {
         try {
-          const cached = await caches.match(`./${name}`);
+          const cached = await caches.match(`./${name}`, { ignoreSearch: true });
           if (cached && cached.ok) return { ok: true, text: await cached.text() };
         } catch (_) {}
       }
@@ -586,7 +627,7 @@
         const now = new Date();
         const payload = {
           app: getStoreName_(),
-          outletId: PWA_CONFIG.outlet_id,
+          outletId: getOutletId_(),
           cachePrefix: PWA_CONFIG.cachePrefix,
           exportedAt: now.toISOString(),
           exportedBy: session.user.username || "admin",
@@ -623,10 +664,10 @@
         const anchor = ev.target.closest("a");
         if (!anchor) return;
         const href = (anchor.getAttribute("href") || "").trim();
-        const isLoginLink = href.includes("Loginpwa.html");
+        const isLoginLink = /Loginpwa(\.html)?(\?|#|$)/i.test(href);
         if (!isLoginLink && !readSession_()) {
           ev.preventDefault();
-          window.location.assign(PWA_CONFIG.loginUrl);
+          window.location.assign(buildLoginUrl_());
         }
       });
     }
